@@ -10,6 +10,8 @@ import 'package:Technoswitch/features/settings/controllers/settings_controller.d
 import 'package:Technoswitch/features/settings/views/settings_screen.dart';
 import 'package:Technoswitch/features/test_mode/controllers/test_mode_controller.dart';
 import 'package:Technoswitch/features/test_mode/views/test_mode_screen.dart';
+import 'package:Technoswitch/widgets/windows/windows_app_frame.dart';
+import 'package:window_manager/window_manager.dart';
 
 class WindowsProjectDashboardScreen extends StatefulWidget {
   const WindowsProjectDashboardScreen({super.key});
@@ -36,6 +38,8 @@ class _WindowsProjectDashboardScreenState
 
   @override
   void dispose() {
+    windowsFullScreen.value = false;
+    windowManager.setFullScreen(false);
     _controller.detachUi();
     if (Get.isRegistered<ProjectDashboardController>()) {
       Get.delete<ProjectDashboardController>();
