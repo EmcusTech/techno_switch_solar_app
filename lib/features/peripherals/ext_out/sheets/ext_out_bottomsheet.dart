@@ -258,7 +258,6 @@ class ExtOutBottomSheetState extends State<ExtOutBottomSheet> {
         label: StringConstants.action,
         value: controller.action,
         items: controller.actionOptions,
-        // dropdownListHeight: 100.h,
         onChanged: (v) => controller.setAction(v),
       ),
       DropdownWidget(
@@ -271,7 +270,6 @@ class ExtOutBottomSheetState extends State<ExtOutBottomSheet> {
         label: StringConstants.holdCount,
         value: controller.holdCount,
         items: controller.holdCountOptions,
-        // dropdownListHeight: 100.h,
         onChanged: (v) => controller.setHoldCount(v),
       ),
       DropdownWidget(
