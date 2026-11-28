@@ -38,8 +38,6 @@ class RelayModeBottomSheetState extends State<RelayModeBottomSheet>
     with SingleTickerProviderStateMixin {
   late final RelayModeController controller;
 
-  int _expandedTileCount = 0;
-
   final ScrollController _scrollController = ScrollController();
   TabController? _tabController;
 
@@ -77,9 +75,6 @@ class RelayModeBottomSheetState extends State<RelayModeBottomSheet>
     return GetBuilder<RelayModeController>(
       init: controller,
       builder: (c) {
-        final screenHeight = MediaQuery.of(context).size.height;
-        final maxHeight =
-            _expandedTileCount > 0 ? screenHeight * 0.8 : screenHeight * 0.5;
         c.updateValidationErrors();
         final isValid = c.computeIsValid();
 
@@ -119,7 +114,7 @@ class RelayModeBottomSheetState extends State<RelayModeBottomSheet>
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeInOut,
             child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: maxHeight),
+              constraints: peripheralSheetConstraints(context),
               child: Container(
                 decoration: BoxDecoration(
                   color: PeripheralSheetChrome.lipColor,
@@ -222,10 +217,6 @@ class RelayModeBottomSheetState extends State<RelayModeBottomSheet>
             ).copyWith(dividerColor: ColorConstants.transparent),
             child: ExpansionTile(
               onExpansionChanged: (expanded) async {
-                setState(() {
-                  _expandedTileCount += expanded ? 1 : -1;
-                });
-
                 if (expanded) {
                   await Future.delayed(const Duration(milliseconds: 250));
 

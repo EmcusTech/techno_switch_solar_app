@@ -174,8 +174,6 @@ class _DiagnosticInfoBottomSheetState extends State<DiagnosticInfoBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
-    final maxHeight = screenHeight * 0.75;
     final manager = controller.manager;
     if (manager == null) {
       return const SizedBox.shrink();
@@ -188,7 +186,7 @@ class _DiagnosticInfoBottomSheetState extends State<DiagnosticInfoBottomSheet> {
         duration: const Duration(milliseconds: 200),
         curve: Curves.easeInOut,
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxHeight),
+          constraints: peripheralSheetConstraints(context),
           child: Container(
             decoration: BoxDecoration(
               color: PeripheralSheetChrome.lipColor,

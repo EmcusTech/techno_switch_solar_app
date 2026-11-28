@@ -20,6 +20,15 @@ class PeripheralSheetChrome {
   }
 }
 
+/// Phone config sheets open at 75% of the screen. Windows sheets fill the
+/// detail pane, so every tile uses the same area.
+BoxConstraints peripheralSheetConstraints(BuildContext context) {
+  if (PeripheralSheetChrome.flat) {
+    return const BoxConstraints();
+  }
+  return BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.75);
+}
+
 /// Same right inset as the dashboard tile list, so the Windows scrollbar
 /// sits beside the fields.
 EdgeInsets peripheralSheetScrollPadding({double top = 0, double bottom = 0}) {

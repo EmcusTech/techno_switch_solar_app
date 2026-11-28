@@ -97,10 +97,9 @@ class SounderAdvancedBottomSheetState extends State<SounderAdvancedBottomSheet>
           ),
         );
 
-        final maxHeight = MediaQuery.of(context).size.height * 0.75;
         return SafeArea(
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: maxHeight),
+            constraints: peripheralSheetConstraints(context),
             child: Container(
               decoration: BoxDecoration(
                 color: PeripheralSheetChrome.lipColor,

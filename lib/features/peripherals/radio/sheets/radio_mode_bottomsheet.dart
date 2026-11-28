@@ -55,8 +55,6 @@ class _RadioModeBottomSheetState extends State<RadioModeBottomSheet> {
     return GetBuilder<RadioModeController>(
       init: controller,
       builder: (c) {
-        final screenHeight = MediaQuery.of(context).size.height;
-
         c.updateValidationErrors();
         final isValid = c.computeIsValid();
 
@@ -65,7 +63,7 @@ class _RadioModeBottomSheetState extends State<RadioModeBottomSheet> {
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeInOut,
             child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: screenHeight * 0.75),
+              constraints: peripheralSheetConstraints(context),
               child: Container(
                 decoration: BoxDecoration(
                   color: ColorConstants.white,
@@ -190,9 +188,7 @@ class _RadioModeBottomSheetState extends State<RadioModeBottomSheet> {
         style: ElevatedButton.styleFrom(
           backgroundColor: ColorConstants.primary,
           disabledBackgroundColor: Colors.grey.shade400,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         onPressed:
             isValid && controller.manager != null
@@ -217,9 +213,7 @@ class _RadioModeBottomSheetState extends State<RadioModeBottomSheet> {
         style: OutlinedButton.styleFrom(
           foregroundColor: ColorConstants.primary,
           side: const BorderSide(color: ColorConstants.primary),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         child: Text(
           StringConstants.download,

@@ -137,8 +137,6 @@ class LBusBottomSheetState extends State<LBusBottomSheet> {
     return GetBuilder<LBusController>(
       init: controller,
       builder: (c) {
-        final screenHeight = MediaQuery.of(context).size.height;
-
         if (widget.embedInCreateFlow) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -148,7 +146,7 @@ class LBusBottomSheetState extends State<LBusBottomSheet> {
 
         return SafeArea(
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: screenHeight * 0.80),
+            constraints: peripheralSheetConstraints(context),
             child: Container(
               decoration: BoxDecoration(
                 color: PeripheralSheetChrome.lipColor,
@@ -379,9 +377,7 @@ class LBusBottomSheetState extends State<LBusBottomSheet> {
         style: OutlinedButton.styleFrom(
           foregroundColor: ColorConstants.primary,
           side: const BorderSide(color: ColorConstants.primary),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         onPressed: () {
           FocusManager.instance.primaryFocus?.unfocus();
@@ -401,9 +397,7 @@ class LBusBottomSheetState extends State<LBusBottomSheet> {
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
           backgroundColor: ColorConstants.primary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         onPressed:
             controller.computeIsValid()

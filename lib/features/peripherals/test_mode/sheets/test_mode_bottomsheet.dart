@@ -75,9 +75,7 @@ class _TestModeBottomSheetState extends State<TestModeBottomSheet>
             final canApply = sounders.manager != null && relays.manager != null;
             return SafeArea(
               child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: MediaQuery.of(context).size.height * 0.55,
-                ),
+                constraints: peripheralSheetConstraints(context),
                 child: Container(
                   decoration: BoxDecoration(
                     color: PeripheralSheetChrome.lipColor,

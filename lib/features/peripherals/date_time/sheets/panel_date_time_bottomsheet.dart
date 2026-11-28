@@ -55,11 +55,9 @@ class _PanelDateTimeBottomSheetState extends State<PanelDateTimeBottomSheet> {
           child: _form(c),
         );
 
-        final maxHeight = MediaQuery.of(context).size.height * 0.80;
-
         return SafeArea(
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: maxHeight),
+            constraints: peripheralSheetConstraints(context),
             child: Container(
               decoration: BoxDecoration(
                 color: PeripheralSheetChrome.lipColor,
@@ -192,9 +190,7 @@ class _PanelDateTimeBottomSheetState extends State<PanelDateTimeBottomSheet> {
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
           backgroundColor: ColorConstants.primary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         onPressed:
             c.computeIsValid()

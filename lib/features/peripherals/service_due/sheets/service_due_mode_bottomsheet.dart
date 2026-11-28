@@ -115,11 +115,9 @@ class ServiceDueBottomSheetState extends State<ServiceDueBottomSheet> {
           return scroll;
         }
 
-        final maxHeight = MediaQuery.of(context).size.height * 0.80;
-
         return SafeArea(
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: maxHeight),
+            constraints: peripheralSheetConstraints(context),
             child: Container(
               decoration: BoxDecoration(
                 color: PeripheralSheetChrome.lipColor,
@@ -396,9 +394,7 @@ class ServiceDueBottomSheetState extends State<ServiceDueBottomSheet> {
         style: OutlinedButton.styleFrom(
           foregroundColor: ColorConstants.primary,
           side: const BorderSide(color: ColorConstants.primary),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         onPressed: () {
           FocusManager.instance.primaryFocus?.unfocus();
@@ -418,9 +414,7 @@ class ServiceDueBottomSheetState extends State<ServiceDueBottomSheet> {
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
           backgroundColor: ColorConstants.primary,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         onPressed:
             (!controller.computeIsValid())

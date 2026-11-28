@@ -22,12 +22,13 @@ void main() async {
     const windowOptions = WindowOptions(
       center: true,
       title: 'Solar',
-      size: Size(1280, 820),
-      minimumSize: Size(1280, 820),
+      size: Size(1920, 1032),
+      minimumSize: Size(1280, 688),
       titleBarStyle: TitleBarStyle.hidden,
     );
 
     windowManager.waitUntilReadyToShow(windowOptions, () async {
+      await windowManager.setAspectRatio(1920 / 1032);
       await windowManager.maximize();
       await windowManager.show();
       await windowManager.focus();

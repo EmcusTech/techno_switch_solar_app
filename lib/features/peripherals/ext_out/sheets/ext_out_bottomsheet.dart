@@ -99,7 +99,6 @@ class ExtOutBottomSheetState extends State<ExtOutBottomSheet> {
     return GetBuilder<ExtOutController>(
       init: controller,
       builder: (c) {
-        final maxHeight = MediaQuery.of(context).size.height * 0.75;
         final formValid = c.computeIsValid();
 
         final scroll = NotificationListener<UserScrollNotification>(
@@ -131,7 +130,7 @@ class ExtOutBottomSheetState extends State<ExtOutBottomSheet> {
 
         return SafeArea(
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: maxHeight),
+            constraints: peripheralSheetConstraints(context),
             child: Container(
               decoration: BoxDecoration(
                 color: PeripheralSheetChrome.lipColor,

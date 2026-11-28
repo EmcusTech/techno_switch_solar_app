@@ -58,9 +58,7 @@ class _WalkTestZoneBottomSheetState extends State<WalkTestZoneBottomSheet> {
         final manager = c.manager;
         return SafeArea(
           child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(context).size.height * 0.55,
-            ),
+            constraints: peripheralSheetConstraints(context),
             child: Container(
               decoration: BoxDecoration(
                 color: PeripheralSheetChrome.lipColor,

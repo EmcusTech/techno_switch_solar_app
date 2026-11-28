@@ -118,7 +118,6 @@ class InputModeBottomSheetState extends State<InputModeBottomSheet> {
     return GetBuilder<InputModeController>(
       init: controller,
       builder: (c) {
-        final maxHeight = MediaQuery.of(context).size.height * 0.75;
         c.updateValidationErrors();
         final isValid = c.computeIsValid();
 
@@ -144,7 +143,7 @@ class InputModeBottomSheetState extends State<InputModeBottomSheet> {
 
         return SafeArea(
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: maxHeight),
+            constraints: peripheralSheetConstraints(context),
             child: Container(
               decoration: BoxDecoration(
                 color: PeripheralSheetChrome.lipColor,
@@ -317,9 +316,7 @@ class InputModeBottomSheetState extends State<InputModeBottomSheet> {
         style: OutlinedButton.styleFrom(
           foregroundColor: ColorConstants.primary,
           side: const BorderSide(color: ColorConstants.primary),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         onPressed: () {
           FocusManager.instance.primaryFocus?.unfocus();
@@ -340,9 +337,7 @@ class InputModeBottomSheetState extends State<InputModeBottomSheet> {
         style: ElevatedButton.styleFrom(
           backgroundColor: ColorConstants.primary,
           disabledBackgroundColor: Colors.grey.shade400,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         onPressed:
             isValid && controller.manager != null

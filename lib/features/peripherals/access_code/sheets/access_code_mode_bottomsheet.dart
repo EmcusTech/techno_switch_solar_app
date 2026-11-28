@@ -60,14 +60,12 @@ class _AccessCodesBottomSheetState extends State<AccessCodesBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
-
     return GetBuilder<AccessCodeController>(
       init: controller,
       builder: (c) {
         return SafeArea(
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: screenHeight * 0.80),
+            constraints: peripheralSheetConstraints(context),
             child: Container(
               decoration: BoxDecoration(
                 color: PeripheralSheetChrome.lipColor,

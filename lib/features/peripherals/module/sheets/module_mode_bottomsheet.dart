@@ -48,8 +48,6 @@ class _ModuleInfoBottomSheetState extends State<ModuleInfoBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final maxHeight = MediaQuery.of(context).size.height * 0.75;
-
     return GetBuilder<ModuleInfoController>(
       init: controller,
       builder: (c) {
@@ -60,7 +58,7 @@ class _ModuleInfoBottomSheetState extends State<ModuleInfoBottomSheet> {
 
         return SafeArea(
           child: ConstrainedBox(
-            constraints: BoxConstraints(maxHeight: maxHeight),
+            constraints: peripheralSheetConstraints(context),
             child: Container(
               decoration: BoxDecoration(
                 color: PeripheralSheetChrome.lipColor,
@@ -99,52 +97,51 @@ class _ModuleInfoBottomSheetState extends State<ModuleInfoBottomSheet> {
                                 physics: const BouncingScrollPhysics(),
                                 padding: peripheralSheetScrollPadding(top: 16),
                                 child: peripheralSheetFieldGrid([
-                                    ValueListenableBuilder<String>(
-                                      valueListenable:
-                                          manager.bleFirmwareVersion,
-                                      builder:
-                                          (_, version, __) => _disabledField(
-                                            'BLE Firmware Version',
-                                            version.isEmpty ? '-' : version,
-                                          ),
-                                    ),
-                                    _reactiveTile(
-                                      StringConstants.moduleNo,
-                                      manager.moduleNo,
-                                    ),
-                                    _reactiveTileBool(
-                                      StringConstants.enabled,
-                                      manager.moduleEnabled,
-                                    ),
-                                    _reactiveTile(
-                                      StringConstants.product,
-                                      manager.moduleProduct,
-                                    ),
-                                    _reactiveTile(
-                                      StringConstants.id,
-                                      manager.moduleId,
-                                    ),
-                                    _reactiveTile(
-                                      StringConstants.revision,
-                                      manager.moduleRevision,
-                                    ),
-                                    _reactiveTile(
-                                      StringConstants.hardwareVersion,
-                                      manager.moduleHardware,
-                                    ),
-                                    _reactiveTile(
-                                      StringConstants.firmwareVersion,
-                                      manager.moduleFirmware,
-                                    ),
-                                    _reactiveTile(
-                                      StringConstants.manufacturingDate,
-                                      manager.moduleDate,
-                                    ),
-                                    _reactiveTile(
-                                      StringConstants.protocolNo,
-                                      manager.moduleProtocol,
-                                    ),
-                                  ]),
+                                  ValueListenableBuilder<String>(
+                                    valueListenable: manager.bleFirmwareVersion,
+                                    builder:
+                                        (_, version, __) => _disabledField(
+                                          'BLE Firmware Version',
+                                          version.isEmpty ? '-' : version,
+                                        ),
+                                  ),
+                                  _reactiveTile(
+                                    StringConstants.moduleNo,
+                                    manager.moduleNo,
+                                  ),
+                                  _reactiveTileBool(
+                                    StringConstants.enabled,
+                                    manager.moduleEnabled,
+                                  ),
+                                  _reactiveTile(
+                                    StringConstants.product,
+                                    manager.moduleProduct,
+                                  ),
+                                  _reactiveTile(
+                                    StringConstants.id,
+                                    manager.moduleId,
+                                  ),
+                                  _reactiveTile(
+                                    StringConstants.revision,
+                                    manager.moduleRevision,
+                                  ),
+                                  _reactiveTile(
+                                    StringConstants.hardwareVersion,
+                                    manager.moduleHardware,
+                                  ),
+                                  _reactiveTile(
+                                    StringConstants.firmwareVersion,
+                                    manager.moduleFirmware,
+                                  ),
+                                  _reactiveTile(
+                                    StringConstants.manufacturingDate,
+                                    manager.moduleDate,
+                                  ),
+                                  _reactiveTile(
+                                    StringConstants.protocolNo,
+                                    manager.moduleProtocol,
+                                  ),
+                                ]),
                               ),
                             ),
                             const SizedBox(height: 12),

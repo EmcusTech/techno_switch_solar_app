@@ -181,9 +181,6 @@ class SounderModeBottomSheetState extends State<SounderModeBottomSheet>
     return GetBuilder<SounderModeController>(
       init: controller,
       builder: (c) {
-        final screenHeight = MediaQuery.of(context).size.height;
-        final maxHeight = screenHeight * 0.75;
-
         if (widget.embedInCreateFlow) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -196,7 +193,7 @@ class SounderModeBottomSheetState extends State<SounderModeBottomSheet>
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeInOut,
             child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: maxHeight),
+              constraints: peripheralSheetConstraints(context),
               child: Container(
                 decoration: BoxDecoration(
                   color: PeripheralSheetChrome.lipColor,

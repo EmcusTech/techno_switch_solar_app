@@ -36,6 +36,18 @@ class _TechnoSwitchAppState extends State<TechnoSwitchApp>
   }
 
   @override
+  void didChangeMetrics() {
+    super.didChangeMetrics();
+    final views = WidgetsBinding.instance.platformDispatcher.views;
+    if (views.isEmpty) return;
+    final view = views.first;
+    final logical = view.physicalSize / view.devicePixelRatio;
+    debugPrint(
+      'responsive size ${logical.width.toStringAsFixed(0)} x ${logical.height.toStringAsFixed(0)}',
+    );
+  }
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
 
@@ -49,46 +61,90 @@ class _TechnoSwitchAppState extends State<TechnoSwitchApp>
     designSize: const Size(390, 844),
     minTextAdapt: true,
     splitScreenMode: true,
-    builder:
-        (_, _) => SafeArea(
-          child: BleSessionIdleTimeout(
-            child: ScreenUtilPlusInit(
-              autoRebuild: false,
-              designSize: const Size(1440, 779),
-              minTextAdapt: true,
-              child: MaterialApp(
-                navigatorKey: appNavigatorKey,
-                debugShowCheckedModeBanner: false,
-                navigatorObservers: <NavigatorObserver>[appRouteObserver],
-                builder: (context, child) {
-                  final page = child ?? const SizedBox.shrink();
-                  if (!Platform.isWindows) return page;
-                  return WindowsAppFrame(child: page);
-                },
-                title: StringConstants.appTitle,
-                theme: ThemeData(
-                  textTheme: GoogleFonts.interTextTheme(
-                    Theme.of(context).textTheme,
-                  ),
-                  useMaterial3: true,
-                  pageTransitionsTheme: const PageTransitionsTheme(
-                    builders: {
-                      TargetPlatform.android:
-                          PredictiveBackPageTransitionsBuilder(),
-                      TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-                      TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
-                      TargetPlatform.linux: ZoomPageTransitionsBuilder(),
-                      TargetPlatform.windows: StaticPageTransitionsBuilder(),
-                    },
-                  ),
+    builder: (_, _) {
+      final app = SafeArea(
+        child: BleSessionIdleTimeout(
+          child: ScreenUtilPlusInit(
+            autoRebuild: false,
+            designSize: const Size(1440, 779),
+            minTextAdapt: true,
+            child: MaterialApp(
+              navigatorKey: appNavigatorKey,
+              debugShowCheckedModeBanner: false,
+              navigatorObservers: <NavigatorObserver>[appRouteObserver],
+              builder: (context, child) {
+                final page = child ?? const SizedBox.shrink();
+                if (!Platform.isWindows) return page;
+                return WindowsAppFrame(child: page);
+              },
+              title: StringConstants.appTitle,
+              theme: ThemeData(
+                textTheme: GoogleFonts.interTextTheme(
+                  Theme.of(context).textTheme,
                 ),
-                home:
-                    Platform.isWindows
-                        ? const WindowsSplashScreen()
-                        : const SplashScreen(),
+                useMaterial3: true,
+                pageTransitionsTheme: const PageTransitionsTheme(
+                  builders: {
+                    TargetPlatform.android:
+                        PredictiveBackPageTransitionsBuilder(),
+                    TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+                    TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+                    TargetPlatform.linux: ZoomPageTransitionsBuilder(),
+                    TargetPlatform.windows: StaticPageTransitionsBuilder(),
+                  },
+                ),
               ),
+              home:
+                  Platform.isWindows
+                      ? const WindowsSplashScreen()
+                      : const SplashScreen(),
             ),
           ),
         ),
+      );
+      if (!Platform.isWindows) return app;
+      return _WindowsLinearScale(child: app);
+    },
   );
+}
+
+/// Lays Windows out at the 1920×1032 design, then scales that picture to the
+/// window. 1280×672 is the same layout, smaller by one factor.
+class _WindowsLinearScale extends StatelessWidget {
+  const _WindowsLinearScale({required this.child});
+
+  static const Size design = Size(1920, 1032);
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final view = View.of(context);
+    final designQuery = MediaQueryData.fromView(view).copyWith(
+      size: design,
+      padding: EdgeInsets.zero,
+      viewPadding: EdgeInsets.zero,
+      viewInsets: EdgeInsets.zero,
+    );
+
+    ScreenUtil.configure(
+      data: designQuery,
+      designSize: const Size(390, 844),
+      splitScreenMode: true,
+      minTextAdapt: true,
+    );
+
+    return ColoredBox(
+      color: const Color(0xFFFFFFFF),
+      child: FittedBox(
+        fit: BoxFit.fill,
+        alignment: Alignment.center,
+        child: SizedBox(
+          width: design.width,
+          height: design.height,
+          child: MediaQuery(data: designQuery, child: child),
+        ),
+      ),
+    );
+  }
 }

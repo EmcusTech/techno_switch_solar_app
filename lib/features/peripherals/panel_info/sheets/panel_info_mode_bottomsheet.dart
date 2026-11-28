@@ -38,7 +38,6 @@ class PanelInfoBottomSheetState extends State<PanelInfoBottomSheet>
     with SingleTickerProviderStateMixin {
   late final PanelInfoController controller;
 
-  int _expandedTileCount = 0;
   TabController? _tabController;
   final FocusNode _panelNameFocusNode = FocusNode();
   final FocusNode _reminderFocusNode = FocusNode();
@@ -107,8 +106,6 @@ class PanelInfoBottomSheetState extends State<PanelInfoBottomSheet>
     return GetBuilder<PanelInfoController>(
       init: controller,
       builder: (c) {
-        final screenHeight = MediaQuery.of(context).size.height;
-
         if (widget.embedInCreateFlow) {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -116,15 +113,12 @@ class PanelInfoBottomSheetState extends State<PanelInfoBottomSheet>
           );
         }
 
-        final maxHeight =
-            _expandedTileCount > 0 ? screenHeight * 0.80 : screenHeight * 0.50;
-
         return SafeArea(
           child: AnimatedSize(
             duration: const Duration(milliseconds: 200),
             curve: Curves.easeInOut,
             child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: maxHeight),
+              constraints: peripheralSheetConstraints(context),
               child: Container(
                 decoration: BoxDecoration(
                   color: PeripheralSheetChrome.lipColor,
@@ -354,11 +348,6 @@ class PanelInfoBottomSheetState extends State<PanelInfoBottomSheet>
             context,
           ).copyWith(dividerColor: ColorConstants.transparent),
           child: ExpansionTile(
-            onExpansionChanged: (expanded) {
-              setState(() {
-                _expandedTileCount += expanded ? 1 : -1;
-              });
-            },
             tilePadding: const EdgeInsets.symmetric(horizontal: 16),
             childrenPadding: const EdgeInsets.symmetric(horizontal: 16),
             title: Text(title, style: StyleConstants.textDark15w600Style),
