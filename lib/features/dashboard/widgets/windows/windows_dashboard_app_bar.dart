@@ -161,32 +161,32 @@ class _WindowsDashboardAppBarState extends State<WindowsDashboardAppBar>
                 ),
               ),
               const SizedBox(width: 40),
-              // InkWell(
-              //   onTap: _toggleFullScreen,
-              //   child: Row(
-              //     mainAxisSize: MainAxisSize.min,
-              //     children: [
-              //       Text(
-              //         _fullScreen
-              //             ? StringConstants.exitFullScreen
-              //             : StringConstants.fullScreen,
-              //       ),
-              //       const SizedBox(width: 12),
-              //       SvgPicture.asset(AssetConstants.winFullScreenIcon),
-              //     ],
-              //   ),
-              // ),
-              Opacity(
-                opacity: 0.4,
+              InkWell(
+                onTap: _toggleFullScreen,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(StringConstants.fullScreen),
+                    Text(
+                      _fullScreen
+                          ? StringConstants.exitFullScreen
+                          : StringConstants.fullScreen,
+                    ),
                     const SizedBox(width: 12),
                     SvgPicture.asset(AssetConstants.winFullScreenIcon),
                   ],
                 ),
               ),
+              // Opacity(
+              //   opacity: 0.4,
+              //   child: Row(
+              //     mainAxisSize: MainAxisSize.min,
+              //     children: [
+              //       Text(StringConstants.fullScreen),
+              //       const SizedBox(width: 12),
+              //       SvgPicture.asset(AssetConstants.winFullScreenIcon),
+              //     ],
+              //   ),
+              // ),
             ],
           ),
         ),
