@@ -120,76 +120,65 @@ class _WalkTestZoneBottomSheetState extends State<WalkTestZoneBottomSheet> {
                                               manager.isZoneThreeSetupTest,
                                             ]),
                                             builder: (context, _) {
-                                              return Column(
-                                                children: [
-                                                  DropdownWidget(
-                                                    label:
-                                                        StringConstants
-                                                            .zone1Test,
-                                                    value:
-                                                        manager
-                                                                .isZoneOneSetupTest
-                                                                .value
-                                                            ? StringConstants
-                                                                .yes
-                                                            : StringConstants
-                                                                .no,
-                                                    items: yesNoOptions,
-                                                    onChanged:
-                                                        (v) => controller
-                                                            .onTestChanged(
-                                                              0,
-                                                              v ==
-                                                                  StringConstants
-                                                                      .yes,
-                                                            ),
-                                                  ),
-                                                  DropdownWidget(
-                                                    label:
-                                                        StringConstants
-                                                            .zone2Test,
-                                                    value:
-                                                        manager
-                                                                .isZoneTwoSetupTest
-                                                                .value
-                                                            ? StringConstants
-                                                                .yes
-                                                            : StringConstants
-                                                                .no,
-                                                    items: yesNoOptions,
-                                                    onChanged:
-                                                        (v) => controller
-                                                            .onTestChanged(
-                                                              1,
-                                                              v ==
-                                                                  StringConstants
-                                                                      .yes,
-                                                            ),
-                                                  ),
-                                                  DropdownWidget(
-                                                    label:
-                                                        StringConstants
-                                                            .zone3Test,
-                                                    value:
-                                                        manager
-                                                                .isZoneThreeSetupTest
-                                                                .value
-                                                            ? StringConstants
-                                                                .yes
-                                                            : StringConstants
-                                                                .no,
-                                                    items: yesNoOptions,
-                                                    onChanged:
-                                                        (v) => controller
-                                                            .onTestChanged(
-                                                              2,
-                                                              v ==
-                                                                  StringConstants
-                                                                      .yes,
-                                                            ),
-                                                  ),
-                                                ],
-                                              );
+                                              return peripheralSheetFieldGrid([
+                                                DropdownWidget(
+                                                  label:
+                                                      StringConstants.zone1Test,
+                                                  value:
+                                                      manager
+                                                              .isZoneOneSetupTest
+                                                              .value
+                                                          ? StringConstants.yes
+                                                          : StringConstants.no,
+                                                  items: yesNoOptions,
+                                                  onChanged:
+                                                      (v) => controller
+                                                          .onTestChanged(
+                                                            0,
+                                                            v ==
+                                                                StringConstants
+                                                                    .yes,
+                                                          ),
+                                                ),
+                                                DropdownWidget(
+                                                  label:
+                                                      StringConstants.zone2Test,
+                                                  value:
+                                                      manager
+                                                              .isZoneTwoSetupTest
+                                                              .value
+                                                          ? StringConstants.yes
+                                                          : StringConstants.no,
+                                                  items: yesNoOptions,
+                                                  onChanged:
+                                                      (v) => controller
+                                                          .onTestChanged(
+                                                            1,
+                                                            v ==
+                                                                StringConstants
+                                                                    .yes,
+                                                          ),
+                                                ),
+                                                DropdownWidget(
+                                                  label:
+                                                      StringConstants.zone3Test,
+                                                  value:
+                                                      manager
+                                                              .isZoneThreeSetupTest
+                                                              .value
+                                                          ? StringConstants.yes
+                                                          : StringConstants.no,
+                                                  items: yesNoOptions,
+                                                  onChanged:
+                                                      (v) => controller
+                                                          .onTestChanged(
+                                                            2,
+                                                            v ==
+                                                                StringConstants
+                                                                    .yes,
+                                                          ),
+                                                ),
+                                              ]);
                                             },
                                           ),
                                 ),
@@ -224,9 +213,7 @@ class _WalkTestZoneBottomSheetState extends State<WalkTestZoneBottomSheet> {
         style: OutlinedButton.styleFrom(
           foregroundColor: ColorConstants.primary,
           side: const BorderSide(color: ColorConstants.primary),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         onPressed: () {
           FocusManager.instance.primaryFocus?.unfocus();
@@ -247,9 +234,7 @@ class _WalkTestZoneBottomSheetState extends State<WalkTestZoneBottomSheet> {
         style: ElevatedButton.styleFrom(
           backgroundColor: ColorConstants.primary,
           disabledBackgroundColor: Colors.grey.shade400,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         onPressed:
             controller.manager != null

@@ -249,22 +249,36 @@ class ExtOutBottomSheetState extends State<ExtOutBottomSheet> {
   Widget _formFields() {
     return peripheralSheetFieldGrid([
       DropdownWidget(
-        label: StringConstants.enabled,
-        value: controller.enabled,
-        items: controller.enabledOptions,
-        onChanged: (v) => controller.setEnabled(v),
-      ),
-      DropdownWidget(
         label: StringConstants.actuatorType,
         value: controller.actuatorType,
         items: controller.actuatorTypeOptions,
         onChanged: (v) => controller.setActuatorType(v),
       ),
       DropdownWidget(
+        label: StringConstants.action,
+        value: controller.action,
+        items: controller.actionOptions,
+        // dropdownListHeight: 100.h,
+        onChanged: (v) => controller.setAction(v),
+      ),
+      DropdownWidget(
         label: StringConstants.function,
         value: controller.function,
         items: controller.functionOptions,
         onChanged: (v) => controller.setFunction(v),
+      ),
+      DropdownWidget(
+        label: StringConstants.holdCount,
+        value: controller.holdCount,
+        items: controller.holdCountOptions,
+        // dropdownListHeight: 100.h,
+        onChanged: (v) => controller.setHoldCount(v),
+      ),
+      DropdownWidget(
+        label: StringConstants.enabled,
+        value: controller.enabled,
+        items: controller.enabledOptions,
+        onChanged: (v) => controller.setEnabled(v),
       ),
       _numberFieldWithValidation(
         label: StringConstants.countdownAutoS,
@@ -295,20 +309,6 @@ class ExtOutBottomSheetState extends State<ExtOutBottomSheet> {
         value: controller.resetInCount,
         items: controller.resetInCountOptions,
         onChanged: (v) => controller.setResetInCount(v),
-      ),
-      DropdownWidget(
-        label: StringConstants.holdCount,
-        value: controller.holdCount,
-        items: controller.holdCountOptions,
-        dropdownListHeight: 100.h,
-        onChanged: (v) => controller.setHoldCount(v),
-      ),
-      DropdownWidget(
-        label: StringConstants.action,
-        value: controller.action,
-        items: controller.actionOptions,
-        dropdownListHeight: 100.h,
-        onChanged: (v) => controller.setAction(v),
       ),
     ]);
   }
@@ -393,9 +393,7 @@ class ExtOutBottomSheetState extends State<ExtOutBottomSheet> {
         style: OutlinedButton.styleFrom(
           foregroundColor: ColorConstants.primary,
           side: const BorderSide(color: ColorConstants.primary),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         onPressed: () {
           FocusManager.instance.primaryFocus?.unfocus();
@@ -418,9 +416,7 @@ class ExtOutBottomSheetState extends State<ExtOutBottomSheet> {
         style: ElevatedButton.styleFrom(
           backgroundColor: ColorConstants.primary,
           disabledBackgroundColor: Colors.grey.shade400,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-          ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         onPressed:
             (canApply && formValid && controller.manager != null)
