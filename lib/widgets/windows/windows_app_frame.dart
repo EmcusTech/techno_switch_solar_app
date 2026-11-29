@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:Technoswitch/ble/demo/demo_ble.dart';
 import 'package:Technoswitch/utils/constants/asset_constants.dart';
 import 'package:flutter/material.dart';
@@ -68,8 +70,101 @@ class _WindowsAppFrameState extends State<WindowsAppFrame> {
 
   @override
   Widget build(BuildContext context) {
-    return Overlay(initialEntries: [_frameEntry]);
+    return _WindowsAspectRatioEnforcer(
+      child: Overlay(initialEntries: [_frameEntry]),
+    );
   }
+}
+
+/// [window_manager] only applies [setAspectRatio] during edge-drag resize.
+/// Moving to another display uses DPI/work-area sizes and skips that hook.
+class _WindowsAspectRatioEnforcer extends StatefulWidget {
+  const _WindowsAspectRatioEnforcer({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_WindowsAspectRatioEnforcer> createState() =>
+      _WindowsAspectRatioEnforcerState();
+}
+
+class _WindowsAspectRatioEnforcerState extends State<_WindowsAspectRatioEnforcer>
+    with WindowListener, WidgetsBindingObserver {
+  static const double _ratio = 1920 / 1032;
+  static const Size _minSize = Size(1280, 688);
+
+  Timer? _debounce;
+  bool _enforcing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    windowManager.addListener(this);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    windowManager.removeListener(this);
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void onWindowMoved() => _schedule();
+
+  @override
+  void onWindowUnmaximize() => _schedule();
+
+  @override
+  void onWindowRestore() => _schedule();
+
+  @override
+  void didChangeMetrics() {
+    final views = WidgetsBinding.instance.platformDispatcher.views;
+    if (views.isEmpty) return;
+    final view = views.first;
+    final logical = view.physicalSize / view.devicePixelRatio;
+    if (logical.height <= 0) return;
+    if ((logical.width / logical.height - _ratio).abs() < 0.01) return;
+    _schedule();
+  }
+
+  void _schedule() {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 80), _enforce);
+  }
+
+  Future<void> _enforce() async {
+    if (!mounted || _enforcing) return;
+    if (await windowManager.isFullScreen()) return;
+    if (await windowManager.isMaximized()) return;
+
+    _enforcing = true;
+    try {
+      await windowManager.setAspectRatio(_ratio);
+      final size = await windowManager.getSize();
+      var width = size.width;
+      var height = width / _ratio;
+      if ((size.height - height).abs() < 2) return;
+
+      if (width < _minSize.width) {
+        width = _minSize.width;
+        height = width / _ratio;
+      }
+      if (height < _minSize.height) {
+        height = _minSize.height;
+        width = height * _ratio;
+      }
+      await windowManager.setSize(Size(width, height));
+    } finally {
+      _enforcing = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class WindowsAppMenuBar extends StatefulWidget {
