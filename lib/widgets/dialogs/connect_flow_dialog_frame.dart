@@ -9,16 +9,17 @@ bool get connectFlowDialogIsFixedSize => Platform.isWindows;
 
 /// Windows connect dialogs use one width and one height.
 /// Phone dialogs stay capped at 420 wide and shrink to their content.
-Widget connectFlowDialogFrame({required Widget child}) {
+Widget connectFlowDialogFrame({required Widget child, Size? size}) {
   if (!connectFlowDialogIsFixedSize) {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 420),
       child: child,
     );
   }
+  final dialogSize = size ?? connectFlowDialogSize;
   return SizedBox(
-    width: connectFlowDialogSize.width,
-    height: connectFlowDialogSize.height,
+    width: dialogSize.width,
+    height: dialogSize.height,
     child: child,
   );
 }

@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:Technoswitch/features/dashboard/views/windows/windows_project_dashboard.dart';
+import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
@@ -42,15 +43,6 @@ mixin ScanUiDelegateMixin<T extends StatefulWidget> on State<T>
   ScanController get scanController;
 
   BleManager get _bleManager => Get.find<BleManager>();
-
-  Widget _connectSiteListSlot({
-    required bool expand,
-    required double height,
-    required Widget child,
-  }) {
-    if (expand) return Expanded(child: child);
-    return SizedBox(height: height, child: child);
-  }
 
   @override
   bool get isMounted => mounted;
@@ -363,15 +355,6 @@ mixin ScanUiDelegateMixin<T extends StatefulWidget> on State<T>
       context: uiContext,
       barrierDismissible: false,
       builder: (dialogContext) {
-        const double siteRowHeight = 64;
-        const int maxVisibleSites = 3;
-
-        final visibleCount =
-            sites.length < maxVisibleSites ? sites.length : maxVisibleSites;
-
-        final listHeight =
-            visibleCount * siteRowHeight + ((visibleCount - 1) * 8);
-
         return StatefulBuilder(
           builder: (_, setState) {
             return Dialog(
@@ -386,6 +369,7 @@ mixin ScanUiDelegateMixin<T extends StatefulWidget> on State<T>
                     borderRadius: BorderRadius.circular(16),
                   ),
                   child: Column(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     mainAxisSize:
                         connectFlowDialogIsFixedSize
                             ? MainAxisSize.max
@@ -412,113 +396,18 @@ mixin ScanUiDelegateMixin<T extends StatefulWidget> on State<T>
                         style: StyleConstants.textDark20w700Style,
                         textAlign: TextAlign.center,
                       ),
-                      // const SizedBox(height: 8),
-                      // Text(
-                      //   StringConstants
-                      //       .chooseTheSiteWhereThisPanelShouldBeAssigned,
-                      //   style: StyleConstants.textMuted14w400Style,
-                      //   textAlign: TextAlign.center,
-                      // ),
                       const SizedBox(height: 20),
-                      _connectSiteListSlot(
-                        expand: connectFlowDialogIsFixedSize,
-                        height: listHeight.toDouble(),
-                        child: ListView.separated(
-                          physics:
-                              sites.length > maxVisibleSites
-                                  ? const BouncingScrollPhysics()
-                                  : const NeverScrollableScrollPhysics(),
-                          itemCount: sites.length,
-                          separatorBuilder:
-                              (_, __) => const SizedBox(height: 8),
-                          itemBuilder: (_, index) {
-                            final site = sites[index];
-                            final isSelected = selected?.id == site.id;
-
-                            return GestureDetector(
-                              onTap: () => setState(() => selected = site),
-                              child: Container(
-                                height: siteRowHeight,
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 14,
-                                  vertical: 12,
-                                ),
-                                decoration: BoxDecoration(
-                                  color:
-                                      isSelected
-                                          ? ColorConstants.primary.withOpacity(
-                                            0.08,
-                                          )
-                                          : ColorConstants.surfaceLight,
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color:
-                                        isSelected
-                                            ? ColorConstants.primary
-                                            : ColorConstants.borderLight,
-                                    width: isSelected ? 2 : 1,
-                                  ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                            site.siteName,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style:
-                                                StyleConstants
-                                                    .textDark14w600Style,
-                                          ),
-                                          if (site.companyName
-                                                  .trim()
-                                                  .isNotEmpty ||
-                                              site.buildingName
-                                                  .trim()
-                                                  .isNotEmpty)
-                                            Padding(
-                                              padding: const EdgeInsets.only(
-                                                top: 4,
-                                              ),
-                                              child: Text(
-                                                [
-                                                      site.companyName.trim(),
-                                                      site.buildingName.trim(),
-                                                    ]
-                                                    .where((s) => s.isNotEmpty)
-                                                    .join(
-                                                      StringConstants
-                                                          .str6b6dfb41,
-                                                    ),
-                                                maxLines: 1,
-                                                overflow: TextOverflow.ellipsis,
-                                                style:
-                                                    StyleConstants
-                                                        .textMuted12w400Style,
-                                              ),
-                                            ),
-                                        ],
-                                      ),
-                                    ),
-                                    if (isSelected)
-                                      const Icon(
-                                        Icons.check_circle,
-                                        color: ColorConstants.primary,
-                                      ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          },
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8.0),
+                        child: _ConnectSiteDropdown(
+                          sites: sites,
+                          selectedId: selected?.id,
+                          onChanged: (site) => setState(() => selected = site),
                         ),
                       ),
-                      const SizedBox(height: 20),
+                      // if (connectFlowDialogIsFixedSize) const Spacer(),
+                      // if (!connectFlowDialogIsFixedSize)
+                      //   const SizedBox(height: 20),
                       Column(
                         children: [
                           SizedBox(
@@ -554,7 +443,7 @@ mixin ScanUiDelegateMixin<T extends StatefulWidget> on State<T>
                                   },
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(
-                                      vertical: 8.0,
+                                      vertical: 12.0,
                                     ),
                                     child: Text(
                                       StringConstants.cancel,
@@ -584,7 +473,7 @@ mixin ScanUiDelegateMixin<T extends StatefulWidget> on State<T>
                                       ).pop('create'),
                                   child: Padding(
                                     padding: const EdgeInsets.symmetric(
-                                      vertical: 8.0,
+                                      vertical: 12.0,
                                     ),
                                     child: Text(
                                       UiStrings.createButton,
@@ -945,6 +834,184 @@ mixin ScanUiDelegateMixin<T extends StatefulWidget> on State<T>
           },
         );
       },
+    );
+  }
+}
+
+class _ConnectSiteDropdown extends StatefulWidget {
+  const _ConnectSiteDropdown({
+    required this.sites,
+    required this.selectedId,
+    required this.onChanged,
+  });
+
+  final List<SiteModel> sites;
+  final int? selectedId;
+  final ValueChanged<SiteModel> onChanged;
+
+  @override
+  State<_ConnectSiteDropdown> createState() => _ConnectSiteDropdownState();
+}
+
+class _ConnectSiteDropdownState extends State<_ConnectSiteDropdown> {
+  final TextEditingController _searchController = TextEditingController();
+
+  bool get _enableSearch => widget.sites.length > 8;
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final selectable = widget.sites
+        .where((site) => site.id != null)
+        .toList(growable: false);
+    final valueStyle = StyleConstants.textDark14w500Style;
+
+    return SizedBox(
+      height: 42,
+      child: DropdownButtonFormField2<int>(
+        isExpanded: true,
+        value: widget.selectedId,
+        hint: Text(
+          StringConstants.selectASite,
+          overflow: TextOverflow.ellipsis,
+          style: StyleConstants.textMuted14w400Style,
+        ),
+        items:
+            selectable
+                .map(
+                  (site) => DropdownMenuItem<int>(
+                    value: site.id,
+                    child: Text(
+                      site.siteName,
+                      overflow: TextOverflow.ellipsis,
+                      style: valueStyle,
+                    ),
+                  ),
+                )
+                .toList(),
+        onChanged: (id) {
+          if (id == null) return;
+          for (final site in selectable) {
+            if (site.id == id) {
+              widget.onChanged(site);
+              return;
+            }
+          }
+        },
+        buttonStyleData: ButtonStyleData(
+          height: 48,
+          padding: EdgeInsets.zero,
+          decoration: BoxDecoration(
+            color: ColorConstants.surfaceLight,
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+        iconStyleData: const IconStyleData(
+          icon: Padding(
+            padding: EdgeInsets.only(right: 8.0),
+            child: Icon(
+              Icons.keyboard_arrow_down_rounded,
+              color: ColorConstants.primary,
+            ),
+          ),
+          iconSize: 22,
+        ),
+        dropdownStyleData: DropdownStyleData(
+          maxHeight: 200,
+          decoration: BoxDecoration(
+            color: ColorConstants.white,
+            borderRadius: BorderRadius.circular(4),
+          ),
+          elevation: 4,
+          isOverButton: false,
+          useSafeArea: true,
+        ),
+        menuItemStyleData: const MenuItemStyleData(
+          height: 40,
+          padding: EdgeInsets.symmetric(horizontal: 14),
+        ),
+        dropdownSearchData:
+            _enableSearch
+                ? DropdownSearchData(
+                  searchController: _searchController,
+                  searchInnerWidgetHeight: 60,
+                  searchInnerWidget: Container(
+                    height: 60,
+                    padding: const EdgeInsets.all(8),
+                    child: TextField(
+                      controller: _searchController,
+                      decoration: InputDecoration(
+                        isDense: true,
+                        hintText: StringConstants.search,
+                        hintStyle: StyleConstants.black14w400Style.copyWith(
+                          color: Colors.grey,
+                        ),
+                        prefixIcon: const Icon(Icons.search, size: 20),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(4),
+                          borderSide: const BorderSide(
+                            color: ColorConstants.borderLight,
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(4),
+                          borderSide: const BorderSide(
+                            color: ColorConstants.primary,
+                            width: 2,
+                          ),
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 12,
+                        ),
+                      ),
+                    ),
+                  ),
+                  searchMatchFn: (item, searchValue) {
+                    final query = searchValue.toLowerCase();
+                    for (final site in selectable) {
+                      if (site.id == item.value) {
+                        return site.siteName.toLowerCase().contains(query);
+                      }
+                    }
+                    return false;
+                  },
+                )
+                : null,
+        onMenuStateChange: (isOpen) {
+          if (!isOpen) _searchController.clear();
+        },
+        decoration: InputDecoration(
+          filled: true,
+          fillColor: ColorConstants.surfaceLight,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 0,
+            vertical: 12,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(4),
+            borderSide: const BorderSide(
+              color: ColorConstants.borderLight,
+              width: 1,
+            ),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(4),
+            borderSide: const BorderSide(
+              color: ColorConstants.primary,
+              width: 2,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
