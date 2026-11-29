@@ -91,7 +91,7 @@ class _WindowsAspectRatioEnforcer extends StatefulWidget {
 class _WindowsAspectRatioEnforcerState extends State<_WindowsAspectRatioEnforcer>
     with WindowListener, WidgetsBindingObserver {
   static const double _ratio = 1920 / 1032;
-  static const Size _minSize = Size(1280, 688);
+  static const Size _minSize = Size(960, 516);
 
   Timer? _debounce;
   bool _enforcing = false;

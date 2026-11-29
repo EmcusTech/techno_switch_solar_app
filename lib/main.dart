@@ -23,7 +23,7 @@ void main() async {
       center: true,
       title: 'Solar',
       size: Size(1920, 1032),
-      minimumSize: Size(1280, 688),
+      minimumSize: Size(960, 516),
       titleBarStyle: TitleBarStyle.hidden,
     );
 

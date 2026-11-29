@@ -109,7 +109,7 @@ class _TechnoSwitchAppState extends State<TechnoSwitchApp>
 }
 
 /// Lays Windows out at the 1920×1032 design, then scales that picture to the
-/// window. 1280×672 is the same layout, smaller by one factor.
+/// window. 960×516 is the same layout, smaller by one factor.
 class _WindowsLinearScale extends StatelessWidget {
   const _WindowsLinearScale({required this.child});
 
