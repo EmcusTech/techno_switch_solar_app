@@ -938,11 +938,21 @@ class _FirmwareUpgradeBottomSheetState
     return LayoutBuilder(
       builder: (context, constraints) {
         final double scale = _firmwareHeightScale(constraints);
-        final double availableRadius = (constraints.maxHeight - 80) / 2;
+        final double heightRadius = ((constraints.maxHeight - 64) / 2).clamp(
+          48.0,
+          320.0,
+        );
+        final double widthRadius =
+            constraints.maxWidth.isFinite && constraints.maxWidth > 0
+                ? (constraints.maxWidth / 2).clamp(48.0, 320.0)
+                : 320.0;
+        final double availableRadius =
+            heightRadius < widthRadius ? heightRadius : widthRadius;
+        final double preferredRadius = 180 * scale;
         final double radius =
-            availableRadius < 80
-                ? availableRadius.clamp(48, 80).toDouble()
-                : (200 * scale).clamp(80, availableRadius).toDouble();
+            preferredRadius < availableRadius
+                ? preferredRadius
+                : availableRadius;
         return Obx(() {
           final progress = _controller.progressbarCount.value;
           final status = _controller.downloadingStatus.value;
@@ -956,15 +966,19 @@ class _FirmwareUpgradeBottomSheetState
                     (progress * 100).toStringAsFixed(1) == '0.0'
                         ? Lottie.asset(
                           AssetConstants.bleConnectingJson,
-                          height: radius * 2,
-                          width: radius * 2,
+                          height: radius * 1.4,
+                          width: radius * 1.4,
+                          fit: BoxFit.contain,
                         )
                         : CircularPercentIndicator(
                           radius: radius,
-                          lineWidth: 8,
+                          lineWidth: 18,
                           percent: progress.clamp(0.0, 1.0),
                           center: Lottie.asset(
                             AssetConstants.firmwareUpgradeJson,
+                            width: radius * 2.2,
+                            height: radius * 2.2,
+                            fit: BoxFit.contain,
                           ),
                           progressColor: ColorConstants.primary,
                           backgroundColor: ColorConstants.progressTrack,
