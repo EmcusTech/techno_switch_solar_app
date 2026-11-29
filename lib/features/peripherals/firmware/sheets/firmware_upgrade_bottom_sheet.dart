@@ -305,31 +305,44 @@ class _FirmwareUpgradeBottomSheetState
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(height: 16 * scale),
+                Image.asset(
+                  AssetConstants.firmwareUpgradeIcon,
+                  fit: BoxFit.contain,
+                  width: 250 * scale,
+                  height: 250 * scale,
+                ),
+                // Align(
+                //   child: ConstrainedBox(
+                //     constraints: BoxConstraints(
+                //       maxWidth: 250 * scale,
+                //       maxHeight: 250 * scale,
+                //     ),
+                //     child: AspectRatio(
+                //       aspectRatio: 1,
+                //       child: Stack(
+                //         alignment: Alignment.center,
+                //         children: [
+                //           Image.asset(
+                //             AssetConstants.firmwareUpgradeIcon,
+                //             fit: BoxFit.contain,
+                //           ),
+                //           Align(
+                //             alignment: Alignment.bottomCenter,
+                //             child: Text(
+                //               StringConstants.firmwareUpgrade,
+                //               style: StyleConstants.primary20w700Style,
+                //             ),
+                //           ),
+                //         ],
+                //       ),
+                //     ),
+                //   ),
+                // ),
                 Align(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: 250 * scale,
-                      maxHeight: 250 * scale,
-                    ),
-                    child: AspectRatio(
-                      aspectRatio: 1,
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          Image.asset(
-                            AssetConstants.firmwareUpgradeIcon,
-                            fit: BoxFit.contain,
-                          ),
-                          Align(
-                            alignment: Alignment.bottomCenter,
-                            child: Text(
-                              StringConstants.firmwareUpgrade,
-                              style: StyleConstants.primary20w700Style,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                  alignment: Alignment.bottomCenter,
+                  child: Text(
+                    StringConstants.firmwareUpgrade,
+                    style: StyleConstants.primary20w700Style,
                   ),
                 ),
                 Divider(),
@@ -345,21 +358,13 @@ class _FirmwareUpgradeBottomSheetState
                       (step) => Padding(
                         padding: EdgeInsets.only(bottom: 16 * scale),
                         child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Container(
-                              width: 24,
-                              height: 24,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: ColorConstants.primary.withOpacity(0.1),
-                              ),
-                              child: Center(
-                                child: Icon(
-                                  Icons.check_circle,
-                                  size: 16,
-                                  color: ColorConstants.primary,
-                                ),
+                            Center(
+                              child: Icon(
+                                Icons.check_circle,
+                                size: 16 * scale,
+                                color: ColorConstants.primary,
                               ),
                             ),
                             SizedBox(width: 12),
@@ -676,17 +681,23 @@ class _FirmwareUpgradeBottomSheetState
         return Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Align(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: 140 * scale,
-                  maxHeight: 140 * scale,
-                ),
-                child: Image.asset(
-                  AssetConstants.firmwareDetailsIcon,
-                  fit: BoxFit.contain,
-                ),
-              ),
+            // Align(
+            //   child: ConstrainedBox(
+            //     constraints: BoxConstraints(
+            //       maxWidth: 140 * scale,
+            //       maxHeight: 140 * scale,
+            //     ),
+            //     child: Image.asset(
+            //       AssetConstants.firmwareDetailsIcon,
+            //       fit: BoxFit.contain,
+            //     ),
+            //   ),
+            // ),
+            Image.asset(
+              AssetConstants.firmwareDetailsIcon,
+              fit: BoxFit.contain,
+              width: 180 * scale,
+              height: 180 * scale,
             ),
             Text(
               StringConstants.firmwareDetails,
@@ -881,7 +892,7 @@ class _FirmwareUpgradeBottomSheetState
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 0),
+          padding: const EdgeInsets.symmetric(vertical: 8),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
