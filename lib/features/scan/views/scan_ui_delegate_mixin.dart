@@ -34,6 +34,7 @@ import 'package:Technoswitch/utils/constants/asset_constants.dart';
 import 'package:Technoswitch/utils/constants/color_constants.dart';
 import 'package:Technoswitch/utils/constants/string_constants.dart';
 import 'package:Technoswitch/utils/constants/style_constants.dart';
+import 'package:Technoswitch/widgets/dialogs/app_confirmation_dialog.dart';
 import 'package:Technoswitch/widgets/dialogs/connect_flow_dialog_frame.dart';
 import 'package:Technoswitch/widgets/dialogs/panel_access_code_dialog.dart'
     as panel_access_dialog;
@@ -228,121 +229,23 @@ mixin ScanUiDelegateMixin<T extends StatefulWidget> on State<T>
     if (!mounted) return null;
 
     if (sites.isEmpty) {
-      final shouldCreate = await showDialog<bool>(
+      final shouldCreate = await showAppConfirmationDialog<bool>(
         context: uiContext,
-        barrierDismissible: false,
-        builder: (dialogContext) {
-          return Dialog(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: connectFlowDialogFrame(
-              child: Container(
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: ColorConstants.white,
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Column(
-                  mainAxisAlignment:
-                      connectFlowDialogIsFixedSize
-                          ? MainAxisAlignment.center
-                          : MainAxisAlignment.start,
-                  mainAxisSize:
-                      connectFlowDialogIsFixedSize
-                          ? MainAxisSize.max
-                          : MainAxisSize.min,
-                  children: [
-                    SizedBox(height: 24),
-                    Container(
-                      width: 64,
-                      height: 64,
-                      decoration: const BoxDecoration(
-                        color: ColorConstants.errorIconBackground,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Center(
-                        child: Icon(
-                          Icons.domain_add,
-                          size: 32,
-                          color: ColorConstants.primary,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 36),
-                    Text(
-                      StringConstants.createASite,
-                      style: StyleConstants.textDark20w700Style,
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 18),
-                    Text(
-                      UiStrings.panelNotAssociatedCreateSiteMessage,
-                      style: StyleConstants.textMuted14w400Style,
-                      textAlign: TextAlign.center,
-                    ),
-                    Spacer(),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: OutlinedButton(
-                            style: OutlinedButton.styleFrom(
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(24),
-                              ),
-                              side: const BorderSide(
-                                color: ColorConstants.primary,
-                              ),
-                            ),
-                            onPressed: () {
-                              Navigator.of(dialogContext).pop(false);
-                              _bleManager.disconnectConnectedDevice();
-                            },
-                            child: Padding(
-                              padding: EdgeInsets.all(
-                                Platform.isWindows ? 12.0 : 4.0,
-                              ),
-                              child: Text(
-                                StringConstants.cancel,
-                                style: StyleConstants.primary14w600Style,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: ColorConstants.primary,
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(24),
-                              ),
-                            ),
-                            onPressed: () {
-                              Navigator.of(dialogContext).pop(true);
-                            },
-                            child: Padding(
-                              padding: EdgeInsets.all(
-                                Platform.isWindows ? 12.0 : 4.0,
-                              ),
-                              child: Text(
-                                UiStrings.createButton,
-                                style: StyleConstants.white14w600Style,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
+        message: UiStrings.panelNotAssociatedCreateSiteMessage,
+        confirmLabel: UiStrings.createButton,
+        confirmValue: true,
+        cancelValue: false,
+        icon: const Icon(
+          Icons.domain_add,
+          color: ColorConstants.primary,
+          size: 48,
+        ),
       );
 
-      if (shouldCreate != true) return null;
+      if (shouldCreate != true) {
+        _bleManager.disconnectConnectedDevice();
+        return null;
+      }
 
       return openSimpleSiteCreationForSitePicker(
         panelId: panelId,
@@ -357,138 +260,23 @@ mixin ScanUiDelegateMixin<T extends StatefulWidget> on State<T>
       builder: (dialogContext) {
         return StatefulBuilder(
           builder: (_, setState) {
-            return Dialog(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+            return AppConfirmationDialog<String>(
+              message: StringConstants.selectASite,
+              confirmLabel: StringConstants.continueLabel,
+              confirmValue: 'select',
+              cancelValue: 'cancel',
+              confirmEnabled: selected != null,
+              extra: _ConnectSiteDropdown(
+                sites: sites,
+                selectedId: selected?.id,
+                onChanged: (site) => setState(() => selected = site),
               ),
-              child: connectFlowDialogFrame(
-                child: Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    color: ColorConstants.white,
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    mainAxisSize:
-                        connectFlowDialogIsFixedSize
-                            ? MainAxisSize.max
-                            : MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 64,
-                        height: 64,
-                        decoration: const BoxDecoration(
-                          color: ColorConstants.errorIconBackground,
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Center(
-                          child: Icon(
-                            Icons.location_city,
-                            size: 32,
-                            color: ColorConstants.primary,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        StringConstants.selectASite,
-                        style: StyleConstants.textDark20w700Style,
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 20),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8.0),
-                        child: _ConnectSiteDropdown(
-                          sites: sites,
-                          selectedId: selected?.id,
-                          onChanged: (site) => setState(() => selected = site),
-                        ),
-                      ),
-                      // if (connectFlowDialogIsFixedSize) const Spacer(),
-                      // if (!connectFlowDialogIsFixedSize)
-                      //   const SizedBox(height: 20),
-                      Column(
-                        children: [
-                          SizedBox(
-                            width: double.infinity,
-                            height: 46,
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: ColorConstants.primary,
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(24),
-                                ),
-                              ),
-                              onPressed:
-                                  selected == null
-                                      ? null
-                                      : () => Navigator.of(
-                                        dialogContext,
-                                      ).pop('select'),
-                              child: Text(
-                                StringConstants.disabled,
-                                style: StyleConstants.white14w600Style,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 12),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: TextButton(
-                                  onPressed: () {
-                                    Navigator.of(dialogContext).pop('cancel');
-                                    _bleManager.disconnectConnectedDevice();
-                                  },
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 12.0,
-                                    ),
-                                    child: Text(
-                                      StringConstants.cancel,
-                                      style:
-                                          StyleConstants.textMuted14w500Style,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: OutlinedButton(
-                                  style: OutlinedButton.styleFrom(
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(24),
-                                    ),
-                                    side: const BorderSide(
-                                      color: ColorConstants.primary,
-                                      width: 1.5,
-                                    ),
-                                    backgroundColor: ColorConstants.primary
-                                        .withOpacity(0.04),
-                                  ),
-                                  onPressed:
-                                      () => Navigator.of(
-                                        dialogContext,
-                                      ).pop('create'),
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 12.0,
-                                    ),
-                                    child: Text(
-                                      UiStrings.createButton,
-                                      style: StyleConstants.primary14w600Style,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
+              secondaryLabel: UiStrings.createButton,
+              secondaryValue: 'create',
+              icon: const Icon(
+                Icons.location_city,
+                color: ColorConstants.primary,
+                size: 48,
               ),
             );
           },
@@ -504,6 +292,7 @@ mixin ScanUiDelegateMixin<T extends StatefulWidget> on State<T>
       );
     }
 
+    _bleManager.disconnectConnectedDevice();
     return null;
   }
 
