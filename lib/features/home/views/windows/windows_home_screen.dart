@@ -14,6 +14,7 @@ import 'package:Technoswitch/features/home/widgets/windows/retrieve_log_widget.d
 import 'package:Technoswitch/features/home/widgets/windows/usb_connect_widget.dart';
 import 'package:Technoswitch/features/settings/controllers/settings_controller.dart';
 import 'package:Technoswitch/utils/app/navigation_service.dart';
+import 'package:Technoswitch/widgets/windows/windows_layout_slack.dart';
 
 class WindowsHomeScreen extends StatefulWidget {
   const WindowsHomeScreen({super.key});
@@ -78,6 +79,7 @@ class _WindowsHomeScreenState extends State<WindowsHomeScreen>
     return GetBuilder<HomeScreenController>(
       init: _controller,
       builder: (controller) {
+        final extraW = WindowsLayoutSlack.extraWidthOf(context);
         return Scaffold(
           backgroundColor: ColorConstants.backgroundSubtle,
           body: Padding(
@@ -91,29 +93,23 @@ class _WindowsHomeScreenState extends State<WindowsHomeScreen>
                   child: Row(
                     children: [
                       _returnUsbConnectWidget(),
-                      context.horizontalSpace(8),
+                      ..._homeGap(context, extraW),
                       _returnBleConnectWidget(controller),
-                      context.horizontalSpace(8),
-                      Expanded(
-                        child: Row(
-                          children: [
-                            Column(
-                              children: [
-                                _returnNewSiteWidget(),
-                                context.verticalSpace(8),
-                                _returnRetrieveLogWidget(),
-                              ],
-                            ),
-                            context.horizontalSpace(8),
-                            Column(
-                              children: [
-                                _returnLiveEventWidget(),
-                                context.verticalSpace(8),
-                                _returnOpenSiteWidget(),
-                              ],
-                            ),
-                          ],
-                        ),
+                      ..._homeGap(context, extraW),
+                      Column(
+                        children: [
+                          _returnNewSiteWidget(),
+                          context.verticalSpace(8),
+                          _returnRetrieveLogWidget(),
+                        ],
+                      ),
+                      ..._homeGap(context, extraW),
+                      Column(
+                        children: [
+                          _returnLiveEventWidget(),
+                          context.verticalSpace(8),
+                          _returnOpenSiteWidget(),
+                        ],
                       ),
                     ],
                   ),
@@ -126,6 +122,13 @@ class _WindowsHomeScreenState extends State<WindowsHomeScreen>
         );
       },
     );
+  }
+
+  List<Widget> _homeGap(BuildContext context, double extraW) {
+    return [
+      context.horizontalSpace(8),
+      if (extraW > 0) const Spacer(),
+    ];
   }
 
   Widget _returnUsbConnectWidget() {

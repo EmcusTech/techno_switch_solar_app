@@ -12,6 +12,7 @@ import 'package:Technoswitch/utils/ble/ble_session_idle_timeout.dart';
 import 'package:Technoswitch/utils/constants/string_constants.dart';
 import 'package:Technoswitch/widgets/windows/static_page_transitions.dart';
 import 'package:Technoswitch/widgets/windows/windows_app_frame.dart';
+import 'package:Technoswitch/widgets/windows/windows_layout_slack.dart';
 
 class TechnoSwitchApp extends StatefulWidget {
   const TechnoSwitchApp({super.key});
@@ -108,8 +109,9 @@ class _TechnoSwitchAppState extends State<TechnoSwitchApp>
   );
 }
 
-/// Lays Windows out at the 1920×1032 design, then scales that picture to the
-/// window. 960×516 is the same layout, smaller by one factor.
+/// Lays Windows out on a canvas that matches the window's aspect ratio, then
+/// scales that picture uniformly. Extra width/height past 1920×1032 is layout
+/// slack (home gaps, dashboard columns) — not a stretch of the design.
 class _WindowsLinearScale extends StatelessWidget {
   const _WindowsLinearScale({required this.child});
 
@@ -119,32 +121,63 @@ class _WindowsLinearScale extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final view = View.of(context);
-    final designQuery = MediaQueryData.fromView(view).copyWith(
-      size: design,
-      padding: EdgeInsets.zero,
-      viewPadding: EdgeInsets.zero,
-      viewInsets: EdgeInsets.zero,
-    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final windowW = constraints.maxWidth;
+        final windowH = constraints.maxHeight;
 
-    ScreenUtil.configure(
-      data: designQuery,
-      designSize: const Size(390, 844),
-      splitScreenMode: true,
-      minTextAdapt: true,
-    );
+        var canvasW = design.width;
+        var canvasH = design.height;
+        var extraW = 0.0;
+        var extraH = 0.0;
 
-    return ColoredBox(
-      color: const Color(0xFFFFFFFF),
-      child: FittedBox(
-        fit: BoxFit.contain,
-        alignment: Alignment.center,
-        child: SizedBox(
-          width: design.width,
-          height: design.height,
-          child: MediaQuery(data: designQuery, child: child),
-        ),
-      ),
+        if (windowW > 0 && windowH > 0) {
+          final windowRatio = windowW / windowH;
+          final designRatio = design.width / design.height;
+          if (windowRatio > designRatio) {
+            canvasH = design.height;
+            canvasW = design.height * windowRatio;
+            extraW = canvasW - design.width;
+          } else {
+            canvasW = design.width;
+            canvasH = design.width / windowRatio;
+            extraH = canvasH - design.height;
+          }
+        }
+
+        final view = View.of(context);
+        final designQuery = MediaQueryData.fromView(view).copyWith(
+          size: design,
+          padding: EdgeInsets.zero,
+          viewPadding: EdgeInsets.zero,
+          viewInsets: EdgeInsets.zero,
+        );
+
+        ScreenUtil.configure(
+          data: designQuery,
+          designSize: const Size(390, 844),
+          splitScreenMode: true,
+          minTextAdapt: true,
+        );
+
+        // Canvas ratio matches the window, so fill is a uniform scale.
+        return ColoredBox(
+          color: const Color(0xFFFFFFFF),
+          child: FittedBox(
+            fit: BoxFit.fill,
+            alignment: Alignment.center,
+            child: SizedBox(
+              width: canvasW,
+              height: canvasH,
+              child: WindowsLayoutSlack(
+                extraWidth: extraW,
+                extraHeight: extraH,
+                child: MediaQuery(data: designQuery, child: child),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

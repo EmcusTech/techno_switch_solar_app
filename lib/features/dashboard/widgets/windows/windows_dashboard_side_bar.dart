@@ -10,9 +10,14 @@ import 'package:Technoswitch/utils/constants/color_constants.dart';
 import 'package:flutter_svg/svg.dart';
 
 class WindowsDashboardSideBar extends StatefulWidget {
-  const WindowsDashboardSideBar({super.key, required this.controller});
+  const WindowsDashboardSideBar({
+    super.key,
+    required this.controller,
+    this.widthBonus = 0,
+  });
 
   final ProjectDashboardController controller;
+  final double widthBonus;
 
   static const double collapsedWidth = 80;
 
@@ -279,7 +284,10 @@ class _WindowsDashboardSideBarState extends State<WindowsDashboardSideBar> {
       duration: const Duration(milliseconds: 200),
       curve: Curves.easeInOut,
       width:
-          _expanded ? _expandedWidth : WindowsDashboardSideBar.collapsedWidth,
+          (_expanded
+              ? _expandedWidth
+              : WindowsDashboardSideBar.collapsedWidth) +
+          widget.widthBonus,
       clipBehavior: Clip.hardEdge,
       decoration: const BoxDecoration(color: ColorConstants.white),
       child: Column(

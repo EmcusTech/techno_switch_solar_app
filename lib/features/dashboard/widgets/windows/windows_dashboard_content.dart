@@ -9,6 +9,7 @@ import 'package:Technoswitch/features/dashboard/controllers/project_dashboard_ti
 import 'package:Technoswitch/utils/constants/color_constants.dart';
 import 'package:Technoswitch/utils/constants/string_constants.dart';
 import 'package:Technoswitch/utils/constants/style_constants.dart';
+import 'package:Technoswitch/widgets/windows/windows_layout_slack.dart';
 
 class WindowsDashboardContent extends StatelessWidget {
   const WindowsDashboardContent({super.key, required this.controller});
@@ -31,8 +32,14 @@ class WindowsDashboardContent extends StatelessWidget {
               const dividerWidth = 1.0;
               const gap = 12.0;
               const gridPadding = 40.0;
+              final extraW = WindowsLayoutSlack.extraWidthOf(context);
+              final extraShare = extraW / 3;
+              final designWidth = (constraints.maxWidth - extraW).clamp(
+                0.0,
+                double.infinity,
+              );
               final available =
-                  constraints.maxWidth -
+                  designWidth -
                   WindowsDashboardSideBar.collapsedWidth -
                   dividerWidth * 2;
               // Keep the cell size of the previous 4-column grid.
@@ -41,11 +48,17 @@ class WindowsDashboardContent extends StatelessWidget {
               final oldColumn = available / 3;
               final cell = (oldColumn - gridPadding - gap * 3) / 4;
               final leftWidth =
-                  cell * columns + gap * (columns - 1) + gridPadding;
+                  cell * columns +
+                  gap * (columns - 1) +
+                  gridPadding +
+                  extraShare;
               return Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  WindowsDashboardSideBar(controller: controller),
+                  WindowsDashboardSideBar(
+                    controller: controller,
+                    widthBonus: extraShare,
+                  ),
                   const Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
                     child: VerticalDivider(
