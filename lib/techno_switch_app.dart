@@ -137,7 +137,7 @@ class _WindowsLinearScale extends StatelessWidget {
     return ColoredBox(
       color: const Color(0xFFFFFFFF),
       child: FittedBox(
-        fit: BoxFit.fill,
+        fit: BoxFit.contain,
         alignment: Alignment.center,
         child: SizedBox(
           width: design.width,
