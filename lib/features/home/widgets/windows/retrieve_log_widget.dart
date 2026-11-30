@@ -5,7 +5,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:Technoswitch/utils/constants/color_constants.dart';
 
 class RetrieveLogWidget extends StatefulWidget {
-  const RetrieveLogWidget({super.key});
+  const RetrieveLogWidget({super.key, this.widthBonus = 0});
+
+  final double widthBonus;
 
   @override
   State<RetrieveLogWidget> createState() => _RetrieveLogWidgetState();
@@ -15,7 +17,7 @@ class _RetrieveLogWidgetState extends State<RetrieveLogWidget> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: context.w(378),
+      width: context.w(378) + widget.widthBonus,
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border.all(color: Color(0xFFE4E4E7)),

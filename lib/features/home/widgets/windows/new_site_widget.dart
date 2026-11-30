@@ -5,7 +5,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:Technoswitch/utils/constants/color_constants.dart';
 
 class NewSiteWidget extends StatefulWidget {
-  const NewSiteWidget({super.key});
+  const NewSiteWidget({super.key, this.widthBonus = 0});
+
+  final double widthBonus;
 
   @override
   State<NewSiteWidget> createState() => _NewSiteWidgetState();
@@ -15,7 +17,7 @@ class _NewSiteWidgetState extends State<NewSiteWidget> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: context.w(378),
+      width: context.w(378) + widget.widthBonus,
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border.all(color: Color(0xFFE4E4E7)),

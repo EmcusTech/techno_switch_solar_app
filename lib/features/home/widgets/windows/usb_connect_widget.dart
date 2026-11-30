@@ -6,7 +6,9 @@ import 'package:Technoswitch/utils/constants/color_constants.dart';
 import 'package:Technoswitch/utils/constants/string_constants.dart';
 
 class UsbConnectWidget extends StatefulWidget {
-  const UsbConnectWidget({super.key});
+  const UsbConnectWidget({super.key, this.widthBonus = 0});
+
+  final double widthBonus;
 
   @override
   State<UsbConnectWidget> createState() => _UsbConnectWidgetState();
@@ -22,7 +24,9 @@ class _UsbConnectWidgetState extends State<UsbConnectWidget> {
         borderRadius: BorderRadius.circular(context.r(15)),
       ),
       child: Padding(
-        padding: context.edgeInsets(horizontal: 30, vertical: 18),
+        padding: context.edgeInsets(horizontal: 30, vertical: 18).add(
+          EdgeInsets.symmetric(horizontal: widget.widthBonus / 2),
+        ),
         child: Column(
           children: [
             _returnUsbConnectIcon(),

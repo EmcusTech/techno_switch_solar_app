@@ -7,8 +7,13 @@ import 'package:Technoswitch/utils/constants/color_constants.dart';
 import 'package:Technoswitch/utils/constants/string_constants.dart';
 
 class BleConnectWidget extends StatefulWidget {
-  const BleConnectWidget({super.key, required this.controller});
+  const BleConnectWidget({
+    super.key,
+    required this.controller,
+    this.widthBonus = 0,
+  });
   final HomeScreenController controller;
+  final double widthBonus;
 
   @override
   State<BleConnectWidget> createState() => _BleConnectWidgetState();
@@ -27,7 +32,9 @@ class _BleConnectWidgetState extends State<BleConnectWidget> {
           borderRadius: BorderRadius.circular(context.r(15)),
         ),
         child: Padding(
-          padding: context.edgeInsets(horizontal: 30, vertical: 20),
+          padding: context.edgeInsets(horizontal: 30, vertical: 20).add(
+            EdgeInsets.symmetric(horizontal: widget.widthBonus / 2),
+          ),
           child: Column(
             children: [
               _returnBleConnectIcon(),

@@ -79,7 +79,7 @@ class _WindowsHomeScreenState extends State<WindowsHomeScreen>
     return GetBuilder<HomeScreenController>(
       init: _controller,
       builder: (controller) {
-        final extraW = WindowsLayoutSlack.extraWidthOf(context);
+        final extraShare = WindowsLayoutSlack.extraWidthOf(context) / 4;
         return Scaffold(
           backgroundColor: ColorConstants.backgroundSubtle,
           body: Padding(
@@ -92,23 +92,23 @@ class _WindowsHomeScreenState extends State<WindowsHomeScreen>
                 IntrinsicHeight(
                   child: Row(
                     children: [
-                      _returnUsbConnectWidget(),
-                      ..._homeGap(context, extraW),
-                      _returnBleConnectWidget(controller),
-                      ..._homeGap(context, extraW),
+                      _returnUsbConnectWidget(extraShare),
+                      context.horizontalSpace(8),
+                      _returnBleConnectWidget(controller, extraShare),
+                      context.horizontalSpace(8),
                       Column(
                         children: [
-                          _returnNewSiteWidget(),
+                          _returnNewSiteWidget(extraShare),
                           context.verticalSpace(8),
-                          _returnRetrieveLogWidget(),
+                          _returnRetrieveLogWidget(extraShare),
                         ],
                       ),
-                      ..._homeGap(context, extraW),
+                      context.horizontalSpace(8),
                       Column(
                         children: [
-                          _returnLiveEventWidget(),
+                          _returnLiveEventWidget(extraShare),
                           context.verticalSpace(8),
-                          _returnOpenSiteWidget(),
+                          _returnOpenSiteWidget(extraShare),
                         ],
                       ),
                     ],
@@ -124,35 +124,31 @@ class _WindowsHomeScreenState extends State<WindowsHomeScreen>
     );
   }
 
-  List<Widget> _homeGap(BuildContext context, double extraW) {
-    return [
-      context.horizontalSpace(8),
-      if (extraW > 0) const Spacer(),
-    ];
+  Widget _returnUsbConnectWidget(double widthBonus) {
+    return UsbConnectWidget(widthBonus: widthBonus);
   }
 
-  Widget _returnUsbConnectWidget() {
-    return UsbConnectWidget();
+  Widget _returnBleConnectWidget(
+    HomeScreenController controller,
+    double widthBonus,
+  ) {
+    return BleConnectWidget(controller: controller, widthBonus: widthBonus);
   }
 
-  Widget _returnBleConnectWidget(HomeScreenController controller) {
-    return BleConnectWidget(controller: controller);
+  Widget _returnNewSiteWidget(double widthBonus) {
+    return NewSiteWidget(widthBonus: widthBonus);
   }
 
-  Widget _returnNewSiteWidget() {
-    return NewSiteWidget();
+  Widget _returnLiveEventWidget(double widthBonus) {
+    return LiveEventWidget(widthBonus: widthBonus);
   }
 
-  Widget _returnLiveEventWidget() {
-    return LiveEventWidget();
+  Widget _returnRetrieveLogWidget(double widthBonus) {
+    return RetrieveLogWidget(widthBonus: widthBonus);
   }
 
-  Widget _returnRetrieveLogWidget() {
-    return RetrieveLogWidget();
-  }
-
-  Widget _returnOpenSiteWidget() {
-    return OpenSiteWidget();
+  Widget _returnOpenSiteWidget(double widthBonus) {
+    return OpenSiteWidget(widthBonus: widthBonus);
   }
 
   Widget _returnRecentSitesWidget(HomeScreenController controller) {

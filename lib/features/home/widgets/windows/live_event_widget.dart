@@ -5,7 +5,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:Technoswitch/utils/constants/color_constants.dart';
 
 class LiveEventWidget extends StatefulWidget {
-  const LiveEventWidget({super.key});
+  const LiveEventWidget({super.key, this.widthBonus = 0});
+
+  final double widthBonus;
 
   @override
   State<LiveEventWidget> createState() => _LiveEventWidgetState();
@@ -15,7 +17,7 @@ class _LiveEventWidgetState extends State<LiveEventWidget> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: context.w(378),
+      width: context.w(378) + widget.widthBonus,
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border.all(color: Color(0xFFE4E4E7)),
