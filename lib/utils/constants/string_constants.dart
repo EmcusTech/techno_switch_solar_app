@@ -898,6 +898,10 @@ abstract final class StringConstants {
   static const String sounders = "Sounders";
   static const String sounderAdvanced = "Sounder Advanced";
   static const String sndRelayPattern = "SND/REL Patt";
+  static const String sounderRelayPatternConfig =
+      "Sounder Relay Pattern Config";
+  static const String sounderRelayPatternConfigSavedSuccessfully =
+      "Sounder Relay Pattern Config saved successfully";
   static const String sounderstate = "sounderState";
   static const String soundertest = "sounderTest";
   static const String soundertext = "sounderText";

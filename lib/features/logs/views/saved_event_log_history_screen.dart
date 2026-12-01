@@ -255,9 +255,12 @@ class _SavedEventLogHistoryScreenState
       child: Row(
         children: [
           if (_viewing != null) ...[
-            GestureDetector(
-              onTap: _closeView,
-              child: SvgPicture.asset(AssetConstants.arrowBackIcon),
+            MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                onTap: _closeView,
+                child: SvgPicture.asset(AssetConstants.arrowBackIcon),
+              ),
             ),
             const SizedBox(width: 8),
           ],

@@ -599,16 +599,18 @@ class _FirmwareUpgradeBottomSheetState
     double scale = 1,
   }) {
     final isSelected = _selectedFirmwareType == type;
-    return GestureDetector(
-      onTap:
-          enabled
-              ? () {
-                setState(() {
-                  _selectedFirmwareType = type;
-                });
-              }
-              : null,
-      child: Container(
+    return MouseRegion(
+      cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
+      child: GestureDetector(
+        onTap:
+            enabled
+                ? () {
+                  setState(() {
+                    _selectedFirmwareType = type;
+                  });
+                }
+                : null,
+        child: Container(
         padding: EdgeInsets.symmetric(horizontal: 16, vertical: 24 * scale),
         decoration: BoxDecoration(
           color: isSelected ? Color(0xFFFFE8E9) : Color(0xFFFFFFFF),
@@ -676,6 +678,7 @@ class _FirmwareUpgradeBottomSheetState
           ],
         ),
       ),
+    ),
     );
   }
 

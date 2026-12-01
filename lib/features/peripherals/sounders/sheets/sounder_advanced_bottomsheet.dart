@@ -6,6 +6,7 @@ import 'package:Technoswitch/features/peripherals/sounders/sheets/sounder_advanc
 import 'package:Technoswitch/utils/constants/color_constants.dart';
 import 'package:Technoswitch/utils/constants/string_constants.dart';
 import 'package:Technoswitch/utils/constants/style_constants.dart';
+import 'package:Technoswitch/utils/panel_config/panel_config_feedback_dialogs.dart';
 import 'package:Technoswitch/widgets/common/peripheral_sheet_chrome.dart';
 
 /// Editor for the shared sounder and relay pattern.
@@ -163,7 +164,20 @@ class SounderAdvancedBottomSheetState extends State<SounderAdvancedBottomSheet>
           backgroundColor: ColorConstants.primary,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
-        onPressed: canSave ? controller.commitLocal : null,
+        onPressed:
+            canSave
+                ? () async {
+                  if (!await controller.commitLocal()) return;
+                  if (!mounted) return;
+                  showPanelSaveSuccessDialog(
+                    context,
+                    StringConstants.sounderRelayPatternConfig,
+                    subtitle:
+                        StringConstants
+                            .sounderRelayPatternConfigSavedSuccessfully,
+                  );
+                }
+                : null,
         child: Text(
           StringConstants.save,
           style: StyleConstants.white16w600Style,
