@@ -215,6 +215,7 @@ class GeneralModuleBottomSheetState extends State<GeneralModuleBottomSheet> {
             ],
             onChanged: (_) => controller.onLvlTimeoutChanged(),
             decoration: _inputDecoration(),
+            style: StyleConstants.textDark14w500Style,
           ),
           if (focusNode.hasFocus)
             Align(

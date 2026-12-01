@@ -221,6 +221,7 @@ class ServiceDueBottomSheetState extends State<ServiceDueBottomSheet> {
             inputFormatters: [LengthLimitingTextInputFormatter(13)],
             onChanged: (_) => controller.onFieldChanged(),
             decoration: _inputDecoration(),
+            style: StyleConstants.textDark14w500Style,
           ),
         ],
       ),
@@ -245,6 +246,7 @@ class ServiceDueBottomSheetState extends State<ServiceDueBottomSheet> {
             inputFormatters: [LengthLimitingTextInputFormatter(13)],
             onChanged: (_) => controller.onFieldChanged(),
             decoration: _inputDecoration(),
+            style: StyleConstants.textDark14w500Style,
           ),
         ],
       ),
@@ -352,6 +354,7 @@ class ServiceDueBottomSheetState extends State<ServiceDueBottomSheet> {
             ],
             onChanged: (_) => controller.onFieldChanged(),
             decoration: _inputDecoration(),
+            style: StyleConstants.textDark14w500Style,
           ),
           const SizedBox(height: 4),
           if (errorMessage != null && focusNode?.hasFocus == true)

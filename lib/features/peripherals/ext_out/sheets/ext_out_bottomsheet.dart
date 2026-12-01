@@ -341,6 +341,7 @@ class ExtOutBottomSheetState extends State<ExtOutBottomSheet> {
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             decoration: _inputDecoration(),
+            style: StyleConstants.textDark14w500Style,
           ),
           if (focusNode.hasFocus) ...[
             const SizedBox(height: 4),

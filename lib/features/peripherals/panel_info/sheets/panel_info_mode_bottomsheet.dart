@@ -411,6 +411,7 @@ class PanelInfoBottomSheetState extends State<PanelInfoBottomSheet>
             ],
             onChanged: (_) => controller.onFieldChanged(),
             decoration: _inputDecoration(errorText: errorText),
+            style: StyleConstants.textDark14w500Style,
           ),
         ],
       ),
@@ -452,6 +453,7 @@ class PanelInfoBottomSheetState extends State<PanelInfoBottomSheet>
             ],
             onChanged: (_) => controller.onFieldChanged(),
             decoration: _inputDecoration(),
+            style: StyleConstants.textDark14w500Style,
           ),
           if (errorText != null)
             Padding(

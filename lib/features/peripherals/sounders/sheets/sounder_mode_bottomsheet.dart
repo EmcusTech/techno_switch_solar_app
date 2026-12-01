@@ -510,6 +510,7 @@ class SounderModeBottomSheetState extends State<SounderModeBottomSheet>
                 LengthLimitingTextInputFormatter(maxLength),
             ],
             decoration: decoration ?? _inputDecoration(),
+            style: StyleConstants.textDark14w500Style,
             onChanged: onChanged,
           ),
         ],

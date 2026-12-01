@@ -246,6 +246,7 @@ class _RadioModeBottomSheetState extends State<RadioModeBottomSheet> {
             keyboardType: keyboardType,
             inputFormatters: inputFormatters,
             decoration: _inputDecoration(hasError: error != null),
+            style: StyleConstants.textDark14w500Style,
           ),
           if (error != null)
             Padding(
