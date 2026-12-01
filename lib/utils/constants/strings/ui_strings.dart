@@ -13,6 +13,7 @@ abstract final class UiStrings {
   static const String yesButton = 'Yes';
   static const String noButton = 'No';
   static const String updateButton = 'Update';
+  static const String proceedButton = 'Proceed';
   static const String okayButton = 'Okay';
   static const String backButton = 'Back';
   static const String connectButton = 'Connect';

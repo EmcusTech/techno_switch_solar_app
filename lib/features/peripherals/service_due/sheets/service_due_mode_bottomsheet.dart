@@ -173,9 +173,12 @@ class ServiceDueBottomSheetState extends State<ServiceDueBottomSheet> {
   }
 
   Widget _title(String text) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Text(text, style: StyleConstants.textDark20w700Style),
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Text(text, style: StyleConstants.textDark14w700Style),
+      ),
     );
   }
 
@@ -259,12 +262,12 @@ class ServiceDueBottomSheetState extends State<ServiceDueBottomSheet> {
       children: [
         if (widget.embedInCreateFlow)
           Padding(
-            padding: const EdgeInsets.only(bottom: 16),
+            padding: const EdgeInsets.only(bottom: 12),
             child: Align(
               alignment: Alignment.centerLeft,
               child: Text(
                 StringConstants.serviceDueConfiguration,
-                style: StyleConstants.textDark20w700Style,
+                style: StyleConstants.textDark14w700Style,
               ),
             ),
           ),

@@ -60,22 +60,25 @@ Future<T?> showAppStyledTwoActionDialog<T>({
             Row(
               children: [
                 Expanded(
-                  child: GestureDetector(
-                    onTap: () => Navigator.of(dialogContext).pop(leadingValue),
-                    child: Container(
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: ColorConstants.buttonSecondaryBackground,
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(
-                          color: ColorConstants.borderLight,
-                          width: 1,
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      onTap: () => Navigator.of(dialogContext).pop(leadingValue),
+                      child: Container(
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: ColorConstants.buttonSecondaryBackground,
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: ColorConstants.borderLight,
+                            width: 1,
+                          ),
                         ),
-                      ),
-                      child: Center(
-                        child: Text(
-                          leadingActionLabel,
-                          style: StyleConstants.textGray16w600Style,
+                        child: Center(
+                          child: Text(
+                            leadingActionLabel,
+                            style: StyleConstants.textGray16w600Style,
+                          ),
                         ),
                       ),
                     ),
@@ -83,27 +86,30 @@ Future<T?> showAppStyledTwoActionDialog<T>({
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: GestureDetector(
-                    onTap: () => Navigator.of(dialogContext).pop(trailingValue),
-                    child: Container(
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: ColorConstants.primary,
-                        borderRadius: BorderRadius.circular(24),
-                        boxShadow: [
-                          BoxShadow(
-                            color: ColorConstants.primary.withValues(
-                              alpha: 0.3,
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      onTap: () => Navigator.of(dialogContext).pop(trailingValue),
+                      child: Container(
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: ColorConstants.primary,
+                          borderRadius: BorderRadius.circular(24),
+                          boxShadow: [
+                            BoxShadow(
+                              color: ColorConstants.primary.withValues(
+                                alpha: 0.3,
+                              ),
+                              blurRadius: 8,
+                              offset: const Offset(0, 4),
                             ),
-                            blurRadius: 8,
-                            offset: const Offset(0, 4),
+                          ],
+                        ),
+                        child: Center(
+                          child: Text(
+                            trailingActionLabel,
+                            style: StyleConstants.white16w600Style,
                           ),
-                        ],
-                      ),
-                      child: Center(
-                        child: Text(
-                          trailingActionLabel,
-                          style: StyleConstants.white16w600Style,
                         ),
                       ),
                     ),

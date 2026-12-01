@@ -82,7 +82,7 @@ class ZoneBottomSheetState extends State<ZoneBottomSheet>
             children: [
               Text(
                 StringConstants.zoneConfiguration,
-                style: StyleConstants.textDark20w700Style,
+                style: StyleConstants.textDark14w700Style,
               ),
               const SizedBox(height: 12),
               Expanded(
@@ -464,9 +464,12 @@ class ZoneBottomSheetState extends State<ZoneBottomSheet>
   }
 
   Widget _title(String text) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Text(text, style: StyleConstants.textDark20w700Style),
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Text(text, style: StyleConstants.textDark14w700Style),
+      ),
     );
   }
 

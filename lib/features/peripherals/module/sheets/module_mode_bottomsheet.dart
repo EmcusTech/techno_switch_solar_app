@@ -85,11 +85,14 @@ class _ModuleInfoBottomSheetState extends State<ModuleInfoBottomSheet> {
                         child: Column(
                           children: [
                             const PeripheralSheetDragHandle(),
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 16),
-                              child: Text(
-                                StringConstants.moduleInfo,
-                                style: StyleConstants.textDark20w700Style,
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Padding(
+                                padding: const EdgeInsets.only(bottom: 12),
+                                child: Text(
+                                  StringConstants.moduleInfo,
+                                  style: StyleConstants.textDark14w700Style,
+                                ),
                               ),
                             ),
                             Expanded(

@@ -232,7 +232,7 @@ class _SavedEventLogHistoryScreenState
         appBar: AppBar(
           title: Text(
             StringConstants.logHistory,
-            style: StyleConstants.textDark16w700Style,
+            style: StyleConstants.textDark14w700Style,
           ),
           backgroundColor: ColorConstants.surfaceOffWhite,
           foregroundColor: ColorConstants.black,
@@ -252,7 +252,7 @@ class _SavedEventLogHistoryScreenState
 
   Widget _titleRow() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 12),
       child: Row(
         children: [
           if (_viewing != null) ...[
@@ -267,7 +267,7 @@ class _SavedEventLogHistoryScreenState
           ],
           Text(
             StringConstants.logHistory,
-            style: StyleConstants.black16w700Style,
+            style: StyleConstants.textDark14w700Style,
           ),
         ],
       ),
@@ -290,7 +290,7 @@ class _SavedEventLogHistoryScreenState
       );
     }
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -310,32 +310,58 @@ class _SavedEventLogHistoryScreenState
 
   Widget _empty() {
     return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
+        Visibility(
+          visible: false,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: 16.h),
+            child: Text.rich(
+              TextSpan(
+                style: StyleConstants.textDisabled14w500Style,
+                children: [
+                  const TextSpan(
+                    text: 'No event logs found currently.\nClick ',
+                  ),
+                  TextSpan(
+                    text: StringConstants.retrieveLogs,
+                    style: StyleConstants.textDisabled14w500Style.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  const TextSpan(text: ' to fetch the latest logs.'),
+                ],
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
         Image.asset(
           AssetConstants.noLogsImage,
           width: 280.w,
           height: 280.h,
           fit: BoxFit.contain,
         ),
-        Spacer(),
-        Text.rich(
-          TextSpan(
-            style: StyleConstants.textDisabled14w500Style,
-            children: [
-              const TextSpan(text: 'No event logs found currently.\nClick '),
-              TextSpan(
-                text: StringConstants.retrieveLogs,
-                style: StyleConstants.textDisabled14w500Style.copyWith(
-                  fontWeight: FontWeight.w700,
+        // Spacer(),
+        Padding(
+          padding: EdgeInsets.only(bottom: 16.h),
+          child: Text.rich(
+            TextSpan(
+              style: StyleConstants.textDisabled14w500Style,
+              children: [
+                const TextSpan(text: 'No event logs found currently.\nClick '),
+                TextSpan(
+                  text: StringConstants.retrieveLogs,
+                  style: StyleConstants.textDisabled14w500Style.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              const TextSpan(text: ' to fetch the latest logs.'),
-            ],
+                const TextSpan(text: ' to fetch the latest logs.'),
+              ],
+            ),
+            textAlign: TextAlign.center,
           ),
-          textAlign: TextAlign.center,
         ),
-        SizedBox(height: 16.h),
       ],
     );
   }

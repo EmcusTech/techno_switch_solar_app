@@ -256,6 +256,7 @@ abstract final class StringConstants {
   static const String next = UiStrings.nextButton;
   static const String yes = UiStrings.yesButton;
   static const String update = UiStrings.updateButton;
+  static const String proceed = UiStrings.proceedButton;
   static const String okay = UiStrings.okayButton;
   static const String verify = UiStrings.verifyButton;
   static const String checkingDeviceStatus = "Checking device status...";

@@ -85,12 +85,12 @@ class _PanelDateTimeBottomSheetState extends State<PanelDateTimeBottomSheet> {
                           children: [
                             const PeripheralSheetDragHandle(),
                             Padding(
-                              padding: const EdgeInsets.only(bottom: 16),
+                              padding: const EdgeInsets.only(bottom: 12),
                               child: Align(
                                 alignment: Alignment.centerLeft,
                                 child: Text(
                                   StringConstants.dateTime,
-                                  style: StyleConstants.textDark20w700Style,
+                                  style: StyleConstants.textDark14w700Style,
                                 ),
                               ),
                             ),

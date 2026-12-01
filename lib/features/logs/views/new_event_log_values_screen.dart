@@ -70,8 +70,11 @@ class _NewEventLogValuesScreenState extends State<NewEventLogValuesScreen> {
           children: [
             if (widget.showTitle)
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-                child: Text(_title, style: StyleConstants.black16w700Style),
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 12),
+                child: Text(
+                  _title,
+                  style: StyleConstants.textDark14w700Style,
+                ),
               ),
             Expanded(child: _progressBody()),
           ],
@@ -81,7 +84,7 @@ class _NewEventLogValuesScreenState extends State<NewEventLogValuesScreen> {
     return Scaffold(
       backgroundColor: ColorConstants.backgroundGray,
       appBar: AppBar(
-        title: Text(_title, style: StyleConstants.textDark16w700Style),
+        title: Text(_title, style: StyleConstants.textDark14w700Style),
         backgroundColor: ColorConstants.surfaceOffWhite,
         foregroundColor: ColorConstants.black,
         elevation: 0,
@@ -709,12 +712,12 @@ class _LiveEventValuesScreenState extends State<LiveEventValuesScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 12),
             child: Row(
               children: [
                 Text(
                   StringConstants.liveEvents,
-                  style: StyleConstants.black16w700Style,
+                  style: StyleConstants.textDark14w700Style,
                 ),
                 const Spacer(),
                 ValueListenableBuilder<bool>(

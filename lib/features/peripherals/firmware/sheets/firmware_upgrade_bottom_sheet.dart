@@ -265,7 +265,7 @@ class _FirmwareUpgradeBottomSheetState
   Widget _buildHeader({required bool showClose}) {
     return Text(
       StringConstants.firmwareUpgrade,
-      style: StyleConstants.textDark20w700Style,
+      style: StyleConstants.textDark14w700Style,
     );
   }
 
@@ -398,7 +398,7 @@ class _FirmwareUpgradeBottomSheetState
                   },
                   child: Text(
                     StringConstants.disabled,
-                    style: StyleConstants.white22w600Style,
+                    style: StyleConstants.white16w600Style,
                   ),
                 ),
               ],
@@ -432,7 +432,7 @@ class _FirmwareUpgradeBottomSheetState
           children: [
             Text(
               StringConstants.firmwareUpgrade,
-              style: StyleConstants.primary18w700Style,
+              style: StyleConstants.textDark14w700Style,
             ),
             Text(
               StringConstants.chooseFirmwareType,
@@ -477,54 +477,61 @@ class _FirmwareUpgradeBottomSheetState
                   ),
                   SizedBox(height: 12 * scale),
                   Expanded(
-                    child: GestureDetector(
-                      onTap: canUpload && !_isUploading ? _pickFile : null,
-                      child: Opacity(
-                        opacity: canUpload ? 1 : 0.45,
-                        child: Container(
-                          width: double.infinity,
-                          height: double.infinity,
+                    child: MouseRegion(
+                      cursor:
+                          canUpload && !_isUploading
+                              ? SystemMouseCursors.click
+                              : SystemMouseCursors.basic,
+                      child: GestureDetector(
+                        onTap: canUpload && !_isUploading ? _pickFile : null,
+                        child: Opacity(
+                          opacity: canUpload ? 1 : 0.45,
+                          child: Container(
+                            width: double.infinity,
+                            height: double.infinity,
 
-                          decoration: BoxDecoration(
-                            color: ColorConstants.scaffoldGradientTop,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: DottedBorder(
-                            options: RoundedRectDottedBorderOptions(
-                              color:
-                                  canUpload
-                                      ? ColorConstants.primary
-                                      : ColorConstants.iconDisabled,
-                              radius: Radius.circular(12),
-                              dashPattern: [8, 8],
-                              strokeWidth: 2,
-                              padding: EdgeInsets.all(0),
-                              stackFit: StackFit.expand,
+                            decoration: BoxDecoration(
+                              color: ColorConstants.scaffoldGradientTop,
+                              borderRadius: BorderRadius.circular(12),
                             ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                SvgPicture.asset(
-                                  AssetConstants.binFolderIcon,
-                                  width: 48 * scale,
-                                  height: 48 * scale,
-                                ),
-                                SizedBox(height: 16 * scale),
-                                Text(
-                                  _selectedFile == null
-                                      ? StringConstants.tapToSelectFirmwareFile
-                                      : _selectedFile!.name,
-                                  style: StyleConstants.primary18w700Style,
-                                  textAlign: TextAlign.center,
-                                ),
-                                if (_selectedFile != null) ...[
-                                  SizedBox(height: 8 * scale),
-                                  Text(
-                                    '${(_selectedFile!.size / (1024 * 1024)).toStringAsFixed(2)} MB',
-                                    style: StyleConstants.primary14w500Style,
+                            child: DottedBorder(
+                              options: RoundedRectDottedBorderOptions(
+                                color:
+                                    canUpload
+                                        ? ColorConstants.primary
+                                        : ColorConstants.iconDisabled,
+                                radius: Radius.circular(12),
+                                dashPattern: [8, 8],
+                                strokeWidth: 2,
+                                padding: EdgeInsets.all(0),
+                                stackFit: StackFit.expand,
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  SvgPicture.asset(
+                                    AssetConstants.binFolderIcon,
+                                    width: 48 * scale,
+                                    height: 48 * scale,
                                   ),
+                                  SizedBox(height: 16 * scale),
+                                  Text(
+                                    _selectedFile == null
+                                        ? StringConstants
+                                            .tapToSelectFirmwareFile
+                                        : _selectedFile!.name,
+                                    style: StyleConstants.primary18w700Style,
+                                    textAlign: TextAlign.center,
+                                  ),
+                                  if (_selectedFile != null) ...[
+                                    SizedBox(height: 8 * scale),
+                                    Text(
+                                      '${(_selectedFile!.size / (1024 * 1024)).toStringAsFixed(2)} MB',
+                                      style: StyleConstants.primary14w500Style,
+                                    ),
+                                  ],
                                 ],
-                              ],
+                              ),
                             ),
                           ),
                         ),
@@ -611,74 +618,74 @@ class _FirmwareUpgradeBottomSheetState
                 }
                 : null,
         child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 24 * scale),
-        decoration: BoxDecoration(
-          color: isSelected ? Color(0xFFFFE8E9) : Color(0xFFFFFFFF),
-          borderRadius: BorderRadius.circular(8),
-          border:
-              isSelected
-                  ? Border.all(color: ColorConstants.primary, width: 1)
-                  : null,
-          boxShadow:
-              isSelected
-                  ? null
-                  : const [
-                    BoxShadow(
-                      offset: Offset(0, 13),
-                      blurRadius: 4,
-                      color: Color.fromRGBO(0, 0, 0, 0),
-                    ),
-                    BoxShadow(
-                      offset: Offset(0, 8),
-                      blurRadius: 3,
-                      color: Color.fromRGBO(0, 0, 0, 0.01),
-                    ),
-                    BoxShadow(
-                      offset: Offset(0, 5),
-                      blurRadius: 3,
-                      color: Color.fromRGBO(0, 0, 0, 0.05),
-                    ),
-                    BoxShadow(
-                      offset: Offset(0, 2),
-                      blurRadius: 2,
-                      color: Color.fromRGBO(0, 0, 0, 0.09),
-                    ),
-                    BoxShadow(
-                      offset: Offset(0, 1),
-                      blurRadius: 1,
-                      color: Color.fromRGBO(0, 0, 0, 0.10),
-                    ),
-                  ],
-        ),
-        child: Column(
-          children: [
-            SvgPicture.asset(
-              iconAsset,
-              width: 72 * scale,
-              height: 72 * scale,
-              color:
-                  enabled
-                      ? ColorConstants.primary
-                      : ColorConstants.textDisabled,
-            ),
-            SizedBox(height: 16 * scale),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: StyleConstants.textDark16w700Style,
-            ),
-            SizedBox(height: 6 * scale),
-            Text(
-              description,
-              textAlign: TextAlign.center,
-              style: StyleConstants.textDisabled14w400Style.copyWith(
-                color: ColorConstants.textSecondary,
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 24 * scale),
+          decoration: BoxDecoration(
+            color: isSelected ? Color(0xFFFFE8E9) : Color(0xFFFFFFFF),
+            borderRadius: BorderRadius.circular(8),
+            border:
+                isSelected
+                    ? Border.all(color: ColorConstants.primary, width: 1)
+                    : null,
+            boxShadow:
+                isSelected
+                    ? null
+                    : const [
+                      BoxShadow(
+                        offset: Offset(0, 13),
+                        blurRadius: 4,
+                        color: Color.fromRGBO(0, 0, 0, 0),
+                      ),
+                      BoxShadow(
+                        offset: Offset(0, 8),
+                        blurRadius: 3,
+                        color: Color.fromRGBO(0, 0, 0, 0.01),
+                      ),
+                      BoxShadow(
+                        offset: Offset(0, 5),
+                        blurRadius: 3,
+                        color: Color.fromRGBO(0, 0, 0, 0.05),
+                      ),
+                      BoxShadow(
+                        offset: Offset(0, 2),
+                        blurRadius: 2,
+                        color: Color.fromRGBO(0, 0, 0, 0.09),
+                      ),
+                      BoxShadow(
+                        offset: Offset(0, 1),
+                        blurRadius: 1,
+                        color: Color.fromRGBO(0, 0, 0, 0.10),
+                      ),
+                    ],
+          ),
+          child: Column(
+            children: [
+              SvgPicture.asset(
+                iconAsset,
+                width: 72 * scale,
+                height: 72 * scale,
+                color:
+                    enabled
+                        ? ColorConstants.primary
+                        : ColorConstants.textDisabled,
               ),
-            ),
-          ],
+              SizedBox(height: 16 * scale),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: StyleConstants.textDark16w700Style,
+              ),
+              SizedBox(height: 6 * scale),
+              Text(
+                description,
+                textAlign: TextAlign.center,
+                style: StyleConstants.textDisabled14w400Style.copyWith(
+                  color: ColorConstants.textSecondary,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-    ),
     );
   }
 
@@ -1031,7 +1038,7 @@ class _FirmwareUpgradeBottomSheetState
         title: StringConstants.firmwareUpgrade,
         message: StringConstants.doYouWantToUpdateTheFirmware,
         leadingActionLabel: StringConstants.cancel,
-        trailingActionLabel: StringConstants.update,
+        trailingActionLabel: StringConstants.proceed,
         leadingValue: false,
         trailingValue: true,
         icon: Icons.system_update_alt,
@@ -1316,25 +1323,28 @@ class _FirmwareUpgradeBottomSheetState
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 20),
-                GestureDetector(
-                  onTap: () => Navigator.of(dialogContext).pop(false),
-                  child: Container(
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: ColorConstants.primary,
-                      borderRadius: BorderRadius.circular(24),
-                      boxShadow: [
-                        BoxShadow(
-                          color: ColorConstants.primary.withOpacity(0.3),
-                          blurRadius: 8,
-                          offset: const Offset(0, 4),
+                MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    onTap: () => Navigator.of(dialogContext).pop(false),
+                    child: Container(
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: ColorConstants.primary,
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: [
+                          BoxShadow(
+                            color: ColorConstants.primary.withOpacity(0.3),
+                            blurRadius: 8,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: Text(
+                          StringConstants.okay,
+                          style: StyleConstants.white16w600Style,
                         ),
-                      ],
-                    ),
-                    child: Center(
-                      child: Text(
-                        StringConstants.okay,
-                        style: StyleConstants.white16w600Style,
                       ),
                     ),
                   ),
@@ -1403,25 +1413,28 @@ class _FirmwareUpgradeBottomSheetState
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 20),
-                GestureDetector(
-                  onTap: () => Navigator.of(dialogContext).pop(false),
-                  child: Container(
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: ColorConstants.primary,
-                      borderRadius: BorderRadius.circular(24),
-                      boxShadow: [
-                        BoxShadow(
-                          color: ColorConstants.primary.withOpacity(0.3),
-                          blurRadius: 8,
-                          offset: const Offset(0, 4),
+                MouseRegion(
+                  cursor: SystemMouseCursors.click,
+                  child: GestureDetector(
+                    onTap: () => Navigator.of(dialogContext).pop(false),
+                    child: Container(
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: ColorConstants.primary,
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: [
+                          BoxShadow(
+                            color: ColorConstants.primary.withOpacity(0.3),
+                            blurRadius: 8,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: Text(
+                          StringConstants.cancel,
+                          style: StyleConstants.white16w600Style,
                         ),
-                      ],
-                    ),
-                    child: Center(
-                      child: Text(
-                        StringConstants.cancel,
-                        style: StyleConstants.white16w600Style,
                       ),
                     ),
                   ),
@@ -1483,22 +1496,25 @@ class _FirmwareUpgradeBottomSheetState
                 Row(
                   children: [
                     Expanded(
-                      child: GestureDetector(
-                        onTap: () => Navigator.of(dialogContext).pop(false),
-                        child: Container(
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: ColorConstants.buttonSecondaryBackground,
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(
-                              color: ColorConstants.borderLight,
-                              width: 1,
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: GestureDetector(
+                          onTap: () => Navigator.of(dialogContext).pop(false),
+                          child: Container(
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: ColorConstants.buttonSecondaryBackground,
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(
+                                color: ColorConstants.borderLight,
+                                width: 1,
+                              ),
                             ),
-                          ),
-                          child: Center(
-                            child: Text(
-                              StringConstants.cancel,
-                              style: StyleConstants.textGray16w600Style,
+                            child: Center(
+                              child: Text(
+                                StringConstants.cancel,
+                                style: StyleConstants.textGray16w600Style,
+                              ),
                             ),
                           ),
                         ),
@@ -1506,25 +1522,30 @@ class _FirmwareUpgradeBottomSheetState
                     ),
                     const SizedBox(width: 12),
                     Expanded(
-                      child: GestureDetector(
-                        onTap: () => Navigator.of(dialogContext).pop(true),
-                        child: Container(
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: ColorConstants.primary,
-                            borderRadius: BorderRadius.circular(24),
-                            boxShadow: [
-                              BoxShadow(
-                                color: ColorConstants.primary.withOpacity(0.3),
-                                blurRadius: 8,
-                                offset: const Offset(0, 4),
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: GestureDetector(
+                          onTap: () => Navigator.of(dialogContext).pop(true),
+                          child: Container(
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: ColorConstants.primary,
+                              borderRadius: BorderRadius.circular(24),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: ColorConstants.primary.withOpacity(
+                                    0.3,
+                                  ),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Center(
+                              child: Text(
+                                StringConstants.disabled,
+                                style: StyleConstants.white16w600Style,
                               ),
-                            ],
-                          ),
-                          child: Center(
-                            child: Text(
-                              StringConstants.disabled,
-                              style: StyleConstants.white16w600Style,
                             ),
                           ),
                         ),

@@ -263,9 +263,12 @@ class _RadioModeBottomSheetState extends State<RadioModeBottomSheet> {
   }
 
   Widget _title(String text) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Text(text, style: StyleConstants.black20w700Style),
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 12),
+        child: Text(text, style: StyleConstants.textDark14w700Style),
+      ),
     );
   }
 

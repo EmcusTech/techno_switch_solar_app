@@ -108,12 +108,15 @@ class _TestModeBottomSheetState extends State<TestModeBottomSheet>
                                 const PeripheralSheetDragHandle(),
                                 Align(
                                   alignment: Alignment.centerLeft,
-                                  child: Text(
-                                    StringConstants.testMode,
-                                    style: StyleConstants.textDark20w700Style,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(bottom: 12),
+                                    child: Text(
+                                      StringConstants.testMode,
+                                      style:
+                                          StyleConstants.textDark14w700Style,
+                                    ),
                                   ),
                                 ),
-                                const SizedBox(height: 16),
                                 Expanded(child: _tabs(sounders, relays)),
                                 const SizedBox(height: 12),
                                 _actions(canApply),
