@@ -17,7 +17,7 @@ class WindowsScanDeviceGrid extends StatefulWidget {
 }
 
 class _WindowsScanDeviceGridState extends State<WindowsScanDeviceGrid> {
-  static const double _cardWidth = 120;
+  static const double _cardWidth = 160;
   static const double _cardHeight = 140;
 
   /// Outermost green ring sits inside the 340 radar. Cards stay past this.
