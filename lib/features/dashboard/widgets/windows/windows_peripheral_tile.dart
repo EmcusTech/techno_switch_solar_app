@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:Technoswitch/ble/ble_process.dart';
 import 'package:Technoswitch/features/dashboard/controllers/project_dashboard_controller.dart';
@@ -89,8 +90,8 @@ class PeripheralTile extends StatelessWidget {
                               : ColorConstants.primary,
                           BlendMode.srcIn,
                         ),
-                        height: config.iconHeight,
-                        width: config.iconWidth,
+                        height: config.iconHeight ?? 24.r,
+                        width: config.iconWidth ?? 24.r,
                       ),
                     ),
                   ),
@@ -101,11 +102,14 @@ class PeripheralTile extends StatelessWidget {
                   style:
                       inactive
                           ? StyleConstants.textSecondary10w500Style.copyWith(
+                            fontSize: 12.r,
                             color: ColorConstants.textGray.withValues(
                               alpha: 0.2,
                             ),
                           )
-                          : StyleConstants.textSecondary10w500Style,
+                          : StyleConstants.textSecondary10w500Style.copyWith(
+                            fontSize: 12.r,
+                          ),
                 ),
               ],
             ),

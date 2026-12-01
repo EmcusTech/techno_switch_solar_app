@@ -311,18 +311,19 @@ class _EventLogGridState extends State<_EventLogGrid> {
           SvgPicture.asset(AssetConstants.tsFilterIcon, width: 16, height: 16),
           const SizedBox(width: 6),
           Text('Filter :', style: StyleConstants.textDark14w500Style),
-          IconButton(
-            onPressed: () => _scrollFilters(-140),
-            icon: const Icon(Icons.chevron_left, size: 18),
-            visualDensity: VisualDensity.compact,
-            color: ColorConstants.black,
-          ),
+          SizedBox(width: 12),
+          // IconButton(
+          //   onPressed: () => _scrollFilters(-140),
+          //   icon: const Icon(Icons.chevron_left, size: 18),
+          //   visualDensity: VisualDensity.compact,
+          //   color: ColorConstants.black,
+          // ),
           Expanded(
             child: ListView.separated(
               controller: _filterScroll,
               scrollDirection: Axis.horizontal,
               itemCount: _eventIdFilters.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
+              separatorBuilder: (_, _) => const SizedBox(width: 12),
               itemBuilder: (context, index) {
                 final bool selected = index == _selectedFilter;
                 return InkWell(
@@ -356,12 +357,12 @@ class _EventLogGridState extends State<_EventLogGrid> {
               },
             ),
           ),
-          IconButton(
-            onPressed: () => _scrollFilters(140),
-            icon: const Icon(Icons.chevron_right, size: 18),
-            visualDensity: VisualDensity.compact,
-            color: ColorConstants.black,
-          ),
+          // IconButton(
+          //   onPressed: () => _scrollFilters(140),
+          //   icon: const Icon(Icons.chevron_right, size: 18),
+          //   visualDensity: VisualDensity.compact,
+          //   color: ColorConstants.black,
+          // ),
         ],
       ),
     );

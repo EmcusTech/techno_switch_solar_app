@@ -4,6 +4,7 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:Technoswitch/ble/blue_plus_adapter.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 // import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:get/get.dart';
@@ -338,14 +339,18 @@ class _FirmwareUpgradeBottomSheetState
                 //     ),
                 //   ),
                 // ),
-                Align(
-                  alignment: Alignment.bottomCenter,
-                  child: Text(
-                    StringConstants.firmwareUpgrade,
-                    style: StyleConstants.primary20w700Style,
-                  ),
+                Column(
+                  children: [
+                    Align(
+                      alignment: Alignment.bottomCenter,
+                      child: Text(
+                        StringConstants.firmwareUpgrade,
+                        style: StyleConstants.primary20w700Style,
+                      ),
+                    ),
+                    Divider(color: Color(0xFFB3B3B3), thickness: 0.5),
+                  ],
                 ),
-                Divider(),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -363,15 +368,20 @@ class _FirmwareUpgradeBottomSheetState
                             Center(
                               child: Icon(
                                 Icons.check_circle,
-                                size: 16 * scale,
+                                size: 18 * scale,
                                 color: ColorConstants.primary,
                               ),
                             ),
-                            SizedBox(width: 12),
+                            SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 step,
-                                style: StyleConstants.textHeading14w400Style,
+                                style: StyleConstants.textHeading14w400Style
+                                    .copyWith(
+                                      fontSize: 16.r,
+                                      color: Color(0xFF696969),
+                                      fontWeight: FontWeight.w500,
+                                    ),
                               ),
                             ),
                           ],
@@ -471,25 +481,25 @@ class _FirmwareUpgradeBottomSheetState
                       onTap: canUpload && !_isUploading ? _pickFile : null,
                       child: Opacity(
                         opacity: canUpload ? 1 : 0.45,
-                        child: DottedBorder(
-                          options: RoundedRectDottedBorderOptions(
-                            color:
-                                canUpload
-                                    ? ColorConstants.primary.withOpacity(0.3)
-                                    : ColorConstants.iconDisabled,
-                            radius: Radius.circular(12),
-                            dashPattern: [5, 5],
-                            strokeWidth: 2,
-                            padding: EdgeInsets.all(0),
-                            stackFit: StackFit.expand,
+                        child: Container(
+                          width: double.infinity,
+                          height: double.infinity,
+
+                          decoration: BoxDecoration(
+                            color: ColorConstants.scaffoldGradientTop,
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          child: Container(
-                            width: double.infinity,
-                            height: double.infinity,
-                            padding: EdgeInsets.all(32 * scale),
-                            decoration: BoxDecoration(
-                              color: ColorConstants.scaffoldGradientTop,
-                              borderRadius: BorderRadius.circular(12),
+                          child: DottedBorder(
+                            options: RoundedRectDottedBorderOptions(
+                              color:
+                                  canUpload
+                                      ? ColorConstants.primary
+                                      : ColorConstants.iconDisabled,
+                              radius: Radius.circular(12),
+                              dashPattern: [8, 8],
+                              strokeWidth: 2,
+                              padding: EdgeInsets.all(0),
+                              stackFit: StackFit.expand,
                             ),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
