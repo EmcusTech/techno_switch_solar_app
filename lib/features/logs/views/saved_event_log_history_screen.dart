@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:intl/intl.dart';
 import 'package:Technoswitch/features/logs/views/new_event_log_values_screen.dart';
@@ -313,15 +314,28 @@ class _SavedEventLogHistoryScreenState
       children: [
         Image.asset(
           AssetConstants.noLogsImage,
-          width: 220,
+          width: 280.w,
+          height: 280.h,
           fit: BoxFit.contain,
         ),
-        const SizedBox(height: 16),
-        Text(
-          "No event logs found currently.\nClick Retrieve Logs to fetch the latest logs.",
-          style: StyleConstants.textDisabled14w500Style,
+        Spacer(),
+        Text.rich(
+          TextSpan(
+            style: StyleConstants.textDisabled14w500Style,
+            children: [
+              const TextSpan(text: 'No event logs found currently.\nClick '),
+              TextSpan(
+                text: StringConstants.retrieveLogs,
+                style: StyleConstants.textDisabled14w500Style.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const TextSpan(text: ' to fetch the latest logs.'),
+            ],
+          ),
           textAlign: TextAlign.center,
         ),
+        SizedBox(height: 16.h),
       ],
     );
   }
@@ -329,16 +343,26 @@ class _SavedEventLogHistoryScreenState
   Widget _retrieveButton() {
     return SizedBox(
       height: 44,
-      child: ElevatedButton(
+      child: ElevatedButton.icon(
         style: ElevatedButton.styleFrom(
           backgroundColor: ColorConstants.primary,
           disabledBackgroundColor: ColorConstants.primary.withValues(
             alpha: 0.5,
           ),
+          foregroundColor: ColorConstants.white,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
         onPressed: _busy ? null : _retrieve,
-        child: Text(
+        icon: SvgPicture.asset(
+          AssetConstants.panelActionEventLogIcon,
+          width: 20,
+          height: 20,
+          colorFilter: const ColorFilter.mode(
+            ColorConstants.white,
+            BlendMode.srcIn,
+          ),
+        ),
+        label: Text(
           StringConstants.retrieveLogs,
           style: StyleConstants.white14w600Style,
         ),
