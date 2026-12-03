@@ -138,7 +138,8 @@ class _TestModeBleProgressDialog extends StatefulWidget {
       _TestModeBleProgressDialogState();
 }
 
-class _TestModeBleProgressDialogState extends State<_TestModeBleProgressDialog> {
+class _TestModeBleProgressDialogState
+    extends State<_TestModeBleProgressDialog> {
   bool _handedOff = false;
   bool _finished = false;
 
@@ -250,7 +251,9 @@ class _TestModeBleProgressDialogState extends State<_TestModeBleProgressDialog> 
               builder: (_, processDesc, __) {
                 return Text(
                   _statusText(failed, processDesc),
-                  style: StyleConstants.textDark16w600Style,
+                  style: StyleConstants.textDark16w600Style.copyWith(
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
                   textAlign: TextAlign.center,
                 );
               },
