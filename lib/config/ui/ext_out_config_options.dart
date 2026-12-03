@@ -27,8 +27,8 @@ abstract final class ExtOutConfigOptions {
   ];
 
   static const List<String> resetInCountOptions = [
-    StringConstants.yes,
     StringConstants.no,
+    StringConstants.yes,
   ];
 
   static const List<String> holdCountOptions = [

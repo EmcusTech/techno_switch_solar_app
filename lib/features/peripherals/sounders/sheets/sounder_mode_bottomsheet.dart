@@ -363,13 +363,27 @@ class SounderModeBottomSheetState extends State<SounderModeBottomSheet>
       ),
     ];
 
-    return peripheralSheetFieldGrid([
+    final grid = peripheralSheetFieldGrid([
       outputText,
       group,
       function,
       if (zoneNumber != null) zoneNumber,
       ...tail,
     ]);
+    if (index != 0) return grid;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        grid,
+        const SizedBox(height: 12),
+        Text(
+          'Note: SNDR 1 is fixed as General - Fire Snd on Rhino103',
+          style: StyleConstants.textMuted13w400Style.copyWith(
+            color: ColorConstants.primary,
+          ),
+        ),
+      ],
+    );
   }
 
   Widget _sounderTile(int index) {

@@ -98,7 +98,7 @@ class PeripheralConfigDiffLabels {
     StringConstants.any2Zones,
     StringConstants.any1Zone,
   ];
-  static const List<String> _extResetAllowed = [StringConstants.yes, 'No'];
+  static const List<String> _extResetAllowed = ['No', StringConstants.yes];
   static const List<String> _extHold = [
     'Disabled',
     StringConstants.restart,

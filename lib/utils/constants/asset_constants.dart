@@ -37,6 +37,7 @@ class AssetConstants {
   static const String sndRelayPatternIcon =
       '$_svgDir/snd_relay_pattern_icon.svg';
   static const String liveLogsIcon = '$_svgDir/live_logs_icon.svg';
+  static const String dateTimeIconSvg = '$_svgDir/date_time_icon.svg';
   static const String confirmDeleteIcon = '$_svgDir/confirm_delete_icon.svg';
   static const String splashscreenBackground1 =
       '$_svgDir/splashscreen_background_1.svg';

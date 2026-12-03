@@ -17,8 +17,8 @@ abstract final class ExtOutDefaults {
   static const int releaseTimeBle = 10;
   static const int resetDelayBle = 5;
 
-  /// UI index: Reset in Count = No (reset not allowed during countdown).
-  static const int resetAllowedBle = 1;
+  /// Wire index: Reset in Count = No (0), same as other Yes/No fields.
+  static const int resetAllowedBle = 0;
   static const String resetInCountLabel = StringConstants.no;
 
   static const int holdModeBle = 2;

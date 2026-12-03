@@ -283,13 +283,12 @@ class _EventLogGridState extends State<_EventLogGrid> {
           a.log,
         ).toLowerCase().compareTo(_source(b.log).toLowerCase());
       case _LogSortColumn.eventText:
-        return _orDash(
-          a.log.text,
-        ).toLowerCase().compareTo(_orDash(b.log.text).toLowerCase());
+        return _naturalCompare(_orDash(a.log.text), _orDash(b.log.text));
       case _LogSortColumn.configText:
-        return _orDash(
-          a.log.configText,
-        ).toLowerCase().compareTo(_orDash(b.log.configText).toLowerCase());
+        return _naturalCompare(
+          _orDash(a.log.configText),
+          _orDash(b.log.configText),
+        );
     }
   }
 
@@ -661,6 +660,32 @@ class _EventLogGridState extends State<_EventLogGrid> {
   static String _orDash(String? value) {
     if (value == null || value.isEmpty) return '—';
     return value;
+  }
+
+  static final RegExp _naturalChunks = RegExp(r'(\d+|\D+)');
+
+  static int _naturalCompare(String a, String b) {
+    final List<String> aParts =
+        _naturalChunks
+            .allMatches(a.toLowerCase())
+            .map((Match m) => m.group(0)!)
+            .toList();
+    final List<String> bParts =
+        _naturalChunks
+            .allMatches(b.toLowerCase())
+            .map((Match m) => m.group(0)!)
+            .toList();
+    final int n = aParts.length < bParts.length ? aParts.length : bParts.length;
+    for (int i = 0; i < n; i++) {
+      final String ap = aParts[i];
+      final String bp = bParts[i];
+      final int? an = int.tryParse(ap);
+      final int? bn = int.tryParse(bp);
+      final int compared =
+          (an != null && bn != null) ? an.compareTo(bn) : ap.compareTo(bp);
+      if (compared != 0) return compared;
+    }
+    return aParts.length.compareTo(bParts.length);
   }
 
   static String _source(LogModel log) {

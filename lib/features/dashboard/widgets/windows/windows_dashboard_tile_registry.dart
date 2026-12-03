@@ -128,7 +128,7 @@ abstract final class WindowsDashboardTileRegistry {
       ),
       WindowsDashboardTileConfig(
         label: StringConstants.dateTime,
-        iconPath: AssetConstants.panelActionPanelInfoIcon,
+        iconPath: AssetConstants.dateTimeIconSvg,
         onTap: () => ProjectDashboardTileActions.openDateTime(controller),
         iconHeight: 28.r,
         iconWidth: 28.r,
@@ -155,15 +155,15 @@ abstract final class WindowsDashboardTileRegistry {
         iconWidth: 32.r,
         onTap: () => ProjectDashboardTileActions.openWalkTest(controller),
       ),
-      WindowsDashboardTileConfig(
-        label: StringConstants.configLog,
-        iconPath: AssetConstants.panelActionConfigLogIcon,
-        isDisabled: true,
-        onTap: () => ProjectDashboardTileActions.openConfigLog(controller),
-      ),
+      // WindowsDashboardTileConfig(
+      //   label: StringConstants.configLog,
+      //   iconPath: AssetConstants.panelActionConfigLogIcon,
+      //   isDisabled: true,
+      //   onTap: () => ProjectDashboardTileActions.openConfigLog(controller),
+      // ),
       WindowsDashboardTileConfig(
         label: StringConstants.testMode,
-        iconPath: AssetConstants.peripheralProgHoldIcon,
+        iconPath: AssetConstants.testModeIcon,
         // isDisabled: true,
         iconHeight: 24.r,
         iconWidth: 24.r,

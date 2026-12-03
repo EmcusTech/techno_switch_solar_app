@@ -672,7 +672,9 @@ class _FirmwareUpgradeBottomSheetState
               Text(
                 title,
                 textAlign: TextAlign.center,
-                style: StyleConstants.textDark16w700Style,
+                style: StyleConstants.textDark16w700Style.copyWith(
+                  color: isSelected ? ColorConstants.primary : null,
+                ),
               ),
               SizedBox(height: 6 * scale),
               Text(
@@ -699,6 +701,7 @@ class _FirmwareUpgradeBottomSheetState
       builder: (context, constraints) {
         final double scale = _firmwareHeightScale(constraints);
         return Column(
+          mainAxisAlignment: MainAxisAlignment.end,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             // Align(
@@ -713,15 +716,22 @@ class _FirmwareUpgradeBottomSheetState
             //     ),
             //   ),
             // ),
-            Image.asset(
-              AssetConstants.firmwareDetailsIcon,
-              fit: BoxFit.contain,
-              width: 180 * scale,
-              height: 180 * scale,
-            ),
-            Text(
-              StringConstants.firmwareDetails,
-              style: StyleConstants.primary18w700Style,
+            Align(
+              alignment: Alignment.topCenter,
+              child: Column(
+                children: [
+                  Image.asset(
+                    AssetConstants.firmwareDetailsIcon,
+                    fit: BoxFit.contain,
+                    width: 210 * scale,
+                    height: 210 * scale,
+                  ),
+                  Text(
+                    StringConstants.firmwareDetails,
+                    style: StyleConstants.primary18w700Style,
+                  ),
+                ],
+              ),
             ),
             SizedBox(height: 24 * scale),
             _buildDetailRow(StringConstants.fileName, _selectedFile!.name),
@@ -806,7 +816,7 @@ class _FirmwareUpgradeBottomSheetState
             //       ],
             //     ),
             //   ),
-            Spacer(),
+            SizedBox(height: 18.h),
             Row(
               children: [
                 Expanded(

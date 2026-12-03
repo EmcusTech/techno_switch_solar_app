@@ -88,7 +88,8 @@ class _WindowsAspectRatioEnforcer extends StatefulWidget {
       _WindowsAspectRatioEnforcerState();
 }
 
-class _WindowsAspectRatioEnforcerState extends State<_WindowsAspectRatioEnforcer>
+class _WindowsAspectRatioEnforcerState
+    extends State<_WindowsAspectRatioEnforcer>
     with WindowListener, WidgetsBindingObserver {
   static const double _ratio = 1920 / 1032;
   static const Size _minSize = Size(960, 516);
@@ -246,209 +247,202 @@ class _WindowsAppMenuBarState extends State<WindowsAppMenuBar>
     return Material(
       surfaceTintColor: ColorConstants.white,
       type: MaterialType.transparency,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 2.0),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: ColorConstants.white,
-            border: const Border(
-              bottom: BorderSide(color: ColorConstants.borderGray),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: ColorConstants.white,
+          border: const Border(
+            bottom: BorderSide(color: ColorConstants.borderGray),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: ColorConstants.white,
+              blurRadius: 8,
+              offset: const Offset(0, 2),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: ColorConstants.white,
-                blurRadius: 8,
-                offset: const Offset(0, 2),
+          ],
+        ),
+        child: SizedBox(
+          height: 82,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                // color: ColorConstants.primary,
+                height: 40,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Row(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 0,
+                            vertical: 8,
+                          ),
+                          child: SvgPicture.asset(AssetConstants.logo),
+                        ),
+                        const IgnorePointer(
+                          child: Text(
+                            StringConstants.appTitle,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
+                              color: ColorConstants.black,
+                            ),
+                          ),
+                        ),
+                        const Expanded(
+                          child: DragToMoveArea(child: SizedBox.expand()),
+                        ),
+                        _CaptionButton(
+                          icon: Icons.remove,
+                          onPressed: () => windowManager.minimize(),
+                        ),
+                        _CaptionButton(
+                          icon:
+                              _maximized
+                                  ? Icons.filter_none
+                                  : Icons.crop_square,
+                          onPressed: _toggleMaximized,
+                        ),
+                        _CaptionButton(
+                          icon: Icons.close,
+                          close: true,
+                          onPressed: WindowsAppMenu.exitApp,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Divider(color: ColorConstants.borderGray, height: 1),
+              IgnorePointer(
+                ignoring: true,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    MenuBar(
+                      style: const MenuStyle(
+                        backgroundColor: WidgetStatePropertyAll(
+                          ColorConstants.white,
+                        ),
+                        surfaceTintColor: WidgetStatePropertyAll(
+                          ColorConstants.transparent,
+                        ),
+                        elevation: WidgetStatePropertyAll(0),
+                        padding: WidgetStatePropertyAll(
+                          EdgeInsets.symmetric(horizontal: 1),
+                        ),
+                        visualDensity: VisualDensity.compact,
+                      ),
+                      children: [
+                        SizedBox(
+                          width: 45,
+                          child: SubmenuButton(
+                            style: itemStyle,
+                            menuStyle: popupStyle,
+                            menuChildren: [
+                              MenuItemButton(
+                                style: itemStyle,
+                                onPressed: WindowsAppMenu.openNewSite,
+                                child: const Text(StringConstants.newSite),
+                              ),
+                              MenuItemButton(
+                                style: itemStyle,
+                                onPressed: WindowsAppMenu.exitApp,
+                                child: const Text('Exit'),
+                              ),
+                            ],
+                            child: const Text('File', maxLines: 1),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 54,
+                          child: SubmenuButton(
+                            style: itemStyle,
+                            menuStyle: popupStyle,
+                            menuChildren: [
+                              MenuItemButton(
+                                style: itemStyle,
+                                onPressed: WindowsAppMenu.openConnect,
+                                child: const Text(StringConstants.connect),
+                              ),
+                              MenuItemButton(
+                                style: itemStyle,
+                                onPressed: WindowsAppMenu.openLiveEvents,
+                                child: const Text(StringConstants.liveEvents),
+                              ),
+                              MenuItemButton(
+                                style: itemStyle,
+                                onPressed: WindowsAppMenu.openRetrieveLog,
+                                child: const Text(StringConstants.retrieveLog),
+                              ),
+                            ],
+                            child: const Text(
+                              StringConstants.panel,
+                              maxLines: 1,
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 64,
+                          child: SubmenuButton(
+                            style: itemStyle,
+                            menuStyle: popupStyle,
+                            menuChildren: [
+                              MenuItemButton(
+                                style: itemStyle,
+                                onPressed: WindowsAppMenu.openSettings,
+                                child: const Text(
+                                  StringConstants.projectSettings,
+                                ),
+                              ),
+                            ],
+                            child: const Text(
+                              StringConstants.setting,
+                              maxLines: 1,
+                            ),
+                          ),
+                        ),
+                        SizedBox(
+                          width: 50,
+                          child: SubmenuButton(
+                            style: itemStyle,
+                            menuStyle: popupStyle,
+                            menuChildren: [
+                              MenuItemButton(
+                                style: itemStyle,
+                                onPressed: WindowsAppMenu.openHelp,
+                                child: const Text(StringConstants.helpSupport),
+                              ),
+                            ],
+                            child: const Text(
+                              StringConstants.help,
+                              maxLines: 1,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Visibility(
+                      visible: DemoBle.enabled,
+                      child: Padding(
+                        padding: const EdgeInsets.only(right: 24.0),
+                        child: Text(
+                          "Demo Mode",
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
-          ),
-          child: SizedBox(
-            height: 82,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SizedBox(
-                  // color: ColorConstants.primary,
-                  height: 40,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Row(
-                        children: [
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 0,
-                              vertical: 8,
-                            ),
-                            child: SvgPicture.asset(AssetConstants.logo),
-                          ),
-                          const IgnorePointer(
-                            child: Text(
-                              StringConstants.appTitle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: ColorConstants.black,
-                              ),
-                            ),
-                          ),
-                          const Expanded(
-                            child: DragToMoveArea(child: SizedBox.expand()),
-                          ),
-                          _CaptionButton(
-                            icon: Icons.remove,
-                            onPressed: () => windowManager.minimize(),
-                          ),
-                          _CaptionButton(
-                            icon:
-                                _maximized
-                                    ? Icons.filter_none
-                                    : Icons.crop_square,
-                            onPressed: _toggleMaximized,
-                          ),
-                          _CaptionButton(
-                            icon: Icons.close,
-                            close: true,
-                            onPressed: WindowsAppMenu.exitApp,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                Divider(color: ColorConstants.borderGray, height: 1),
-                IgnorePointer(
-                  ignoring: true,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      MenuBar(
-                        style: const MenuStyle(
-                          backgroundColor: WidgetStatePropertyAll(
-                            ColorConstants.white,
-                          ),
-                          surfaceTintColor: WidgetStatePropertyAll(
-                            ColorConstants.transparent,
-                          ),
-                          elevation: WidgetStatePropertyAll(0),
-                          padding: WidgetStatePropertyAll(
-                            EdgeInsets.symmetric(horizontal: 1),
-                          ),
-                          visualDensity: VisualDensity.compact,
-                        ),
-                        children: [
-                          SizedBox(
-                            width: 45,
-                            child: SubmenuButton(
-                              style: itemStyle,
-                              menuStyle: popupStyle,
-                              menuChildren: [
-                                MenuItemButton(
-                                  style: itemStyle,
-                                  onPressed: WindowsAppMenu.openNewSite,
-                                  child: const Text(StringConstants.newSite),
-                                ),
-                                MenuItemButton(
-                                  style: itemStyle,
-                                  onPressed: WindowsAppMenu.exitApp,
-                                  child: const Text('Exit'),
-                                ),
-                              ],
-                              child: const Text('File', maxLines: 1),
-                            ),
-                          ),
-                          SizedBox(
-                            width: 54,
-                            child: SubmenuButton(
-                              style: itemStyle,
-                              menuStyle: popupStyle,
-                              menuChildren: [
-                                MenuItemButton(
-                                  style: itemStyle,
-                                  onPressed: WindowsAppMenu.openConnect,
-                                  child: const Text(StringConstants.connect),
-                                ),
-                                MenuItemButton(
-                                  style: itemStyle,
-                                  onPressed: WindowsAppMenu.openLiveEvents,
-                                  child: const Text(StringConstants.liveEvents),
-                                ),
-                                MenuItemButton(
-                                  style: itemStyle,
-                                  onPressed: WindowsAppMenu.openRetrieveLog,
-                                  child: const Text(
-                                    StringConstants.retrieveLog,
-                                  ),
-                                ),
-                              ],
-                              child: const Text(
-                                StringConstants.panel,
-                                maxLines: 1,
-                              ),
-                            ),
-                          ),
-                          SizedBox(
-                            width: 64,
-                            child: SubmenuButton(
-                              style: itemStyle,
-                              menuStyle: popupStyle,
-                              menuChildren: [
-                                MenuItemButton(
-                                  style: itemStyle,
-                                  onPressed: WindowsAppMenu.openSettings,
-                                  child: const Text(
-                                    StringConstants.projectSettings,
-                                  ),
-                                ),
-                              ],
-                              child: const Text(
-                                StringConstants.setting,
-                                maxLines: 1,
-                              ),
-                            ),
-                          ),
-                          SizedBox(
-                            width: 50,
-                            child: SubmenuButton(
-                              style: itemStyle,
-                              menuStyle: popupStyle,
-                              menuChildren: [
-                                MenuItemButton(
-                                  style: itemStyle,
-                                  onPressed: WindowsAppMenu.openHelp,
-                                  child: const Text(
-                                    StringConstants.helpSupport,
-                                  ),
-                                ),
-                              ],
-                              child: const Text(
-                                StringConstants.help,
-                                maxLines: 1,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      Visibility(
-                        visible: DemoBle.enabled,
-                        child: Padding(
-                          padding: const EdgeInsets.only(right: 24.0),
-                          child: Text(
-                            "Demo Mode",
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
           ),
         ),
       ),
