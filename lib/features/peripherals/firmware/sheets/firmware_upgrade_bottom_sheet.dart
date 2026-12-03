@@ -302,15 +302,14 @@ class _FirmwareUpgradeBottomSheetState
           builder: (context, constraints) {
             final double scale = _firmwareHeightScale(constraints);
             return Column(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(height: 16 * scale),
                 Image.asset(
                   AssetConstants.firmwareUpgradeIcon,
                   fit: BoxFit.contain,
-                  width: 250 * scale,
-                  height: 250 * scale,
+                  width: 280 * scale,
+                  height: 280 * scale,
                 ),
                 // Align(
                 //   child: ConstrainedBox(
@@ -339,6 +338,7 @@ class _FirmwareUpgradeBottomSheetState
                 //     ),
                 //   ),
                 // ),
+                SizedBox(height: 24.h),
                 Column(
                   children: [
                     Align(
@@ -351,6 +351,7 @@ class _FirmwareUpgradeBottomSheetState
                     Divider(color: Color(0xFFB3B3B3), thickness: 0.5),
                   ],
                 ),
+                SizedBox(height: 24.h),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -390,6 +391,7 @@ class _FirmwareUpgradeBottomSheetState
                     ),
                   ],
                 ),
+                const Spacer(),
                 CommonCtaButton(
                   onTap: () {
                     setState(() {
@@ -432,7 +434,7 @@ class _FirmwareUpgradeBottomSheetState
           children: [
             Text(
               StringConstants.firmwareUpgrade,
-              style: StyleConstants.textDark14w700Style,
+              style: StyleConstants.primary18w700Style,
             ),
             Text(
               StringConstants.chooseFirmwareType,
