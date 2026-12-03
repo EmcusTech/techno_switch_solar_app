@@ -889,95 +889,67 @@ mixin ProjectDashboardUiDelegateMixin<T extends StatefulWidget> on State<T>
             }
           });
         }
-        return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: ColorConstants.white,
-                borderRadius: BorderRadius.circular(16),
+        return PanelConfigDialogFrame(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 64,
+                height: 64,
+                decoration: BoxDecoration(
+                  color: ColorConstants.successBackgroundLight,
+                  shape: BoxShape.circle,
+                ),
+                child: Center(
+                  child: SvgPicture.asset(
+                    AssetConstants.checkCircleIcon,
+                    height: 40,
+                    width: 40,
+                    fit: BoxFit.contain,
+                  ),
+                ),
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 64,
-                    height: 64,
-                    decoration: BoxDecoration(
-                      color: ColorConstants.successBackgroundLight,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Center(
-                      child: SvgPicture.asset(
-                        AssetConstants.checkCircleIcon,
-                        height: 40,
-                        width: 40,
-                        fit: BoxFit.contain,
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: 16),
-                  Text(
-                    message ==
-                            StringConstants
-                                .liveDataIsBeingStreamedFromTheDeviceInRealTime
-                        ? "Live Diagnostics Active"
-                        : "$message Downloaded",
-                    style: StyleConstants.textDark20w700Style,
-                    textAlign: TextAlign.center,
-                  ),
-                  SizedBox(height: 8),
-                  Visibility(
-                    visible:
-                        !dashboardController
-                            .ble
-                            .bleProcess
-                            .isLbusFetchHasErrors
-                            .value,
-                    child: Text(
-                      message ==
-                              StringConstants
-                                  .liveDataIsBeingStreamedFromTheDeviceInRealTime
-                          ? StringConstants
-                              .theMessageHasBeenSuccessfullyDownloadedFromTheDevice
-                          : 'The $message has been successfully downloaded from the device.',
-                      style: StyleConstants.textMuted14w400Style,
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  Visibility(
-                    visible:
-                        dashboardController
-                            .ble
-                            .bleProcess
-                            .isLbusFetchHasErrors
-                            .value,
-                    child: Text(
-                      StringConstants.thereWasAnErrorDownloading,
-                      style: StyleConstants.textMuted14w400Style,
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  Visibility(
-                    visible:
-                        dashboardController
-                            .ble
-                            .bleProcess
-                            .isLbusFetchHasErrors
-                            .value,
-                    child: Text(
-                      'L-Bus ${dashboardController.ble.bleProcess.lbusFetchErrors.value.join(", ")} - Comms Fault',
-                      style: StyleConstants.primary14w400Style,
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ],
+              const SizedBox(height: 16),
+              Text(
+                message ==
+                        StringConstants
+                            .liveDataIsBeingStreamedFromTheDeviceInRealTime
+                    ? "Live Diagnostics Active"
+                    : "$message Downloaded",
+                style: StyleConstants.textDark20w700Style,
+                textAlign: TextAlign.center,
               ),
-            ),
+              const SizedBox(height: 8),
+              Visibility(
+                visible: !hasLbusErrors,
+                child: Text(
+                  message ==
+                          StringConstants
+                              .liveDataIsBeingStreamedFromTheDeviceInRealTime
+                      ? StringConstants
+                          .theMessageHasBeenSuccessfullyDownloadedFromTheDevice
+                      : 'The $message has been successfully downloaded from the device.',
+                  style: StyleConstants.textMuted14w400Style,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              Visibility(
+                visible: hasLbusErrors,
+                child: Text(
+                  StringConstants.thereWasAnErrorDownloading,
+                  style: StyleConstants.textMuted14w400Style,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              Visibility(
+                visible: hasLbusErrors,
+                child: Text(
+                  'L-Bus ${dashboardController.ble.bleProcess.lbusFetchErrors.value.join(", ")} - Comms Fault',
+                  style: StyleConstants.primary14w400Style,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
           ),
         );
       },
