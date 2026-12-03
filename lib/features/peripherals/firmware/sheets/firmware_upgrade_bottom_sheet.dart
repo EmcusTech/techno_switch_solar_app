@@ -1139,9 +1139,9 @@ class _FirmwareUpgradeBottomSheetState
                     textAlign: TextAlign.center,
                   ),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 82),
+                    padding: const EdgeInsets.symmetric(horizontal: 120),
                     child: Text(
-                      "Your firmware has been successfully uploaded.\nPlease click Done for upgrade to initiate in panel.",
+                      "Your firmware has been successfully uploaded and ready to be upgraded.",
                       style: StyleConstants.textDisabled14w400Style,
                       textAlign: TextAlign.center,
                     ),

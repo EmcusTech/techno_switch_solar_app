@@ -215,7 +215,9 @@ class _CompactSetupProgressDialogState
               builder: (_, processDesc, __) {
                 return Text(
                   _statusText(failed, processDesc),
-                  style: StyleConstants.textDark16w600Style,
+                  style: StyleConstants.textDark16w600Style.copyWith(
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
                   textAlign: TextAlign.center,
                 );
               },
