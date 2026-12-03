@@ -258,9 +258,6 @@ class _SounderAdvancedPanelState extends State<SounderAdvancedPanel>
   }
 
   Widget _delayFields({required bool attachFocus}) {
-    final delayedOn =
-        widget.controller.manager?.isSounderGeneralDelay.value ??
-        widget.controller.delayed == SounderDefaults.delayedLabel;
     return peripheralSheetFieldGrid([
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -277,11 +274,11 @@ class _SounderAdvancedPanelState extends State<SounderAdvancedPanel>
       ),
       DropdownWidget(
         label: StringConstants.delayed,
-        value: widget.controller.yesNoOptions[delayedOn ? 1 : 0],
+        value: widget.controller.delayed,
         items: widget.controller.yesNoOptions,
         enabled: _enabled,
         dropdownListHeight: 80.h,
-        onChanged: (_) {},
+        onChanged: widget.controller.setDelayed,
       ),
     ]);
   }

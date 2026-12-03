@@ -252,6 +252,7 @@ class SounderModeController extends PeripheralModeController {
         (data['action'] as num?)?.toInt() ?? SounderDefaults.generalActionBle;
     m.sounderGeneralDelay.value =
         (data['delay'] as num?)?.toInt() ?? SounderDefaults.delayBle;
+    m.isSounderGeneralDelay.value = delayedFlag;
     m.sounderGeneralMode.value = GeneralEquipmentModeCodec.encodeHex(
       GeneralEquipmentModeConfig(
         equipmentEnable:
@@ -513,6 +514,10 @@ class SounderModeController extends PeripheralModeController {
     }
     syncSounderMainOutputModeHexFromBleManager(m);
 
+    m.isSounderGeneralDelay.value = delayed == SounderDefaults.delayedLabel;
+    m.sounderGeneralDelay.value =
+        int.tryParse(delayController.text) ?? SounderDefaults.delayBle;
+
     if (kDebugMode) {
       SounderSetupPayloadDebug.printApplyFrames(m);
     }
@@ -534,8 +539,6 @@ class SounderModeController extends PeripheralModeController {
     m.sounderGeneralMode.value = GeneralEquipmentModeCodec.encodeHex(
       generalConfig,
     );
-    m.sounderGeneralDelay.value =
-        int.tryParse(delayController.text) ?? SounderDefaults.delayBle;
 
     for (int i = 0; i < 3; i++) {
       final zone = zones[i];
@@ -661,6 +664,15 @@ class SounderModeController extends PeripheralModeController {
 
   void setSounderType(int index, String v) {
     sounders[index].type = v;
+    refreshUi();
+  }
+
+  void setDelayed(String v) {
+    delayed = v;
+    final m = manager;
+    if (m != null) {
+      m.isSounderGeneralDelay.value = v == SounderDefaults.delayedLabel;
+    }
     refreshUi();
   }
 

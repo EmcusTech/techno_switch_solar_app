@@ -88,6 +88,7 @@ abstract final class SounderSetupPayloadDebug {
       '  test: ${config.sounderTest}',
       '  type: ${config.sounderType} $typeName',
       '  delay: ${config.delay}',
+      '  delayEnDis: ${config.delayEnDis}',
       '  pattern.action: ${config.advAction}',
       '  pattern.countdown: ${config.advCountdown}',
       '  pattern.hold: ${config.advHold}',

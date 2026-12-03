@@ -4,11 +4,12 @@ import 'package:Technoswitch/config/system_config_limits.dart';
 import 'package:Technoswitch/config/structs/struct_bytes.dart';
 import 'package:Technoswitch/utils/peripherals/defaults/sounder_defaults.dart';
 
-/// Mirrors firmware `st_sounder_cfg_def` (34 bytes, packed).
+/// Mirrors firmware `st_sounder_cfg_def` (35 bytes, packed).
 ///
-/// `st_pattern` is action, countdown, hold, and release. The sounder's group
-/// and function decide which of those bytes are live. Ext Out copies the
-/// triple for Ext. Snd 1, Ext. Snd 2, or Man. Release Snd.
+/// `u8_delay_en_dis` is No=0 / Yes=1. `st_pattern` is action, countdown, hold,
+/// and release. The sounder's group and function decide which of those bytes
+/// are live. Ext Out copies the triple for Ext. Snd 1, Ext. Snd 2, or
+/// Man. Release Snd.
 class SounderCfgDef {
   const SounderCfgDef({
     this.sounderNum = 1,
@@ -20,13 +21,14 @@ class SounderCfgDef {
     this.sounderTest = SounderDefaults.testBle ? 1 : 0,
     this.sounderType = SounderDefaults.normalBle ? 0 : 1,
     this.delay = 0,
+    this.delayEnDis = SounderDefaults.delayedBle ? 1 : 0,
     this.advAction = 0,
     this.advCountdown = 0,
     this.advHold = 0,
     this.advRelease = 0,
   });
 
-  static const int byteLength = 34;
+  static const int byteLength = 35;
   static const int sounderGroupGeneral = 1;
   static const int sounderGroupZone = 2;
   static const int sounderGroupExtOut = 3;
@@ -40,6 +42,7 @@ class SounderCfgDef {
   final int sounderTest;
   final int sounderType;
   final int delay;
+  final int delayEnDis;
   final int advAction;
   final int advCountdown;
   final int advHold;
@@ -65,10 +68,11 @@ class SounderCfgDef {
       sounderTest: bytes[offset + 26],
       sounderType: bytes[offset + 27],
       delay: StructBytes.readUint16Le(bytes, offset + 28),
-      advAction: bytes[offset + 30],
-      advCountdown: bytes[offset + 31],
-      advHold: bytes[offset + 32],
-      advRelease: bytes[offset + 33],
+      delayEnDis: bytes[offset + 30],
+      advAction: bytes[offset + 31],
+      advCountdown: bytes[offset + 32],
+      advHold: bytes[offset + 33],
+      advRelease: bytes[offset + 34],
     );
   }
 
@@ -114,10 +118,11 @@ class SounderCfgDef {
     buf[26] = sounderTest & 0xFF;
     buf[27] = sounderType & 0xFF;
     StructBytes.writeUint16Le(buf, 28, delay);
-    buf[30] = advAction & 0xFF;
-    buf[31] = advCountdown & 0xFF;
-    buf[32] = advHold & 0xFF;
-    buf[33] = advRelease & 0xFF;
+    buf[30] = delayEnDis & 0xFF;
+    buf[31] = advAction & 0xFF;
+    buf[32] = advCountdown & 0xFF;
+    buf[33] = advHold & 0xFF;
+    buf[34] = advRelease & 0xFF;
     return buf;
   }
 

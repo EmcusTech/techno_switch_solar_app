@@ -8,7 +8,7 @@ import 'package:Technoswitch/config/ui/sounder_config_options.dart';
 
 /// SETUP_SOUNDER data section inside the 216-byte BLE frame.
 ///
-/// One command carries three `st_sounder_cfg_def` blocks (34 bytes each) at [13].
+/// One command carries three `st_sounder_cfg_def` blocks (35 bytes each) at [13].
 abstract final class SounderSetupPayload {
   static const int commandOffset = ConfigSetupPayload.commandOffset;
   static const int structOffset = ConfigSetupPayload.structOffset;
@@ -94,6 +94,7 @@ abstract final class SounderSetupPayload {
       sounderTest: sounderTest ? 1 : 0,
       sounderType: sounderType ? 0 : 1,
       delay: process.sounderGeneralDelay.value,
+      delayEnDis: process.isSounderGeneralDelay.value ? 1 : 0,
       advAction: pattern.action,
       advCountdown: pattern.countdown,
       advHold: pattern.hold,
@@ -141,6 +142,7 @@ abstract final class SounderSetupPayload {
     }
 
     process.sounderGeneralDelay.value = config.delay;
+    process.isSounderGeneralDelay.value = config.delayEnDis != 0;
     SndrRelayPattern.applyToProcess(
       process,
       group: config.sounderGrp,

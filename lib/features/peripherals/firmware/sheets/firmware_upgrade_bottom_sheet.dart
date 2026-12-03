@@ -713,7 +713,7 @@ class _FirmwareUpgradeBottomSheetState
             //       maxHeight: 140 * scale,
             //     ),
             //     child: Image.asset(
-            //       AssetConstants.firmwareDetailsIcon,
+            //       AssetConstants.firmwareDetailsIcon,l
             //       fit: BoxFit.contain,
             //     ),
             //   ),
