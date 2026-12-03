@@ -231,9 +231,11 @@ class _WindowsDashboardDetailPaneState
         _openedDefaultRelay = false;
         return;
       }
-      widget.controller.pendingWindowsTileLabel = StringConstants.relays;
+      widget.controller.pendingWindowsTileLabel =
+          StringConstants.sndRelayPattern;
       widget.controller.onPeripheralTileTap(
-        () => ProjectDashboardTileActions.openRelays(widget.controller),
+        () =>
+            ProjectDashboardTileActions.openSounderAdvanced(widget.controller),
       );
     });
   }
