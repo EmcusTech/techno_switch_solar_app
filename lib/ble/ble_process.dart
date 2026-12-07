@@ -66,6 +66,10 @@ class BleProcess {
 
   static const Duration accessKeyPollTimeoutDuration = Duration(seconds: 15);
 
+  static const Duration _eventLogFetchPacketTimeout = Duration(seconds: 2);
+
+  static const int _maxEventLogFetchPacketRetries = 3;
+
   int checkForNetworkPacketRsp = 0;
   int checkForCtrlCmdRsp = 0;
   int checkForExtCmdFetchRes = 0;
@@ -155,11 +159,13 @@ class BleProcess {
   int newEventLogCount = 0;
   void Function(List<LogModel> logs)? onNewEventLogsReady;
   Timer? _newEventLogTimer;
+  Timer? _newEventLogPacketTimer;
   int _newEventLogSequence = 1;
   int _newEventLogRemaining = 0;
   int _newEventLogPacketCapacity = 0;
   int _newEventLogFetchCount = 0;
   int _newEventLogEmptyReplies = 0;
+  int _newEventLogPacketRetries = 0;
   bool _newEventLogFetchOutstanding = false;
   DateTime? _newEventLogFetchSentAt;
   int _newEventLogNoticeId = 0;
@@ -2530,6 +2536,7 @@ class BleProcess {
 
     _newEventLogTimer?.cancel();
     _newEventLogTimer = null;
+    _cancelNewEventLogPacketTimeout();
     newEventLogPhase = NewEventLogPhase.idle;
     _newEventLogFetchOutstanding = false;
     _liveEventStartTimer?.cancel();
@@ -3171,6 +3178,7 @@ class BleProcess {
     _newEventLogFetchOutstanding = false;
     _newEventLogTimer?.cancel();
     _newEventLogTimer = null;
+    _cancelNewEventLogPacketTimeout();
     cancelRxTimeout();
     cancelOperationDeadline();
     bleManager.otaProcessState = OtaProcessState.notInUse;
@@ -4506,6 +4514,7 @@ class BleProcess {
     _newEventLogFetchOutstanding = false;
     _newEventLogTimer?.cancel();
     _newEventLogTimer = null;
+    _cancelNewEventLogPacketTimeout();
     _firmwareImageBytes = null;
     _firmwareChunkWrittenAt = null;
     _firmwareChunkGapStartedAt = null;
@@ -4790,6 +4799,7 @@ class BleProcess {
   Future<void> playDemoEventLogs(List<LogModel> logs) async {
     _newEventLogTimer?.cancel();
     _newEventLogTimer = null;
+    _cancelNewEventLogPacketTimeout();
     newEventLogPhase = NewEventLogPhase.idle;
     _newEventLogFetchOutstanding = false;
     _bulkTransferKind = BleConstants.command.transferEventLog;
@@ -4829,6 +4839,7 @@ class BleProcess {
 
     _bulkTransferKind = BleConstants.command.transferEventLog;
     _newEventLogTimer?.cancel();
+    _cancelNewEventLogPacketTimeout();
     newEventLogPhase = NewEventLogPhase.waitStart;
     newEventLogCount = 0;
     _newEventLogSequence = 1;
@@ -4836,6 +4847,7 @@ class BleProcess {
     _newEventLogPacketCapacity = 0;
     _newEventLogFetchCount = 0;
     _newEventLogEmptyReplies = 0;
+    _newEventLogPacketRetries = 0;
     _newEventLogFetchOutstanding = false;
     _newEventLogFetchSentAt = null;
     _newEventLogNoticeId = 0;
@@ -4853,6 +4865,9 @@ class BleProcess {
 
   void _armNewEventLogTimeout({Duration timeout = const Duration(minutes: 2)}) {
     _newEventLogTimer?.cancel();
+    if (_bulkTransferKind != BleConstants.command.transferEventLog) {
+      _cancelNewEventLogPacketTimeout();
+    }
     _newEventLogTimer = Timer(timeout, () {
       if (_bulkTransferKind ==
               BleConstants.command.transferSystemConfigDownload ||
@@ -4867,6 +4882,39 @@ class BleProcess {
       }
       _finishNewEventLogFetch();
     });
+  }
+
+  void _cancelNewEventLogPacketTimeout() {
+    _newEventLogPacketTimer?.cancel();
+    _newEventLogPacketTimer = null;
+  }
+
+  void _armNewEventLogPacketTimeout() {
+    _cancelNewEventLogPacketTimeout();
+    if (_bulkTransferKind != BleConstants.command.transferEventLog) return;
+    _newEventLogPacketTimer = Timer(_eventLogFetchPacketTimeout, () {
+      unawaited(_retryNewEventLogFetchPacket());
+    });
+  }
+
+  Future<void> _retryNewEventLogFetchPacket() async {
+    if (!_newEventLogFetchOutstanding) return;
+    if (newEventLogPhase != NewEventLogPhase.waitFetch) return;
+    if (_bulkTransferKind != BleConstants.command.transferEventLog) return;
+    if (_newEventLogPacketRetries >= _maxEventLogFetchPacketRetries) {
+      print(
+        'TX/RX: TIMEOUT: event-log-fetch seq=$_newEventLogSequence '
+        'asked=$_newEventLogFetchCount retries=$_newEventLogPacketRetries',
+      );
+      await _finishNewEventLogFetch();
+      return;
+    }
+    _newEventLogPacketRetries += 1;
+    print(
+      'TX/RX: RETRY: event-log-fetch seq=$_newEventLogSequence '
+      'asked=$_newEventLogFetchCount retry=$_newEventLogPacketRetries',
+    );
+    await _repeatNewEventLogFetch();
   }
 
   int _maxNewEventLogsPerResponse() {
@@ -4957,6 +5005,7 @@ class BleProcess {
             ? _newEventLogRemaining
             : _newEventLogPacketCapacity;
     _newEventLogEmptyReplies = 0;
+    _newEventLogPacketRetries = 0;
     await _repeatNewEventLogFetch();
   }
 
@@ -4965,10 +5014,16 @@ class BleProcess {
     _newEventLogFetchOutstanding = true;
     newEventLogPhase = NewEventLogPhase.waitFetch;
     _armNewEventLogTimeout();
+    _armNewEventLogPacketTimeout();
     _newEventLogFetchSentAt = DateTime.now();
+    final String label =
+        _newEventLogPacketRetries == 0
+            ? 'event-log-fetch'
+            : 'event-log-fetch retry=$_newEventLogPacketRetries';
     await bleManager.newEventLogFetchCmd(
       sequence: _newEventLogSequence,
       logCount: _newEventLogFetchCount,
+      label: label,
     );
   }
 
@@ -4992,6 +5047,8 @@ class BleProcess {
     if (!parsed.isValid) return;
 
     _newEventLogFetchOutstanding = false;
+    _cancelNewEventLogPacketTimeout();
+    _newEventLogPacketRetries = 0;
     final int? elapsedMs =
         _newEventLogFetchSentAt == null
             ? null
@@ -5055,6 +5112,8 @@ class BleProcess {
     _newEventLogFetchOutstanding = false;
     _newEventLogTimer?.cancel();
     _newEventLogTimer = null;
+    _cancelNewEventLogPacketTimeout();
+    _newEventLogPacketRetries = 0;
     final DateTime? started = _newEventLogStartedAt;
     _newEventLogStartedAt = null;
     if (started != null) {
@@ -5099,6 +5158,8 @@ class BleProcess {
     _newEventLogFetchOutstanding = false;
     _newEventLogTimer?.cancel();
     _newEventLogTimer = null;
+    _cancelNewEventLogPacketTimeout();
+    _newEventLogPacketRetries = 0;
     _newEventLogStartedAt = null;
     onNewEventLogsReady = null;
     _newEventLogRawRecords.clear();
@@ -5146,6 +5207,7 @@ class BleProcess {
     _liveEventStartTimer?.cancel();
     _liveEventDemoTimer?.cancel();
     _newEventLogTimer?.cancel();
+    _cancelNewEventLogPacketTimeout();
     _rxTimeoutTimer?.cancel();
     cancelOperationDeadline();
     cancelAccessKeyPollDeadline();
