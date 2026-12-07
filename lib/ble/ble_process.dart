@@ -1360,7 +1360,15 @@ class BleProcess {
             rx.payload,
           );
         }
-        if (isExtOutCommandFetchActive.value) {
+        if (isSessionAccessCodeValidationOnly) {
+          checkForAccessKeyCmdRsp = 0;
+          cancelAccessKeyPollDeadline();
+          bleManager.otaProcessState = OtaProcessState.sendNetworkPacket;
+          processDesc.value = StringConstants.sendingNetworkPacket;
+          startRxTimeout();
+          await bleManager.sendModuleIdPacket();
+          return;
+        } else if (isExtOutCommandFetchActive.value) {
           bleManager.otaProcessState =
               OtaProcessState.sendExtOutSetupFetchCmdPkt;
           checkForAccessKeyCmdRsp = 0;
@@ -1541,13 +1549,6 @@ class BleProcess {
           checkForAccessKeyCmdRsp = 0;
           startRxTimeout();
           await bleManager.sendStopCntrlCmdPkt();
-        } else if (isSessionAccessCodeValidationOnly) {
-          checkForAccessKeyCmdRsp = 0;
-          cancelAccessKeyPollDeadline();
-          bleManager.otaProcessState = OtaProcessState.sendNetworkPacket;
-          processDesc.value = StringConstants.sendingNetworkPacket;
-          startRxTimeout();
-          await bleManager.sendModuleIdPacket();
         } else {
           bleManager.otaProcessState = OtaProcessState.notInUse;
           cancelOperationDeadline();
@@ -1576,7 +1577,10 @@ class BleProcess {
           await bleManager.sendPollPacket();
         }
       }
+      if (isSessionAccessCodeValidationOnly) return;
     }
+
+    if (isSessionAccessCodeValidationOnly) return;
 
     if (checkDipSetCmdRsp == 1) {
       if (rx.payload[12] == 0x1C) {
@@ -3177,19 +3181,22 @@ class BleProcess {
     isOtaCompleted = false;
     processNextOtaFrame = true;
     logRetreivalEnded = false;
+    checkForNetworkPacketRsp = 0;
     checkForExtCmdFetchRes = 0;
+    checkForExtCmdApplyRes = 0;
     checkForAccessKeyCmdRsp = 0;
     checkDipSetCmdRsp = 0;
-    checkForExtCmdFetchRes = 0;
     checkForInputSetupFetchRes = 0;
+    checkForInputSetupApplyRes = 0;
+    checkForRelaySetupFetchRes = 0;
     checkForRelaySetupApplyRes = 0;
-    checkForInputSetupFetchRes = 0;
+    checkForZoneSetupFetchRes = 0;
+    checkForZoneSetupApplyRes = 0;
     checkForRadioSetupFetchRes = 0;
     checkForRadioSetupApplyRes = 0;
     checkForModuleSetupFetchRes = 0;
-    checkDipSetCmdRsp = 0;
     isExtOutApplyButtonActive.value = true;
-    isExtOutCommandFetchActive.value = false;
+    _clearLeftoverSetupOperationFlags();
     checkForLBusSetupFetchRes = 0;
     checkForLBusSetupApplyRes = 0;
     checkForSounderSetupFetchRes = 0;
@@ -3198,6 +3205,9 @@ class BleProcess {
     checkForSystemConfigFetchRes = 0;
     checkForSystemConfigApplyRes = 0;
     checkForServiceDueFetchRes = 0;
+    checkForServiceDueApplyRes = 0;
+    checkForPanelPropertiesFetchRes = 0;
+    checkForPanelPropertiesApplyRes = 0;
     checkForAccessCodeSetupFetchRes = 0;
     accessCodeSetupFetchCommandStep = 0;
     checkForAccessCodeSetupApplyRes = 0;
@@ -3212,7 +3222,6 @@ class BleProcess {
     processDesc.value = "";
     checkForAdcSetupFetchRes = 0;
     checkForCtrlCmdRsp = 0;
-    checkForAccessKeyCmdRsp = 0;
     validEventLogNum = 0;
     read1000Logs = 0;
     receivedPollCount = 0;
@@ -5133,6 +5142,40 @@ class BleProcess {
     bleManager.otaProcessState = OtaProcessState.sendPollPacket;
     startRxTimeout();
     await bleManager.sendPollPacket();
+  }
+
+  void _clearLeftoverSetupOperationFlags() {
+    _clearInputSetupOperationFlags();
+    _clearExtOutOperationFlags();
+    _clearRelaySetupOperationFlags();
+    _clearZoneSetupOperationFlags();
+    _clearPanelPropertiesOperationFlags();
+    isRadioSetupFetchCommandActive.value = false;
+    isRadioSetupCommandApplyActive.value = false;
+    isModuleSetupFetchCommandActive.value = false;
+    isLBusSetupFetchCommandActive.value = false;
+    isLBusSetupApplyCommandActive.value = false;
+    lBusSetupFetchCommandStep = 0;
+    lBusSetupDataFetchCommandStep = 0;
+    lBusSetupApplyCommandStep = 0;
+    isSounderSetupFetchCommandActive.value = false;
+    isSounderSetupApplyCommandActive.value = false;
+    sounderSetupFetchRelayCommandStep = 0;
+    sounderSetupFetchZoneCommandStep = 1;
+    sounderSetupFetchExtOutCommandStep = 1;
+    sounderSetupApplyRelayCommandStep = 0;
+    sounderSetupApplyGeneralCommandStep = 0;
+    sounderSetupApplyZoneCommandStep = 0;
+    sounderSetupApplyExtOutCommandStep = 0;
+    isSystemConfigFetchCommandActive.value = false;
+    isSystemConfigApplyCommandActive.value = false;
+    isAccessCodeSetupFetchCommandActive.value = false;
+    isAccessCodeSetupApplyCommandActive.value = false;
+    isPanelDateTimeApplyCommandActive.value = false;
+    panelInfoSetupApplyCommandStep = 0;
+    generalModuleSetupApplyCommandStep = 0;
+    isAdcSetupFetchCommandActive.value = false;
+    isEventLogRetrievalFetchCommandActive.value = false;
   }
 
   void _clearInputSetupOperationFlags() {
