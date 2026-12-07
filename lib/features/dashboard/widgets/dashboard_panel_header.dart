@@ -3,6 +3,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:Technoswitch/features/dashboard/controllers/project_dashboard_controller.dart';
 import 'package:Technoswitch/utils/constants/asset_constants.dart';
+import 'package:Technoswitch/utils/constants/ble/ble_constants.dart';
 import 'package:Technoswitch/utils/constants/ble/ble_name_utils.dart';
 import 'package:Technoswitch/utils/constants/color_constants.dart';
 import 'package:Technoswitch/utils/constants/string_constants.dart';
@@ -24,10 +25,20 @@ class DashboardPanelHeader extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                BleNameUtils.getDisplayPrefixFromBleName(controller.panelName),
-                style: StyleConstants.black16w700Style,
-                overflow: TextOverflow.ellipsis,
+              Row(
+                children: [
+                  Flexible(
+                    child: Text(
+                      BleNameUtils.getDisplayPrefixFromBleName(
+                        controller.panelName,
+                      ),
+                      style: StyleConstants.black16w700Style,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  const Spacer(),
+                  DashboardSessionAccessLevelLabel(controller: controller),
+                ],
               ),
               Text(
                 BleNameUtils.getDisplayIdFromBleName(controller.panelName),
@@ -43,55 +54,107 @@ class DashboardPanelHeader extends StatelessWidget {
                       style: StyleConstants.success14w500Style,
                     );
                   }
-                  return Text(
-                    StringConstants.disconnected,
-                    style: StyleConstants.primary14w500Style,
+                  return Row(
+                    children: [
+                      Text(
+                        StringConstants.disconnected,
+                        style: StyleConstants.primary14w500Style,
+                      ),
+                      const SizedBox(width: 12),
+                      DashboardPanelConnectButton(controller: controller),
+                    ],
                   );
                 },
               ),
             ],
           ),
         ),
-        ValueListenableBuilder<bool>(
-          valueListenable: controller.ble.isConnectedNotifier,
-          builder: (context, isConnected, child) {
-            if (isConnected) return const SizedBox.shrink();
-            return GetBuilder<ProjectDashboardController>(
-              builder: (c) {
-                if (c.isConnecting) {
-                  return const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        ColorConstants.primary,
-                      ),
-                    ),
-                  );
-                }
-                return GestureDetector(
-                  onTap: controller.connectToDeviceByName,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
+      ],
+    );
+  }
+}
+
+class DashboardPanelConnectButton extends StatelessWidget {
+  const DashboardPanelConnectButton({super.key, required this.controller});
+
+  final ProjectDashboardController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return GetBuilder<ProjectDashboardController>(
+      builder: (c) {
+        if (c.isConnecting) {
+          return const SizedBox(
+            width: 16,
+            height: 16,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              valueColor: AlwaysStoppedAnimation<Color>(ColorConstants.primary),
+            ),
+          );
+        }
+        return GestureDetector(
+          onTap: controller.connectToDeviceByName,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: ColorConstants.primary,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text('Connect', style: StyleConstants.white12w600Style),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class DashboardSessionAccessLevelLabel extends StatelessWidget {
+  const DashboardSessionAccessLevelLabel({super.key, required this.controller});
+
+  final ProjectDashboardController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: controller.ble.isConnectedNotifier,
+      builder: (context, isConnected, _) {
+        if (!isConnected) return const SizedBox.shrink();
+        return ValueListenableBuilder<int>(
+          valueListenable:
+              controller.bleController.bleProcess.sessionAccessLevel,
+          builder: (context, level, _) {
+            if (level == BleConstants.accessKeyLevel.level2) {
+              return Text(
+                StringConstants.accessLevel2,
+                style: StyleConstants.textDark14w600Style,
+              );
+            }
+            if (level == BleConstants.accessKeyLevel.level3) {
+              return Container(
+                decoration: BoxDecoration(
+                  color: ColorConstants.primary.withOpacity(0.1),
+                  border: Border.all(color: ColorConstants.primary, width: 1),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  child: Text(
+                    StringConstants.accessLevel3,
+                    style: StyleConstants.textDark14w600Style.copyWith(
                       color: ColorConstants.primary,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      'Connect',
-                      style: StyleConstants.white12w600Style,
                     ),
                   ),
-                );
-              },
-            );
+                ),
+              );
+            }
+            return const SizedBox.shrink();
           },
-        ),
-      ],
+        );
+      },
     );
   }
 }

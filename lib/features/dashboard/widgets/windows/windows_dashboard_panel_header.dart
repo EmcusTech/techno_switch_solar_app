@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:get/get.dart';
 import 'package:Technoswitch/features/dashboard/controllers/project_dashboard_controller.dart';
+import 'package:Technoswitch/features/dashboard/widgets/dashboard_panel_header.dart';
 import 'package:Technoswitch/utils/constants/asset_constants.dart';
 import 'package:Technoswitch/utils/constants/ble/ble_name_utils.dart';
-import 'package:Technoswitch/utils/constants/color_constants.dart';
 import 'package:Technoswitch/utils/constants/string_constants.dart';
 import 'package:Technoswitch/utils/constants/style_constants.dart';
 
@@ -34,11 +33,17 @@ class WindowsDashboardPanelHeader extends StatelessWidget {
                             controller.panelName,
                           )
                           : selectedName;
-                  return Text(
-                    title,
-                    style: StyleConstants.black16w700Style,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                  return Row(
+                    children: [
+                      Text(
+                        title,
+                        style: StyleConstants.black16w700Style,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const Spacer(),
+                      DashboardSessionAccessLevelLabel(controller: controller),
+                    ],
                   );
                 },
               ),
@@ -57,54 +62,20 @@ class WindowsDashboardPanelHeader extends StatelessWidget {
                       style: StyleConstants.success14w500Style,
                     );
                   }
-                  return Text(
-                    StringConstants.disconnected,
-                    style: StyleConstants.primary14w500Style,
+                  return Row(
+                    children: [
+                      Text(
+                        StringConstants.disconnected,
+                        style: StyleConstants.primary14w500Style,
+                      ),
+                      const SizedBox(width: 12),
+                      DashboardPanelConnectButton(controller: controller),
+                    ],
                   );
                 },
               ),
             ],
           ),
-        ),
-        const SizedBox(width: 14),
-        ValueListenableBuilder<bool>(
-          valueListenable: controller.ble.isConnectedNotifier,
-          builder: (context, isConnected, child) {
-            if (isConnected) return const SizedBox.shrink();
-            return GetBuilder<ProjectDashboardController>(
-              builder: (c) {
-                if (c.isConnecting) {
-                  return const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        ColorConstants.primary,
-                      ),
-                    ),
-                  );
-                }
-                return GestureDetector(
-                  onTap: controller.connectToDeviceByName,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: ColorConstants.primary,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      'Connect',
-                      style: StyleConstants.white12w600Style,
-                    ),
-                  ),
-                );
-              },
-            );
-          },
         ),
       ],
     );
