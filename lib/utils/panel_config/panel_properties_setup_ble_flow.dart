@@ -107,9 +107,12 @@ Future<void> _runPanelPropertiesBleFlow({
           }
         },
         onFailed: () {
-          bleProcess.maxOtherPacketsRetriesReached.value = false;
-          if (!dialogContext.mounted) return;
-          Navigator.of(dialogContext, rootNavigator: true).pop();
+          dismissPanelConfigProgressOnFailure(
+            dialogContext: dialogContext,
+            hostContext: context,
+            isHostMounted: isMounted,
+            bleProcess: bleProcess,
+          );
         },
       );
     },

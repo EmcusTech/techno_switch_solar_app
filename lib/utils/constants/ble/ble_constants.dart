@@ -33,6 +33,7 @@ abstract final class BleConstants {
   static const socket = _BleSocket();
   static const command = _BleCommand();
   static const ctrlStatus = _CtrlMsgStatus();
+  static const accessKeyLevel = _AccessKeyLevel();
   static const firmware = _BleFirmware();
 
   // CONTROL_RES_EVENT_REPORT
@@ -234,9 +235,19 @@ class _CtrlMsgStatus {
   const _CtrlMsgStatus();
 
   final int ack = 0x02;
+  final int validAccess = 0x02;
   final int invalidKey = 0x04;
   final int invalidCmd = 0x05;
   final int invalidPacket = 0x06;
+  final int accessDenied = 0x07;
+}
+
+class _AccessKeyLevel {
+  const _AccessKeyLevel();
+
+  final int wrong = 0;
+  final int level2 = 2;
+  final int level3 = 3;
 }
 
 class _BleFirmware {

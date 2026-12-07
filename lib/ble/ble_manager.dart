@@ -860,9 +860,11 @@ class BleManager extends GetxService {
       await Future.delayed(DemoBle.stepDelay);
       final code = accessKey.value.trim();
       if (code == DemoBle.accessCode) {
+        bleProcess.sessionAccessLevel.value = BleConstants.accessKeyLevel.level2;
         bleProcess.isAccessKeyValid.value = true;
         bleProcess.processDesc.value = '';
       } else {
+        bleProcess.sessionAccessLevel.value = BleConstants.accessKeyLevel.wrong;
         bleProcess.isAccessKeyValid.value = false;
         bleProcess.processDesc.value = StringConstants.wrongPassword;
       }

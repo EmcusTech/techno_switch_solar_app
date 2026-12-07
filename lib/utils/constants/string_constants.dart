@@ -31,6 +31,8 @@ abstract final class StringConstants {
   static const String ctrlInvalidKey = "Invalid key";
   static const String ctrlInvalidCommand = "Invalid command";
   static const String ctrlInvalidPacket = "Invalid packet";
+  static const String ctrlAccessDenied = "Access denied";
+  static const String ctrlAccessDeniedDueToLevel2 = "Due to access level 2";
   static const String adcSetupFetchCompleted = "Adc Setup Fetch Completed";
   static const String downloadingGeneralModuleSilenceBuzzerLvl =
       "Downloading General Module Silence Buzzer LVL";

@@ -94,9 +94,12 @@ Future<void> _runSystemConfigBleFlow({
           }
         },
         onFailed: () {
-          bleProcess.maxOtherPacketsRetriesReached.value = false;
-          if (!dialogContext.mounted) return;
-          Navigator.of(dialogContext, rootNavigator: true).pop();
+          dismissPanelConfigProgressOnFailure(
+            dialogContext: dialogContext,
+            hostContext: context,
+            isHostMounted: isMounted,
+            bleProcess: bleProcess,
+          );
         },
       );
     },
@@ -154,8 +157,14 @@ class _SystemConfigBleProgressDialogState
   }
 
   void _onFailed() {
-    if (!mounted) return;
+    if (!mounted || _finished) return;
     if (!widget.bleProcess.maxOtherPacketsRetriesReached.value) return;
+    if (widget.bleProcess.processDesc.value ==
+        StringConstants.ctrlAccessDenied) {
+      _finished = true;
+      widget.onFailed();
+      return;
+    }
     setState(() {});
   }
 

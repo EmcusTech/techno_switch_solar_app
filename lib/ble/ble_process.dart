@@ -249,10 +249,14 @@ class BleProcess {
 
   final ValueNotifier<bool> sessionAccessCodeReady = ValueNotifier<bool>(false);
 
+  /// Panel access level from the last accepted code. `0` until a reply says 2 or 3.
+  final ValueNotifier<int> sessionAccessLevel = ValueNotifier<int>(0);
+
   bool isSessionAccessCodeValidationOnly = false;
 
   void clearSessionAccessCode() {
     sessionAccessCodeReady.value = false;
+    sessionAccessLevel.value = 0;
     accessKey.value = "";
     accessKeyLength.value = 0;
     isAccessKeyValid.value = null;
@@ -1046,23 +1050,6 @@ class BleProcess {
       return;
     }
 
-    final bool wrongPassword =
-        (rx.payload.length > 13 &&
-            rx.payload[10] == 0x83 &&
-            rx.payload[12] == 0x02 &&
-            rx.payload[13] == 0x0A) ||
-        (rx.payload.length > TsFrame.dataOffset &&
-            rx.payload[TsFrame.modeOffset] == 0x83 &&
-            rx.payload[TsFrame.commandOffset] == 0x02 &&
-            rx.payload[TsFrame.dataOffset] == 0x0A);
-    if (wrongPassword && !isNetworkPacketProcess.value) {
-      clearSessionAccessCode();
-      resetProcessState();
-      processDesc.value = StringConstants.wrongPassword;
-      isAccessKeyValid.value = false;
-      return;
-    }
-
     switch (bleManager.otaProcessState) {
       case OtaProcessState.sendNetworkPacket:
         checkForNetworkPacketRsp = 1;
@@ -1329,7 +1316,7 @@ class BleProcess {
 
     if (checkForAccessKeyCmdRsp == 1) {
       final int accessResult;
-      final bool echoedKeyMatches;
+      final int accessLevel;
       if (isSessionAccessCodeValidationOnly) {
         final parsed = TsFrame.parse(rx.payload);
         InputSetupPayloadDebug.logBleFrame(
@@ -1347,34 +1334,22 @@ class BleProcess {
             'eotOk=${parsed.eotMatches}',
           );
           accessResult = -1;
-          echoedKeyMatches = false;
+          accessLevel = -1;
         } else {
           accessResult = parsed.data[0];
-          final int keyLen = accessKeyLength.value;
-          echoedKeyMatches =
-              parsed.data.length >= 1 + keyLen &&
-              String.fromCharCodes(parsed.data.sublist(1, 1 + keyLen)) ==
-                  accessKey.value;
+          accessLevel = parsed.data.length > 1 ? parsed.data[1] : -1;
         }
-        print("acces code validation : $accessResult");
+        print("acces code validation : $accessResult level : $accessLevel");
       } else {
         print(
           "TX/RX: Access code response sdcsc packet: ${rx.payload.map((b) => b.toRadixString(16).padLeft(2, '0').toUpperCase()).join(' ')}",
         );
         accessResult = rx.payload.length > 13 ? rx.payload[13] : -1;
-        print("acces code validation : $accessResult");
-        final int keyLen = accessKeyLength.value;
-        echoedKeyMatches =
-            rx.payload.length >= 14 + keyLen &&
-            String.fromCharCodes(rx.payload.sublist(14, 14 + keyLen)) ==
-                accessKey.value;
+        accessLevel = rx.payload.length > 14 ? rx.payload[14] : -1;
+        print("acces code validation : $accessResult level : $accessLevel");
       }
-      // if (rx.payload[13] != 0x0a &&
-      //     String.fromCharCodes(
-      //           rx.payload.sublist(14, 14 + accessKeyLength.value),
-      //         ) ==
-      //         accessKey.value) {
-      if (accessResult == 0x02) {
+      if (_accessKeyGranted(accessResult, accessLevel)) {
+        sessionAccessLevel.value = accessLevel;
         cancelAccessKeyPollDeadline();
         if (!isSessionAccessCodeValidationOnly &&
             (isInputSetupFetchCommandActive.value ||
@@ -1579,14 +1554,15 @@ class BleProcess {
           checkForAccessKeyCmdRsp = 0;
           isAccessKeyValid.value = true;
         }
-      } else if (accessResult == 0x0a && echoedKeyMatches) {
-        cancelAccessKeyPollDeadline();
-        clearSessionAccessCode();
-        resetProcessState();
-        processDesc.value = StringConstants.wrongPassword;
-        isAccessKeyValid.value = false;
-        return;
       } else {
+        final String? failure = _accessKeyFailureMessage(
+          accessResult,
+          accessLevel,
+        );
+        if (failure != null) {
+          _failAccessKey(failure);
+          return;
+        }
         if (_accessKeyPollStartedAt != null &&
             DateTime.now().difference(_accessKeyPollStartedAt!) >=
                 accessKeyPollTimeoutDuration) {
@@ -2703,17 +2679,7 @@ class BleProcess {
         (statusMode || mode == BleConstants.mode.instruction.ctrl);
     final bool genericCtrl = mode == BleConstants.mode.instruction.ctrl;
     if (!boundary && !genericCtrl) return null;
-    final int status = parsed.data[0];
-    if (status == BleConstants.ctrlStatus.invalidKey) {
-      return StringConstants.ctrlInvalidKey;
-    }
-    if (status == BleConstants.ctrlStatus.invalidCmd) {
-      return StringConstants.ctrlInvalidCommand;
-    }
-    if (status == BleConstants.ctrlStatus.invalidPacket) {
-      return StringConstants.ctrlInvalidPacket;
-    }
-    return null;
+    return _ctrlStatusMessage(parsed.data[0]);
   }
 
   bool _isLiveEventStartAck(int mode, int command) {
@@ -3089,8 +3055,9 @@ class BleProcess {
     );
   }
 
-  /// First payload byte of a control reply (`mode` `0x83`). Ack and any other
-  /// value stay on the normal path. The three reject codes stop the command.
+  /// First payload byte of a control reply (`mode` `0x83`). Valid access
+  /// (`0x02`) and any other value stay on the normal path. The reject codes
+  /// stop the command.
   String? _ctrlStatusError(List<int> payload) {
     final int? status;
     final parsed = TsFrame.parse(payload);
@@ -3106,6 +3073,10 @@ class BleProcess {
       return null;
     }
 
+    return _ctrlStatusMessage(status);
+  }
+
+  String? _ctrlStatusMessage(int status) {
     if (status == BleConstants.ctrlStatus.ack) return null;
     if (status == BleConstants.ctrlStatus.invalidKey) {
       return StringConstants.ctrlInvalidKey;
@@ -3116,10 +3087,43 @@ class BleProcess {
     if (status == BleConstants.ctrlStatus.invalidPacket) {
       return StringConstants.ctrlInvalidPacket;
     }
+    if (status == BleConstants.ctrlStatus.accessDenied) {
+      return StringConstants.ctrlAccessDenied;
+    }
     return null;
   }
 
+  bool _accessKeyGranted(int status, int level) {
+    return status == BleConstants.ctrlStatus.validAccess &&
+        (level == BleConstants.accessKeyLevel.level2 ||
+            level == BleConstants.accessKeyLevel.level3);
+  }
+
+  /// `null` means the reply is not a final failure. Level is read only after
+  /// a valid-access status.
+  String? _accessKeyFailureMessage(int status, int level) {
+    if (status == BleConstants.ctrlStatus.validAccess) {
+      if (level == BleConstants.accessKeyLevel.wrong) {
+        return StringConstants.wrongPassword;
+      }
+      return null;
+    }
+    return _ctrlStatusMessage(status);
+  }
+
+  void _failAccessKey(String message) {
+    cancelAccessKeyPollDeadline();
+    clearSessionAccessCode();
+    resetProcessState();
+    processDesc.value = message;
+    isAccessKeyValid.value = false;
+  }
+
   void _rejectCtrlMessage(String message, {required bool invalidKey}) {
+    final bool duringAccessKey =
+        isSessionAccessCodeValidationOnly ||
+        checkForAccessKeyCmdRsp == 1 ||
+        bleManager.otaProcessState == OtaProcessState.sendAccessKeyPacket;
     final bool firmwareTransfer =
         newEventLogPhase != NewEventLogPhase.idle &&
         _bulkTransferKind == BleConstants.command.transferFirmwareUpgrade;
@@ -3142,7 +3146,7 @@ class BleProcess {
       processDesc.value = message;
       maxOtherPacketsRetriesReached.value = true;
     }
-    if (invalidKey) {
+    if (invalidKey || duringAccessKey) {
       clearSessionAccessCode();
       isSessionAccessCodeValidationOnly = false;
       processDesc.value = message;
@@ -4466,17 +4470,7 @@ class BleProcess {
     } else {
       return parsed.isValid ? null : StringConstants.ctrlInvalidPacket;
     }
-    if (status == BleConstants.ctrlStatus.ack) return null;
-    if (status == BleConstants.ctrlStatus.invalidKey) {
-      return StringConstants.ctrlInvalidKey;
-    }
-    if (status == BleConstants.ctrlStatus.invalidCmd) {
-      return StringConstants.ctrlInvalidCommand;
-    }
-    if (status == BleConstants.ctrlStatus.invalidPacket) {
-      return StringConstants.ctrlInvalidPacket;
-    }
-    return null;
+    return _ctrlStatusMessage(status);
   }
 
   void _finishFirmwareComplete({String? error}) {

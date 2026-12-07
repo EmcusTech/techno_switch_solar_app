@@ -4,6 +4,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:Technoswitch/ble/ble_process.dart';
 import 'package:Technoswitch/utils/constants/asset_constants.dart';
 import 'package:Technoswitch/utils/constants/color_constants.dart';
+import 'package:Technoswitch/utils/constants/ble/ble_constants.dart';
 import 'package:Technoswitch/utils/constants/string_constants.dart';
 import 'package:Technoswitch/utils/constants/style_constants.dart';
 
@@ -236,6 +237,78 @@ void showPanelSaveSuccessDialog(
         ),
       );
     },
+  );
+}
+
+void showPanelAccessDeniedDialog(
+  BuildContext context, {
+  int sessionAccessLevel = 0,
+}) {
+  final bool dueToLevel2 =
+      sessionAccessLevel == BleConstants.accessKeyLevel.level2;
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (dialogContext) {
+      Future.delayed(const Duration(seconds: 2), () {
+        if (dialogContext.mounted) {
+          Navigator.of(dialogContext, rootNavigator: true).pop();
+        }
+      });
+      return PanelConfigDialogFrame(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                color: ColorConstants.errorIconBackground,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.close,
+                color: ColorConstants.errorPink,
+                size: 32,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              StringConstants.ctrlAccessDenied,
+              style: StyleConstants.textDark20w700Style,
+              textAlign: TextAlign.center,
+            ),
+            if (dueToLevel2) ...[
+              const SizedBox(height: 8),
+              Text(
+                StringConstants.ctrlAccessDeniedDueToLevel2,
+                style: StyleConstants.textMuted14w400Style,
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ],
+        ),
+      );
+    },
+  );
+}
+
+void dismissPanelConfigProgressOnFailure({
+  required BuildContext dialogContext,
+  required BuildContext hostContext,
+  required bool Function() isHostMounted,
+  required BleProcess bleProcess,
+}) {
+  final bool accessDenied =
+      bleProcess.processDesc.value == StringConstants.ctrlAccessDenied;
+  bleProcess.maxOtherPacketsRetriesReached.value = false;
+  if (!dialogContext.mounted) return;
+  Navigator.of(dialogContext, rootNavigator: true).pop();
+  if (!accessDenied || !isHostMounted()) return;
+  showPanelAccessDeniedDialog(
+    hostContext,
+    sessionAccessLevel: bleProcess.sessionAccessLevel.value,
   );
 }
 
