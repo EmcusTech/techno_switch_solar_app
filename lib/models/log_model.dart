@@ -21,6 +21,7 @@ class LogModel {
   final int? par1;
   final DateTime? retrievedAt;
   final bool? isValid;
+  final bool? crcValid;
 
   LogModel({
     this.id,
@@ -45,6 +46,7 @@ class LogModel {
     this.par1,
     this.retrievedAt,
     this.isValid,
+    this.crcValid,
   });
 
   Map<String, dynamic> toMap() {
@@ -73,6 +75,7 @@ class LogModel {
           retrievedAt?.millisecondsSinceEpoch ??
           DateTime.now().millisecondsSinceEpoch,
       'is_valid': isValid == null ? null : (isValid! ? 1 : 0),
+      'crc_valid': crcValid == null ? null : (crcValid! ? 1 : 0),
     };
   }
 
@@ -106,6 +109,7 @@ class LogModel {
               ? DateTime.fromMillisecondsSinceEpoch(map['retrieved_at'])
               : null,
       isValid: map['is_valid'] == null ? null : map['is_valid'] == 1,
+      crcValid: map['crc_valid'] == null ? null : map['crc_valid'] == 1,
     );
   }
 
@@ -132,6 +136,7 @@ class LogModel {
     int? par1,
     DateTime? retrievedAt,
     bool? isValid,
+    bool? crcValid,
   }) {
     return LogModel(
       id: id ?? this.id,
@@ -156,11 +161,12 @@ class LogModel {
       par1: par1 ?? this.par1,
       retrievedAt: retrievedAt ?? this.retrievedAt,
       isValid: isValid ?? this.isValid,
+      crcValid: crcValid ?? this.crcValid,
     );
   }
 
   @override
   String toString() {
-    return 'LogModel{id: $id, siteId: $siteId, retrievalId: $retrievalId, panelText: $panelText, eventId: $eventId, eventDateTime: $eventDateTime, panelNo: $panelNo, lBusNo: $lBusNo, moduleNo: $moduleNo, eventStatus: $eventStatus, eventClass: $eventClass, eventSource: $eventSource, eventType: $eventType, eventSubType: $eventSubType, identifier: $identifier, text: $text, retrievedAt: $retrievedAt, isValid: $isValid}';
+    return 'LogModel{id: $id, siteId: $siteId, retrievalId: $retrievalId, panelText: $panelText, eventId: $eventId, eventDateTime: $eventDateTime, panelNo: $panelNo, lBusNo: $lBusNo, moduleNo: $moduleNo, eventStatus: $eventStatus, eventClass: $eventClass, eventSource: $eventSource, eventType: $eventType, eventSubType: $eventSubType, identifier: $identifier, text: $text, retrievedAt: $retrievedAt, isValid: $isValid, crcValid: $crcValid}';
   }
 }

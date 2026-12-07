@@ -217,6 +217,8 @@ abstract final class StringConstants {
       "ALTER TABLE logs ADD COLUMN panel_id TEXT";
   static const String alterTABLELogsADDCOLUMNSavedSessionIdINTEGER =
       "ALTER TABLE logs ADD COLUMN saved_session_id INTEGER";
+  static const String alterTABLELogsADDCOLUMNCrcValidINTEGER =
+      "ALTER TABLE logs ADD COLUMN crc_valid INTEGER";
   static const String app = "App";
   static const String apply = "Apply";
   static const String applyNow = "Apply Now";
@@ -699,6 +701,7 @@ abstract final class StringConstants {
   static const String panels = "Panels";
   static const String panelsIdentified = "Panels Identified";
   static const String paneltype = "panelType";
+  static const String parsing = "Parsing";
   static const String pass = "Pass";
   static const String peripheralOverview = "Peripheral Overview";
   static const String peripheralid = "peripheralId";

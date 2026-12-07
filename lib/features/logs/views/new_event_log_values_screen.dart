@@ -52,6 +52,15 @@ class _NewEventLogValuesScreenState extends State<NewEventLogValuesScreen> {
       builder: (context, value, _) {
         _showNotice(value);
         if (value.failed) return const _RetrievalFailure();
+        if (value.parsing) {
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              _RetrievalProgress(percent: value.percent),
+              const _EventLogParsingPop(),
+            ],
+          );
+        }
         if (!value.done) return _RetrievalProgress(percent: value.percent);
         return _EventLogGrid(logs: value.logs);
       },
@@ -106,6 +115,30 @@ class _RetrievalFailure extends StatelessWidget {
           'Something went wrong, check or restart the panel.',
           textAlign: TextAlign.center,
           style: StyleConstants.textDark16w700Style,
+        ),
+      ),
+    );
+  }
+}
+
+class _EventLogParsingPop extends StatelessWidget {
+  const _EventLogParsingPop();
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: ColorConstants.black.withAlpha(90),
+      child: Center(
+        child: Material(
+          color: ColorConstants.white,
+          borderRadius: BorderRadius.circular(16),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 28),
+            child: Text(
+              StringConstants.parsing,
+              style: StyleConstants.textDark16w700Style,
+            ),
+          ),
         ),
       ),
     );
@@ -544,7 +577,7 @@ class _EventLogGridState extends State<_EventLogGrid> {
 
   static const Map<int, TableColumnWidth> _tableColumnWidths =
       <int, TableColumnWidth>{
-        0: FlexColumnWidth(1),
+        0: FixedColumnWidth(128),
         1: FlexColumnWidth(2),
         2: FlexColumnWidth(1),
         3: FlexColumnWidth(2),

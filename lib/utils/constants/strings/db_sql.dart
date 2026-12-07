@@ -99,6 +99,7 @@ abstract final class DbSql {
         saved_session_id INTEGER,
         retrieved_at INTEGER NOT NULL,
         is_valid INTEGER,
+        crc_valid INTEGER,
         FOREIGN KEY (site_id) REFERENCES sites (id) ON DELETE CASCADE,
         FOREIGN KEY (retrieval_id) REFERENCES log_retrievals (id) ON DELETE SET NULL
       )

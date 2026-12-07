@@ -5,6 +5,7 @@ class NewEventLogProgress {
     required this.percent,
     required this.logs,
     required this.done,
+    this.parsing = false,
     this.failed = false,
     this.noticeId = 0,
     this.notice,
@@ -13,6 +14,7 @@ class NewEventLogProgress {
   final int percent;
   final List<LogModel> logs;
   final bool done;
+  final bool parsing;
   final bool failed;
   final int noticeId;
   final String? notice;

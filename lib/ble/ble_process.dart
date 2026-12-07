@@ -165,7 +165,9 @@ class BleProcess {
   int _newEventLogNoticeId = 0;
   String? _newEventLogNotice;
   DateTime? _newEventLogStartedAt;
+  bool _newEventLogFinishing = false;
   final List<LogModel> newEventLogsReceived = <LogModel>[];
+  final List<Uint8List> _newEventLogRawRecords = <Uint8List>[];
   final ValueNotifier<NewEventLogProgress> newEventLogProgress =
       ValueNotifier<NewEventLogProgress>(NewEventLogProgress.initial);
   List<FirmwarePacket> _firmwarePackets = const <FirmwarePacket>[];
@@ -4792,6 +4794,7 @@ class BleProcess {
     _newEventLogFetchOutstanding = false;
     _bulkTransferKind = BleConstants.command.transferEventLog;
     newEventLogsReceived.clear();
+    _newEventLogRawRecords.clear();
     validEventLogs.value = [];
     newEventLogCount = logs.length;
     _newEventLogRemaining = logs.length;
@@ -4838,6 +4841,8 @@ class BleProcess {
     _newEventLogNoticeId = 0;
     _newEventLogNotice = null;
     newEventLogsReceived.clear();
+    _newEventLogRawRecords.clear();
+    _newEventLogFinishing = false;
     validEventLogs.value = [];
     _newEventLogStartedAt = DateTime.now();
     _publishNewEventLogProgress(done: false);
@@ -4930,8 +4935,7 @@ class BleProcess {
     );
 
     if (newEventLogCount <= 0) {
-      _deliverSavedEventLogs();
-      _finishNewEventLogFetch();
+      await _finishNewEventLogFetch();
       return;
     }
     if (_newEventLogPacketCapacity <= 0) return;
@@ -4944,8 +4948,7 @@ class BleProcess {
   Future<void> _sendNextNewEventLogFetch() async {
     if (newEventLogPhase == NewEventLogPhase.idle) return;
     if (_newEventLogRemaining <= 0 || _newEventLogPacketCapacity <= 0) {
-      if (_newEventLogRemaining <= 0) _deliverSavedEventLogs();
-      _finishNewEventLogFetch();
+      await _finishNewEventLogFetch();
       return;
     }
 
@@ -5017,13 +5020,15 @@ class BleProcess {
       return;
     }
     _newEventLogEmptyReplies = 0;
-    final List<LogModel> logs = EventLogRecordParser.parsePayload(parsed.data);
-    newEventLogsReceived.addAll(logs);
+    final List<Uint8List> records = EventLogRecordParser.recordSlices(
+      parsed.data,
+    );
+    _newEventLogRawRecords.addAll(records);
     InputSetupPayloadDebug.logBleFrame(
       'RECEIVE',
       'event-log-fetch seq=$_newEventLogSequence '
-          'asked=$_newEventLogFetchCount parsed=${logs.length} '
-          'received=${newEventLogsReceived.length}'
+          'asked=$_newEventLogFetchCount parsed=${records.length} '
+          'received=${_newEventLogRawRecords.length}'
           '${elapsedMs == null ? '' : ' elapsed=${elapsedMs}ms'}',
       rx.payload,
     );
@@ -5032,19 +5037,20 @@ class BleProcess {
     _newEventLogSequence += 1;
     _publishNewEventLogProgress(done: false);
     if (_newEventLogRemaining <= 0) {
-      await bleManager.newEventLogEndCmd(newEventLogsReceived.length);
-      _deliverSavedEventLogs();
-      _finishNewEventLogFetch();
+      await bleManager.newEventLogEndCmd(_newEventLogRawRecords.length);
+      await _finishNewEventLogFetch();
       return;
     }
     await _sendNextNewEventLogFetch();
   }
 
-  void _finishNewEventLogFetch() {
+  Future<void> _finishNewEventLogFetch() async {
+    if (_newEventLogFinishing) return;
     if (newEventLogPhase == NewEventLogPhase.idle &&
         onNewEventLogsReady == null) {
       return;
     }
+    _newEventLogFinishing = true;
     newEventLogPhase = NewEventLogPhase.idle;
     _newEventLogFetchOutstanding = false;
     _newEventLogTimer?.cancel();
@@ -5057,8 +5063,35 @@ class BleProcess {
       _newEventLogNoticeId += 1;
       _newEventLogNotice = 'Log retrieval took ${seconds.toStringAsFixed(1)} s';
     }
-    _publishNewEventLogProgress(done: true);
-    onNewEventLogsReady = null;
+    try {
+      await _applyEventLogCrc();
+      _deliverSavedEventLogs();
+      _publishNewEventLogProgress(done: true);
+    } finally {
+      onNewEventLogsReady = null;
+      _newEventLogFinishing = false;
+    }
+  }
+
+  Future<void> _applyEventLogCrc() async {
+    if (_newEventLogRawRecords.isEmpty) return;
+    final DateTime shownAt = DateTime.now();
+    _publishNewEventLogProgress(done: false, parsing: true);
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    final List<LogModel> logs = EventLogRecordParser.parseRecords(
+      _newEventLogRawRecords,
+    );
+    _newEventLogRawRecords.clear();
+    newEventLogsReceived
+      ..clear()
+      ..addAll(logs);
+    const int minimumVisibleMs = 400;
+    final int elapsed = DateTime.now().difference(shownAt).inMilliseconds;
+    if (elapsed < minimumVisibleMs) {
+      await Future<void>.delayed(
+        Duration(milliseconds: minimumVisibleMs - elapsed),
+      );
+    }
   }
 
   void _abortNewEventLogFetch() {
@@ -5068,6 +5101,8 @@ class BleProcess {
     _newEventLogTimer = null;
     _newEventLogStartedAt = null;
     onNewEventLogsReady = null;
+    _newEventLogRawRecords.clear();
+    _newEventLogFinishing = false;
     final int percent = newEventLogProgress.value.percent;
     newEventLogProgress.value = NewEventLogProgress(
       percent: percent,
@@ -5083,12 +5118,15 @@ class BleProcess {
     ready?.call(List<LogModel>.from(newEventLogsReceived));
   }
 
-  void _publishNewEventLogProgress({required bool done}) {
+  void _publishNewEventLogProgress({
+    required bool done,
+    bool parsing = false,
+  }) {
     final int total = newEventLogCount;
     final int received =
         total <= 0 ? 0 : (total - _newEventLogRemaining).clamp(0, total);
     final int percent =
-        done
+        done || parsing
             ? 100
             : total <= 0
             ? 0
@@ -5097,6 +5135,7 @@ class BleProcess {
       percent: percent,
       logs: List<LogModel>.from(newEventLogsReceived),
       done: done,
+      parsing: parsing && !done,
       noticeId: _newEventLogNoticeId,
       notice: _newEventLogNotice,
     );

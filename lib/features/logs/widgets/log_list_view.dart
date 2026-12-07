@@ -27,7 +27,7 @@ class _LogListViewState extends State<LogListView>
   final ScrollController _horizontalController = ScrollController();
   late final LogListTableController _tableController;
 
-  static const double wEventId = 80;
+  static const double wEventId = 140;
   static const double wDateTime = 140;
   static const double wEventStatus = 100;
   static const double wEventClass = 110;
