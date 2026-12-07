@@ -3224,7 +3224,7 @@ class BleManager extends GetxService {
     header[4] = u8TxPktCnt & BleConstants.base;
     header[5] = u8RxPktCnt & BleConstants.base;
     header[6] = BleConstants.network.radio;
-    header[10] = BleConstants.mode.request.ctrl;
+    header[10] = BleConstants.modeForBulkTransfer(kind);
     header[11] = BleConstants.socket.radio;
     header[12] = BleConstants.command.newEventLogStart;
 
@@ -3246,6 +3246,7 @@ class BleManager extends GetxService {
     required int logCount,
     List<int> payload = const <int>[],
     String label = 'event-log-fetch',
+    int kind = 2,
   }) async {
     u8TxPktCnt += 1;
 
@@ -3257,7 +3258,7 @@ class BleManager extends GetxService {
     header[4] = u8TxPktCnt & BleConstants.base;
     header[5] = u8RxPktCnt & BleConstants.base;
     header[6] = BleConstants.network.radio;
-    header[10] = BleConstants.mode.request.ctrl;
+    header[10] = BleConstants.modeForBulkTransfer(kind);
     header[11] = BleConstants.socket.radio;
     header[12] = BleConstants.command.newEventLogFetch;
 
@@ -3292,7 +3293,11 @@ class BleManager extends GetxService {
     );
   }
 
-  Future<void> newEventLogEndCmd(int receivedCount, {String? logLabel}) async {
+  Future<void> newEventLogEndCmd(
+    int receivedCount, {
+    String? logLabel,
+    int kind = 2,
+  }) async {
     u8TxPktCnt += 1;
 
     final header = Uint8List(TsFrame.headerLength);
@@ -3303,7 +3308,7 @@ class BleManager extends GetxService {
     header[4] = u8TxPktCnt & BleConstants.base;
     header[5] = u8RxPktCnt & BleConstants.base;
     header[6] = BleConstants.network.radio;
-    header[10] = BleConstants.mode.instruction.ctrl;
+    header[10] = BleConstants.modeForBulkTransfer(kind);
     header[11] = BleConstants.socket.radio;
     header[12] = BleConstants.command.newEventLogEnd;
 

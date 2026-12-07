@@ -1017,18 +1017,21 @@ class BleProcess {
       return;
     }
 
-    final String? ctrlMessage = _ctrlStatusError(rx.payload);
-    if (ctrlMessage != null) {
-      InputSetupPayloadDebug.logBleFrame(
-        'RECEIVE',
-        'ctrl-status $ctrlMessage',
-        rx.payload,
-      );
-      _rejectCtrlMessage(
-        ctrlMessage,
-        invalidKey: ctrlMessage == StringConstants.ctrlInvalidKey,
-      );
-      return;
+    if (!_isBulkTransferCommand(rx.payload) ||
+        _isInstructionCtrlStartReply()) {
+      final String? ctrlMessage = _ctrlStatusError(rx.payload);
+      if (ctrlMessage != null) {
+        InputSetupPayloadDebug.logBleFrame(
+          'RECEIVE',
+          'ctrl-status $ctrlMessage',
+          rx.payload,
+        );
+        _rejectCtrlMessage(
+          ctrlMessage,
+          invalidKey: ctrlMessage == StringConstants.ctrlInvalidKey,
+        );
+        return;
+      }
     }
 
     if (newEventLogPhase != NewEventLogPhase.idle) {
@@ -3068,6 +3071,21 @@ class BleProcess {
     );
   }
 
+  bool _isBulkTransferCommand(List<int> payload) {
+    if (payload.length <= TsFrame.commandOffset) return false;
+    final int command = payload[TsFrame.commandOffset];
+    return command == BleConstants.command.newEventLogStart ||
+        command == BleConstants.command.newEventLogFetch ||
+        command == BleConstants.command.newEventLogEnd;
+  }
+
+  bool _isInstructionCtrlStartReply() {
+    return newEventLogPhase == NewEventLogPhase.waitStart &&
+        (_bulkTransferKind == BleConstants.command.transferFirmwareUpgrade ||
+            _bulkTransferKind ==
+                BleConstants.command.transferSystemConfigUpload);
+  }
+
   /// First payload byte of a control reply (`mode` `0x83`). Valid access
   /// (`0x02`) and any other value stay on the normal path. The reject codes
   /// stop the command.
@@ -4284,6 +4302,16 @@ class BleProcess {
   Future<void> _handleFirmwareUpgradeStart(BleRxFrame rx) async {
     final parsed = TsFrame.parse(rx.payload);
     if (!parsed.isValid) return;
+    final String? reject = _ctrlStatusError(rx.payload);
+    if (reject != null) {
+      InputSetupPayloadDebug.logBleFrame(
+        'RECEIVE',
+        'firmware-upgrade-start $reject',
+        rx.payload,
+      );
+      _failFirmwareUpgrade(reject);
+      return;
+    }
     InputSetupPayloadDebug.logBleFrame(
       'RECEIVE',
       'firmware-upgrade-start',
@@ -4345,6 +4373,7 @@ class BleProcess {
       logCount: image.length,
       payload: image,
       label: 'firmware-upgrade',
+      kind: BleConstants.command.transferFirmwareUpgrade,
     );
     final int sendMs = DateTime.now().difference(sendStarted).inMilliseconds;
     logger.Logger(
@@ -4401,6 +4430,7 @@ class BleProcess {
       await bleManager.newEventLogEndCmd(
         sent,
         logLabel: 'firmware-upgrade-end',
+        kind: BleConstants.command.transferFirmwareUpgrade,
       );
     } catch (error) {
       _failFirmwareUpgrade('$error');
@@ -4619,6 +4649,7 @@ class BleProcess {
       sequence: systemConfigSequence,
       logCount: size,
       label: 'system-config-download',
+      kind: BleConstants.command.transferSystemConfigDownload,
     );
   }
 
@@ -4653,13 +4684,26 @@ class BleProcess {
     _newEventLogTimer?.cancel();
     _newEventLogTimer = null;
     newEventLogPhase = NewEventLogPhase.idle;
-    await bleManager.newEventLogEndCmd(systemConfigFilled);
+    await bleManager.newEventLogEndCmd(
+      systemConfigFilled,
+      kind: BleConstants.command.transferSystemConfigDownload,
+    );
     _completeSystemConfigFetch();
   }
 
   Future<void> _handleSystemConfigUploadStart(BleRxFrame rx) async {
     final parsed = TsFrame.parse(rx.payload);
     if (!parsed.isValid) return;
+    final String? reject = _ctrlStatusError(rx.payload);
+    if (reject != null) {
+      InputSetupPayloadDebug.logBleFrame(
+        'RECEIVE',
+        'system-config-upload-start $reject',
+        rx.payload,
+      );
+      _failSystemConfigTransfer(reject);
+      return;
+    }
     InputSetupPayloadDebug.logBleFrame(
       'RECEIVE',
       'system-config-upload-start',
@@ -4711,6 +4755,7 @@ class BleProcess {
       logCount: chunk.length,
       payload: chunk,
       label: 'system-config-upload',
+      kind: BleConstants.command.transferSystemConfigUpload,
     );
   }
 
@@ -4732,7 +4777,10 @@ class BleProcess {
     _newEventLogTimer?.cancel();
     _newEventLogTimer = null;
     newEventLogPhase = NewEventLogPhase.idle;
-    await bleManager.newEventLogEndCmd(systemConfigTotalSize);
+    await bleManager.newEventLogEndCmd(
+      systemConfigTotalSize,
+      kind: BleConstants.command.transferSystemConfigUpload,
+    );
     _completeSystemConfigApply();
   }
 
@@ -4859,7 +4907,9 @@ class BleProcess {
     _newEventLogStartedAt = DateTime.now();
     _publishNewEventLogProgress(done: false);
     _armNewEventLogTimeout();
-    await bleManager.newEventLogStartCmd();
+    await bleManager.newEventLogStartCmd(
+      kind: BleConstants.command.transferEventLog,
+    );
     return true;
   }
 
@@ -4906,7 +4956,7 @@ class BleProcess {
         'TX/RX: TIMEOUT: event-log-fetch seq=$_newEventLogSequence '
         'asked=$_newEventLogFetchCount retries=$_newEventLogPacketRetries',
       );
-      await _finishNewEventLogFetch();
+      await _stopNewEventLogFetchAfterPacketTimeout();
       return;
     }
     _newEventLogPacketRetries += 1;
@@ -5024,6 +5074,7 @@ class BleProcess {
       sequence: _newEventLogSequence,
       logCount: _newEventLogFetchCount,
       label: label,
+      kind: BleConstants.command.transferEventLog,
     );
   }
 
@@ -5094,7 +5145,10 @@ class BleProcess {
     _newEventLogSequence += 1;
     _publishNewEventLogProgress(done: false);
     if (_newEventLogRemaining <= 0) {
-      await bleManager.newEventLogEndCmd(_newEventLogRawRecords.length);
+      await bleManager.newEventLogEndCmd(
+        _newEventLogRawRecords.length,
+        kind: BleConstants.command.transferEventLog,
+      );
       await _finishNewEventLogFetch();
       return;
     }
@@ -5151,6 +5205,23 @@ class BleProcess {
         Duration(milliseconds: minimumVisibleMs - elapsed),
       );
     }
+  }
+
+  Future<void> _stopNewEventLogFetchAfterPacketTimeout() async {
+    newEventLogPhase = NewEventLogPhase.idle;
+    _newEventLogFetchOutstanding = false;
+    _newEventLogTimer?.cancel();
+    _newEventLogTimer = null;
+    _cancelNewEventLogPacketTimeout();
+    try {
+      await bleManager.newEventLogEndCmd(
+        _newEventLogRawRecords.length,
+        kind: BleConstants.command.transferEventLog,
+      );
+    } catch (error) {
+      print('TX/RX: event-log-end after fetch timeout failed: $error');
+    }
+    _abortNewEventLogFetch();
   }
 
   void _abortNewEventLogFetch() {

@@ -125,13 +125,13 @@ class EventLogRecordParser {
     final int hour = payload[offset + 2];
     final int day = payload[offset + 3];
     final int month = payload[offset + 4];
-    final int yearSince1900 = payload[offset + 5];
+    final int yearSince2000 = payload[offset + 5];
     if (second == 0 &&
         minute == 0 &&
         hour == 0 &&
         day == 0 &&
         month == 0 &&
-        yearSince1900 == 0) {
+        yearSince2000 == 0) {
       return null;
     }
     if (second > 59 ||
@@ -142,7 +142,7 @@ class EventLogRecordParser {
         month > 11) {
       return null;
     }
-    final int year = 1900 + yearSince1900;
+    final int year = 2000 + yearSince2000;
     final int monthNumber = month + 1;
     final DateTime time = DateTime(
       year,

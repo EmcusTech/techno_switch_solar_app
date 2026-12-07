@@ -97,6 +97,16 @@ abstract final class BleConstants {
   static const int sounderState = 0x0A;
   static const int resetState = 0x0C;
   static const int faultLatchingState = 0x12;
+
+  /// Request control (`0x03`) for event-log and config download.
+  /// Instruction control (`0x83`) for firmware upgrade and config upload.
+  static int modeForBulkTransfer(int kind) {
+    if (kind == command.transferFirmwareUpgrade ||
+        kind == command.transferSystemConfigUpload) {
+      return mode.instruction.ctrl;
+    }
+    return mode.request.ctrl;
+  }
 }
 
 class _BleType {

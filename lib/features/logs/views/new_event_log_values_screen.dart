@@ -112,7 +112,7 @@ class _RetrievalFailure extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 40),
         child: Text(
-          'Something went wrong, check or restart the panel.',
+          StringConstants.somethingWentWrong,
           textAlign: TextAlign.center,
           style: StyleConstants.textDark16w700Style,
         ),

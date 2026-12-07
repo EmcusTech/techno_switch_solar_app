@@ -1099,6 +1099,19 @@ class _FirmwareUpgradeBottomSheetState
   Widget _buildResult() {
     final isSuccess =
         _controller.downloadingStatus.value == fw.DownloadStatus.completed;
+    final bool accessDenied = _isAccessDeniedError(_errorMessage);
+    final String title =
+        isSuccess
+            ? StringConstants.strf910c9ffFailed
+            : accessDenied
+            ? StringConstants.ctrlAccessDenied
+            : StringConstants.failedLabel;
+    final String subtitle =
+        isSuccess
+            ? "Your firmware has been successfully uploaded and ready to be upgraded."
+            : accessDenied
+            ? StringConstants.ctrlAccessDeniedDueToLevel2
+            : (_errorMessage ?? StringConstants.firmwareUpgradeFailed);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -1127,9 +1140,7 @@ class _FirmwareUpgradeBottomSheetState
                   ),
                   SizedBox(height: 24 * scale),
                   Text(
-                    isSuccess
-                        ? StringConstants.strf910c9ffFailed
-                        : StringConstants.failedLabel,
+                    title,
                     style: StyleConstants.primary24w700Style.copyWith(
                       color:
                           isSuccess
@@ -1141,7 +1152,7 @@ class _FirmwareUpgradeBottomSheetState
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 120),
                     child: Text(
-                      "Your firmware has been successfully uploaded and ready to be upgraded.",
+                      subtitle,
                       style: StyleConstants.textDisabled14w400Style,
                       textAlign: TextAlign.center,
                     ),
@@ -1673,11 +1684,29 @@ class _FirmwareUpgradeBottomSheetState
       setState(() {
         _isUpgrading = false;
         _currentStep = FirmwareUpgradeStep.result;
-        _errorMessage = '${StringConstants.errorSendingPacketsPrefix}$e';
+        _errorMessage = _firmwareSendErrorMessage(e);
         _currentBleStateMessage = null;
       });
       _controller.downloadingStatus.value = fw.DownloadStatus.failed;
     }
+  }
+
+  static bool _isAccessDeniedError(String? message) {
+    if (message == null || message.isEmpty) return false;
+    return message == StringConstants.ctrlAccessDenied ||
+        message.contains(StringConstants.ctrlAccessDenied);
+  }
+
+  static String _firmwareSendErrorMessage(Object error) {
+    String text = '$error';
+    const String exceptionPrefix = 'Exception: ';
+    if (text.startsWith(exceptionPrefix)) {
+      text = text.substring(exceptionPrefix.length);
+    }
+    if (_isAccessDeniedError(text)) {
+      return StringConstants.ctrlAccessDenied;
+    }
+    return '${StringConstants.errorSendingPacketsPrefix}$text';
   }
 }
 
