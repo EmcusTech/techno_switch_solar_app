@@ -54,13 +54,13 @@ class WindowsScanDeviceCard extends StatelessWidget {
               children: [
                 Text(
                   BleNameUtils.getDisplayPrefixFromBleName(label),
-                  style: StyleConstants.textDark8boldStyle,
+                  style: StyleConstants.textDark14boldStyle,
                 ),
                 const SizedBox(height: 6),
                 SvgPicture.asset(
                   AssetConstants.panelIcon,
-                  width: 60,
-                  height: 60,
+                  width: 90,
+                  height: 90,
                 ),
                 const SizedBox(height: 6),
                 Expanded(
@@ -69,7 +69,7 @@ class WindowsScanDeviceCard extends StatelessWidget {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
-                    style: StyleConstants.black12boldStyle,
+                    style: StyleConstants.black14boldStyle,
                   ),
                 ),
               ],

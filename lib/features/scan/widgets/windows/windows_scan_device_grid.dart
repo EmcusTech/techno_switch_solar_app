@@ -17,8 +17,8 @@ class WindowsScanDeviceGrid extends StatefulWidget {
 }
 
 class _WindowsScanDeviceGridState extends State<WindowsScanDeviceGrid> {
-  static const double _cardWidth = 160;
-  static const double _cardHeight = 140;
+  static const double _cardWidth = 180;
+  static const double _cardHeight = 180;
 
   /// Outermost green ring sits inside the 340 radar. Cards stay past this.
   static const double _ringRadius = 150;
@@ -105,11 +105,7 @@ class _WindowsScanDeviceGridState extends State<WindowsScanDeviceGrid> {
       final oldCenter = Offset(previous.width / 2, previous.height / 2);
       final delta = center - oldCenter;
       for (final key in _positions.keys.toList()) {
-        _positions[key] = _keepOnScreen(
-          _positions[key]! + delta,
-          center,
-          size,
-        );
+        _positions[key] = _keepOnScreen(_positions[key]! + delta, center, size);
       }
     }
     _layoutSize = size;
@@ -147,10 +143,7 @@ class _WindowsScanDeviceGridState extends State<WindowsScanDeviceGrid> {
   /// Pulls a card inside the view and back out of the radar ring.
   Offset _keepOnScreen(Offset spot, Offset center, Size size) {
     final maxX = math.max(_edgeInset, size.width - _edgeInset - _cardWidth);
-    final maxY = math.max(
-      _edgeInset,
-      size.height - _bottomInset - _cardHeight,
-    );
+    final maxY = math.max(_edgeInset, size.height - _bottomInset - _cardHeight);
     var kept = Offset(
       spot.dx.clamp(_edgeInset, maxX),
       spot.dy.clamp(_edgeInset, maxY),

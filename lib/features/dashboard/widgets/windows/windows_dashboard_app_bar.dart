@@ -135,9 +135,16 @@ class _WindowsDashboardAppBarState extends State<WindowsDashboardAppBar>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(StringConstants.upload),
+                    Text(
+                      StringConstants.upload,
+                      style: StyleConstants.black14w400Style,
+                    ),
                     const SizedBox(width: 12),
-                    SvgPicture.asset(AssetConstants.winUploadIcon),
+                    SvgPicture.asset(
+                      AssetConstants.winUploadIcon,
+                      width: 20,
+                      height: 20,
+                    ),
                   ],
                 ),
               ),
@@ -154,9 +161,16 @@ class _WindowsDashboardAppBarState extends State<WindowsDashboardAppBar>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(StringConstants.download),
+                    Text(
+                      StringConstants.download,
+                      style: StyleConstants.black14w400Style,
+                    ),
                     const SizedBox(width: 12),
-                    SvgPicture.asset(AssetConstants.winDownloadIcon),
+                    SvgPicture.asset(
+                      AssetConstants.winDownloadIcon,
+                      width: 20,
+                      height: 20,
+                    ),
                   ],
                 ),
               ),
@@ -170,9 +184,14 @@ class _WindowsDashboardAppBarState extends State<WindowsDashboardAppBar>
                       _fullScreen
                           ? StringConstants.exitFullScreen
                           : StringConstants.fullScreen,
+                      style: StyleConstants.black14w400Style,
                     ),
                     const SizedBox(width: 12),
-                    SvgPicture.asset(AssetConstants.winFullScreenIcon),
+                    SvgPicture.asset(
+                      AssetConstants.winFullScreenIcon,
+                      width: 20,
+                      height: 20,
+                    ),
                   ],
                 ),
               ),

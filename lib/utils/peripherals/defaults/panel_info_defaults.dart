@@ -3,7 +3,7 @@ import 'package:Technoswitch/utils/constants/string_constants.dart';
 /// Factory defaults for Panel Info configuration.
 abstract final class PanelInfoDefaults {
   static const int panelNo = 1;
-  static const String fallbackPanelName = '';
+  static const String fallbackPanelName = StringConstants.rhino103;
   static const int eventReminderDelay = 600;
   static const bool useMobileTime = true;
 

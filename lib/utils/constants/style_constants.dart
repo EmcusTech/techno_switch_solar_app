@@ -13,6 +13,12 @@ abstract final class StyleConstants {
     color: ColorConstants.textDark,
   );
 
+  static TextStyle get textDark14boldStyle => GoogleFonts.inter(
+    fontSize: 14.r,
+    fontWeight: FontWeight.bold,
+    color: ColorConstants.textDark,
+  );
+
   // 10px
   static TextStyle get textSecondary10w500Style => GoogleFonts.inter(
     fontSize: 10.r,
@@ -107,6 +113,12 @@ abstract final class StyleConstants {
     fontSize: 18.r,
     fontWeight: FontWeight.w400,
     color: ColorConstants.white,
+  );
+
+  static TextStyle get black14boldStyle => GoogleFonts.inter(
+    fontSize: 14.r,
+    fontWeight: FontWeight.bold,
+    color: ColorConstants.black,
   );
 
   static TextStyle get black12boldStyle => GoogleFonts.inter(

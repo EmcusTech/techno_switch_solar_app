@@ -17,7 +17,7 @@ class WindowsDashboardPanelHeader extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        SvgPicture.asset(AssetConstants.panelIcon, height: 62, width: 62),
+        SvgPicture.asset(AssetConstants.panelIcon, height: 84, width: 84),
         const SizedBox(width: 14),
         Flexible(
           child: Column(

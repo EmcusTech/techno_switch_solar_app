@@ -24,9 +24,9 @@ class _UsbConnectWidgetState extends State<UsbConnectWidget> {
         borderRadius: BorderRadius.circular(context.r(15)),
       ),
       child: Padding(
-        padding: context.edgeInsets(horizontal: 30, vertical: 18).add(
-          EdgeInsets.symmetric(horizontal: widget.widthBonus / 2),
-        ),
+        padding: context
+            .edgeInsets(horizontal: 30, vertical: 18)
+            .add(EdgeInsets.symmetric(horizontal: widget.widthBonus / 2)),
         child: Column(
           children: [
             _returnUsbConnectIcon(),
@@ -98,7 +98,7 @@ class _UsbConnectWidgetState extends State<UsbConnectWidget> {
 
   Widget _returnUsbConnectButton() {
     return TextButton(
-      onPressed: () {},
+      onPressed: null,
       child: Text(
         'Connect',
         style: GoogleFonts.inter(

@@ -18,7 +18,7 @@ class DashboardPanelHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        SvgPicture.asset(AssetConstants.panelIcon, height: 62, width: 62),
+        SvgPicture.asset(AssetConstants.panelIcon, height: 84, width: 84),
         const SizedBox(width: 14),
         Expanded(
           child: Column(
@@ -166,7 +166,7 @@ class _AccessLevelCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
         child: Text(
           label,
           style: StyleConstants.textDark14w600Style.copyWith(

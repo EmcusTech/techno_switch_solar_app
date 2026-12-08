@@ -287,7 +287,7 @@ class _WindowsAppMenuBarState extends State<WindowsAppMenuBar>
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 14,
+                              fontSize: 18,
                               fontWeight: FontWeight.w700,
                               color: ColorConstants.black,
                             ),
@@ -339,7 +339,7 @@ class _WindowsAppMenuBarState extends State<WindowsAppMenuBar>
                       ),
                       children: [
                         SizedBox(
-                          width: 45,
+                          width: 55,
                           child: SubmenuButton(
                             style: itemStyle,
                             menuStyle: popupStyle,
@@ -355,11 +355,18 @@ class _WindowsAppMenuBarState extends State<WindowsAppMenuBar>
                                 child: const Text('Exit'),
                               ),
                             ],
-                            child: const Text('File', maxLines: 1),
+                            child: const Text(
+                              'File',
+                              maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w400,
+                              ),
+                            ),
                           ),
                         ),
                         SizedBox(
-                          width: 54,
+                          width: 70,
                           child: SubmenuButton(
                             style: itemStyle,
                             menuStyle: popupStyle,
@@ -383,11 +390,15 @@ class _WindowsAppMenuBarState extends State<WindowsAppMenuBar>
                             child: const Text(
                               StringConstants.panel,
                               maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w400,
+                              ),
                             ),
                           ),
                         ),
                         SizedBox(
-                          width: 64,
+                          width: 80,
                           child: SubmenuButton(
                             style: itemStyle,
                             menuStyle: popupStyle,
@@ -403,11 +414,15 @@ class _WindowsAppMenuBarState extends State<WindowsAppMenuBar>
                             child: const Text(
                               StringConstants.setting,
                               maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w400,
+                              ),
                             ),
                           ),
                         ),
                         SizedBox(
-                          width: 50,
+                          width: 60,
                           child: SubmenuButton(
                             style: itemStyle,
                             menuStyle: popupStyle,
@@ -421,6 +436,10 @@ class _WindowsAppMenuBarState extends State<WindowsAppMenuBar>
                             child: const Text(
                               StringConstants.help,
                               maxLines: 1,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w400,
+                              ),
                             ),
                           ),
                         ),
@@ -464,8 +483,8 @@ class _CaptionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 46,
-      height: 40,
+      width: 50,
+      height: 56,
       child: IconButton(
         onPressed: onPressed,
         padding: EdgeInsets.zero,
