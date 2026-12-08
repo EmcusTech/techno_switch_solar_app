@@ -1,5 +1,4 @@
 import 'package:Technoswitch/ble/ble_manager.dart';
-import 'package:Technoswitch/models/access_code_mode_model.dart';
 import 'package:Technoswitch/models/l_bus_setup_data_model.dart';
 import 'package:Technoswitch/utils/modes/ext_out_equipment_mode_util.dart';
 import 'package:Technoswitch/config/ble/ext_out_setup_payload.dart';
@@ -14,6 +13,7 @@ import 'package:Technoswitch/config/structs/input_cfg_def.dart';
 import 'package:Technoswitch/utils/modes/relay_mode_util.dart';
 import 'package:Technoswitch/utils/storage/peripheral_setup_cache.dart';
 import 'package:Technoswitch/utils/modes/zone_equipment_mode_util.dart';
+import 'package:Technoswitch/utils/peripherals/defaults/access_code_defaults.dart';
 import 'package:Technoswitch/utils/peripherals/defaults/general_module_defaults.dart';
 import 'package:Technoswitch/utils/peripherals/defaults/panel_info_defaults.dart';
 import 'package:Technoswitch/utils/peripherals/defaults/service_due_defaults.dart';
@@ -71,7 +71,7 @@ class PeripheralCacheToBle {
       var list =
           access.map((e) => AccessConfigUiBridge.fromCacheMap(e)).toList();
       while (list.length < 8) {
-        list.add(AccessCodeSetupData(accessCodeNo: list.length + 1));
+        list.add(AccessCodeDefaults.slot(list.length));
       }
       m.accessCodeSetupDataList.value = list;
     }

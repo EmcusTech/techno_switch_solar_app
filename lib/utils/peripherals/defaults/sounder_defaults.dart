@@ -44,7 +44,7 @@ abstract final class SounderDefaults {
   static const bool delayedBle = true;
   static const String delayedLabel = PanelValues.yesOption;
 
-  static Map<String, dynamic> sounder1() => {
+  static Map<String, dynamic> mainSounder() => {
     'enabled': enabledBle,
     'test': testBle,
     'normal': normalBle,
@@ -54,25 +54,11 @@ abstract final class SounderDefaults {
     'functionNo': 0,
   };
 
-  static Map<String, dynamic> sounder2() => {
-    'enabled': enabledBle,
-    'test': testBle,
-    'normal': normalBle,
-    'outputText': outputText,
-    'group': groupExtOutBle,
-    'function': functionExtSnd1Ble,
-    'functionNo': extOutFunctionNoBle,
-  };
+  static Map<String, dynamic> sounder1() => mainSounder();
 
-  static Map<String, dynamic> sounder3() => {
-    'enabled': enabledBle,
-    'test': testBle,
-    'normal': normalBle,
-    'outputText': outputText,
-    'group': groupExtOutBle,
-    'function': functionExtSnd2Ble,
-    'functionNo': extOutFunctionNoBle,
-  };
+  static Map<String, dynamic> sounder2() => mainSounder();
+
+  static Map<String, dynamic> sounder3() => mainSounder();
 
   static Map<String, dynamic> mainSounderEntry(int index) {
     switch (index) {

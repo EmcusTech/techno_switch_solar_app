@@ -5,6 +5,7 @@ import 'package:Technoswitch/config/ble/config_setup_payload.dart';
 import 'package:Technoswitch/config/structs/panel_access_lvl_cfg_def.dart';
 import 'package:Technoswitch/config/system_config_limits.dart';
 import 'package:Technoswitch/models/access_code_mode_model.dart';
+import 'package:Technoswitch/utils/peripherals/defaults/access_code_defaults.dart';
 
 /// SETUP_ACCESS_CODE data section inside the 216-byte BLE frame.
 ///
@@ -25,7 +26,9 @@ abstract final class PanelAccessLvlSetupPayload {
     final list = manager.accessCodeSetupDataList.value;
     final accessCodeNo = index + 1;
     if (index >= list.length) {
-      return PanelAccessLvlCfgDef(accessCodeNo: accessCodeNo);
+      return PanelAccessLvlCfgDef.fromSetupData(
+        AccessCodeDefaults.slot(index),
+      );
     }
 
     final data = list[index];
@@ -52,7 +55,7 @@ abstract final class PanelAccessLvlSetupPayload {
       manager.accessCodeSetupDataList.value,
     );
     while (updated.length < SystemConfigLimits.maxPanelAccCodeNo) {
-      updated.add(AccessCodeSetupData(accessCodeNo: updated.length + 1));
+      updated.add(AccessCodeDefaults.slot(updated.length));
     }
     updated[index] = config.toSetupData();
     manager.accessCodeSetupDataList.value = updated;

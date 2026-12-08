@@ -23,6 +23,7 @@ import 'package:Technoswitch/config/ble/system_config_payload.dart';
 import 'package:Technoswitch/config/ble/system_config_payload_debug.dart';
 import 'package:Technoswitch/config/structs/system_config_def.dart';
 import 'package:Technoswitch/config/ble/zone_setup_payload.dart';
+import 'package:Technoswitch/utils/peripherals/defaults/access_code_defaults.dart';
 import 'package:Technoswitch/utils/peripherals/defaults/general_module_defaults.dart';
 import 'package:Technoswitch/utils/peripherals/defaults/panel_info_defaults.dart';
 import 'package:Technoswitch/utils/peripherals/defaults/service_due_defaults.dart';
@@ -676,14 +677,12 @@ class BleProcess {
   );
 
   final ValueNotifier<int> sounderTwoRelayFunctionGroup = ValueNotifier<int>(
-    SounderDefaults.groupExtOutBle,
+    SounderDefaults.groupGeneralBle,
   );
   final ValueNotifier<int> sounderTwoRelayFunction = ValueNotifier<int>(
-    SounderDefaults.functionExtSnd1Ble,
+    SounderDefaults.functionFireSndBle,
   );
-  final ValueNotifier<int> sounderTwoFunctionNo = ValueNotifier<int>(
-    SounderDefaults.extOutFunctionNoBle,
-  );
+  final ValueNotifier<int> sounderTwoFunctionNo = ValueNotifier<int>(0);
   final ValueNotifier<String> sounderTwoOutputText = ValueNotifier<String>(
     SounderDefaults.outputText,
   );
@@ -701,14 +700,12 @@ class BleProcess {
   );
 
   final ValueNotifier<int> sounderThreeRelayFunctionGroup = ValueNotifier<int>(
-    SounderDefaults.groupExtOutBle,
+    SounderDefaults.groupGeneralBle,
   );
   final ValueNotifier<int> sounderThreeRelayFunction = ValueNotifier<int>(
-    SounderDefaults.functionExtSnd2Ble,
+    SounderDefaults.functionFireSndBle,
   );
-  final ValueNotifier<int> sounderThreeFunctionNo = ValueNotifier<int>(
-    SounderDefaults.extOutFunctionNoBle,
-  );
+  final ValueNotifier<int> sounderThreeFunctionNo = ValueNotifier<int>(0);
   final ValueNotifier<String> sounderThreeOutputText = ValueNotifier<String>(
     SounderDefaults.outputText,
   );
@@ -872,12 +869,7 @@ class BleProcess {
   );
 
   final ValueNotifier<List<AccessCodeSetupData>> accessCodeSetupDataList =
-      ValueNotifier<List<AccessCodeSetupData>>(
-        List.generate(
-          8,
-          (index) => AccessCodeSetupData(accessCodeNo: index + 1),
-        ),
-      );
+      ValueNotifier<List<AccessCodeSetupData>>(AccessCodeDefaults.all());
 
   final ValueNotifier<bool> isPanelInfoSetupFetchCommandActive =
       ValueNotifier<bool>(false);

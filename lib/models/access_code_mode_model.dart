@@ -1,4 +1,3 @@
-import 'package:Technoswitch/config/ble/panel_access_lvl_setup_payload.dart';
 import 'package:Technoswitch/utils/constants/string_constants.dart';
 
 class AccessCodeSetupData {
@@ -33,10 +32,6 @@ class AccessCodeSetupData {
       accessLevelName: accessLevelName ?? this.accessLevelName,
       accessCode: accessCode ?? this.accessCode,
     );
-  }
-
-  static AccessCodeSetupData fromPayload(List<int> payload) {
-    return PanelAccessLvlSetupPayload.readSetupDataFromPacket(payload);
   }
 
   Map<String, dynamic> toJson() => {

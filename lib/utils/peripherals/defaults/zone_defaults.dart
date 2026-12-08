@@ -8,8 +8,8 @@ abstract final class ZoneDefaults {
   static const String enabledLabel = PanelValues.yesOption;
   static const bool enabledBle = true;
   static const bool testBle = false;
-  static const String modeLabel = PanelValues.zoneModeImmediate;
-  static const int detectionModeBle = 0;
+  static const String modeLabel = PanelValues.zoneModeNormal;
+  static const int detectionModeBle = 1;
 
   /// Immediate/Normal modes require 0s; Confirmed requires 30s per [ZoneModeController].
   static const String verificationTime = '0';

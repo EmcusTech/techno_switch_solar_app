@@ -92,6 +92,14 @@ abstract final class DemoConstants {
         rssi: -68,
         serviceUuids: const <Uuid>[],
       ),
+      DiscoveredDevice(
+        id: 'demo-panel-7',
+        name: 'TECHNOSWITCH_73823347',
+        serviceData: const <Uuid, List<int>>{},
+        manufacturerData: const [0],
+        rssi: -0,
+        serviceUuids: const <Uuid>[],
+      ),
     ];
   }
 }
