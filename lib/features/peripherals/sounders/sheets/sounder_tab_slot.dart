@@ -29,32 +29,50 @@ class _SounderTabSlotState extends State<SounderTabSlot> {
   void initState() {
     super.initState();
     _heights = List<double>.filled(widget.count, 0);
-    _index = widget.controller.index;
-    widget.controller.addListener(_onTab);
+    _index = _shownIndex(widget.controller);
+    _listen(widget.controller);
   }
 
   @override
   void didUpdateWidget(covariant SounderTabSlot oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != widget.controller) {
-      oldWidget.controller.removeListener(_onTab);
-      widget.controller.addListener(_onTab);
+      _unlisten(oldWidget.controller);
+      _listen(widget.controller);
     }
     if (oldWidget.count != widget.count) {
       _heights = List<double>.filled(widget.count, 0);
     }
-    _index = widget.controller.index;
+    _index = _shownIndex(widget.controller);
+  }
+
+  void _listen(TabController controller) {
+    controller.addListener(_onTab);
+    controller.animation?.addListener(_onTab);
+  }
+
+  void _unlisten(TabController controller) {
+    controller.removeListener(_onTab);
+    controller.animation?.removeListener(_onTab);
   }
 
   @override
   void dispose() {
-    widget.controller.removeListener(_onTab);
+    _unlisten(widget.controller);
     super.dispose();
+  }
+
+  /// Tap commits [TabController.index] immediately. A swipe leaves that index
+  /// on the old page until the gesture settles, so follow the page position.
+  int _shownIndex(TabController controller) {
+    if (controller.indexIsChanging) return controller.index;
+    final position = controller.animation?.value ?? controller.index.toDouble();
+    return position.round().clamp(0, widget.count - 1);
   }
 
   void _onTab() {
     if (!widget.fitCurrentPage) return;
-    final index = widget.controller.index;
+    final index = _shownIndex(widget.controller);
     if (index == _index) return;
     setState(() => _index = index);
   }

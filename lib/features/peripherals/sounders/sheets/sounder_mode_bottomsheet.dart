@@ -45,6 +45,7 @@ class SounderModeBottomSheetState extends State<SounderModeBottomSheet>
   final FocusNode delayFocusNode = FocusNode();
   bool _scrollAfterAdvancedTap = false;
   int _sounderTabIndex = 0;
+  int _settledSounderIndex = 0;
   int _patternSounderIndex = 0;
 
   final String _delayError = StringConstants.delayMustBeBetween0And600Seconds;
@@ -76,6 +77,7 @@ class SounderModeBottomSheetState extends State<SounderModeBottomSheet>
       ),
     );
     _sounderTabController?.addListener(_onSounderTabChanged);
+    _sounderTabController?.animation?.addListener(_onSounderTabChanged);
   }
 
   void _onAdvancedTabChanged() {
@@ -109,16 +111,32 @@ class SounderModeBottomSheetState extends State<SounderModeBottomSheet>
   void _onSounderTabChanged() {
     final tabs = _sounderTabController;
     if (tabs == null) return;
-    if (_sounderTabIndex != tabs.index) {
-      setState(() => _sounderTabIndex = tabs.index);
-      _patternSounderIndex = tabs.index;
+    final settled = tabs.index;
+    final position = tabs.animation?.value ?? settled.toDouble();
+    // A tap writes the destination into index at once. A swipe keeps that
+    // index on the old sounder, so head toward the neighbor as soon as the
+    // page leaves it. The advanced tabs then start with the main tabs.
+    final shown = _sounderTarget(tabs, settled, position);
+    if (_sounderTabIndex != shown) {
+      setState(() => _sounderTabIndex = shown);
+      _patternSounderIndex = shown;
       controller.refreshUi();
-      _focusAdvancedForGroup(controller.sounders[tabs.index].group);
+      _focusAdvancedForGroup(controller.sounders[shown].group);
     }
-    if (tabs.indexIsChanging) return;
+    if (tabs.indexIsChanging || (position - settled).abs() > 0.01) return;
+    if (settled == _settledSounderIndex) return;
+    _settledSounderIndex = settled;
     if (sounderBottomSheetController.hasClients) {
       sounderBottomSheetController.jumpTo(0);
     }
+  }
+
+  int _sounderTarget(TabController tabs, int settled, double position) {
+    if (tabs.indexIsChanging) return settled;
+    final delta = position - settled;
+    if (delta > 0.02) return (settled + 1).clamp(0, tabs.length - 1);
+    if (delta < -0.02) return (settled - 1).clamp(0, tabs.length - 1);
+    return settled;
   }
 
   int _advancedTabForGroup(String group) {
@@ -138,6 +156,7 @@ class SounderModeBottomSheetState extends State<SounderModeBottomSheet>
 
   @override
   void dispose() {
+    _sounderTabController?.animation?.removeListener(_onSounderTabChanged);
     _sounderTabController?.removeListener(_onSounderTabChanged);
     _sounderTabController?.dispose();
     _tabController.removeListener(_onAdvancedTabChanged);

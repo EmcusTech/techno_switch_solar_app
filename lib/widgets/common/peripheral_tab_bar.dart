@@ -101,11 +101,13 @@ class _TabCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The controller itself only notifies during a tap animation. A swipe
+    // updates controller.animation while the finger is still moving.
+    final animation = controller.animation;
     return AnimatedBuilder(
-      animation: controller,
+      animation: animation ?? controller,
       builder: (context, child) {
-        final value =
-            controller.animation?.value ?? controller.index.toDouble();
+        final value = animation?.value ?? controller.index.toDouble();
         final blend = (1 - (value - index).abs()).clamp(0.0, 1.0);
         return DecoratedBox(
           decoration: BoxDecoration(
