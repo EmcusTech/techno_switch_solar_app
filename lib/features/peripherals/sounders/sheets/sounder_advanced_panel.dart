@@ -304,7 +304,12 @@ class _SounderAdvancedPanelState extends State<SounderAdvancedPanel>
               LengthLimitingTextInputFormatter(3),
             ],
             decoration: _inputDecoration(),
-            style: StyleConstants.textDark14w500Style,
+            style:
+                _enabled
+                    ? StyleConstants.textDark14w500Style
+                    : StyleConstants.textDark14w500Style.copyWith(
+                      color: ColorConstants.textDisabled,
+                    ),
           ),
         ],
       ),
