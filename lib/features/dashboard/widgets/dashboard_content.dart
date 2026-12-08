@@ -55,7 +55,6 @@ class DashboardContent extends StatelessWidget {
                         tiles: DashboardTileRegistry.panelActionTiles(
                           controller,
                         ),
-                        heightFactor: 0.35,
                       ),
                     ],
                   ),

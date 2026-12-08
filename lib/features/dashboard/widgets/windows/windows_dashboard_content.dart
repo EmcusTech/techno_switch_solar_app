@@ -120,7 +120,6 @@ class WindowsDashboardContent extends StatelessWidget {
                                       WindowsDashboardTileRegistry.panelActionTiles(
                                         controller,
                                       ),
-                                  heightFactor: 0.15,
                                 ),
                               ],
                             ),
