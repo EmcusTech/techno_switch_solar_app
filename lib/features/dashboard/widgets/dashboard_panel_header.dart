@@ -125,36 +125,55 @@ class DashboardSessionAccessLevelLabel extends StatelessWidget {
               controller.bleController.bleProcess.sessionAccessLevel,
           builder: (context, level, _) {
             if (level == BleConstants.accessKeyLevel.level2) {
-              return Text(
-                StringConstants.accessLevel2,
-                style: StyleConstants.textDark14w600Style,
+              return const _AccessLevelCard(
+                label: StringConstants.dashboardLevel2,
+                borderColor: ColorConstants.accessLevel2Border,
+                fillColor: ColorConstants.accessLevel2Fill,
               );
             }
             if (level == BleConstants.accessKeyLevel.level3) {
-              return Container(
-                decoration: BoxDecoration(
-                  color: ColorConstants.primary.withOpacity(0.1),
-                  border: Border.all(color: ColorConstants.primary, width: 1),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
-                  child: Text(
-                    StringConstants.accessLevel3,
-                    style: StyleConstants.textDark14w600Style.copyWith(
-                      color: ColorConstants.primary,
-                    ),
-                  ),
-                ),
+              return const _AccessLevelCard(
+                label: StringConstants.dashboardLevel3,
+                borderColor: ColorConstants.accessLevel3Border,
+                fillColor: ColorConstants.accessLevel3Fill,
               );
             }
             return const SizedBox.shrink();
           },
         );
       },
+    );
+  }
+}
+
+class _AccessLevelCard extends StatelessWidget {
+  const _AccessLevelCard({
+    required this.label,
+    required this.borderColor,
+    required this.fillColor,
+  });
+
+  final String label;
+  final Color borderColor;
+  final Color fillColor;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: fillColor,
+        border: Border.all(color: borderColor, width: 1),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        child: Text(
+          label,
+          style: StyleConstants.textDark14w600Style.copyWith(
+            color: borderColor,
+          ),
+        ),
+      ),
     );
   }
 }

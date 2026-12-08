@@ -21,6 +21,10 @@ abstract final class ColorConstants {
   static const Color textPrimaryMaterial = Color(0xFF1D1B20);
   static const Color teal = Color(0xFF2B8073);
   static const Color successDark = Color(0xFF2E7D32);
+  static const Color accessLevel3Border = Color(0xFF16A34A);
+  static const Color accessLevel3Fill = Color(0xFFEFFFEF);
+  static const Color accessLevel2Border = Color(0xFFF5C400);
+  static const Color accessLevel2Fill = Color(0xFFFCFAF2);
   static const Color textBodyDark = Color(0xFF3A3A3A);
   static const Color textDark = Color(0xFF3D3D3D);
   static const Color textDarkGray = Color(0xFF444444);

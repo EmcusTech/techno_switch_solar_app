@@ -183,6 +183,7 @@ abstract final class StringConstants {
   static const String accessGranted = "Access granted";
   static const String accessLevel1 = "Access Level 1";
   static const String accessLevel2 = "Access Level 2";
+  static const String dashboardLevel2 = "Level-2";
   static const String accessLevel4 = "Access Level";
   static const String accessLevelName2 = "Access Level Name";
   static const String accessMode = "Access Mode";
@@ -441,7 +442,7 @@ abstract final class StringConstants {
       "Ext Sound 1/Ext Sound 2/Man Release Sound";
   static const String extinguishingOUT = "EXTINGUISHING OUT";
   static const String extinguishingOUTPUT = "EXTINGUISHING OUTPUT";
-  static const String extinguishingOutput = "Extinguishing Output";
+  static const String extinguishingOutput = "Ext. Output";
   static const String fail = "Fail";
   static const String fault = "Normal";
   static const String faultLatching = "Fault Latching";
@@ -1035,6 +1036,7 @@ abstract final class StringConstants {
   static const String zonetype = "zoneType";
   static const String zoneverificationtime = "zoneVerificationTime";
   static const String accessLevel3 = "Access Level 3";
+  static const String dashboardLevel3 = "Level-3";
   static const String aerosol = "Aerosol";
   static const String alert = "Alert";
   static const String any1Zone = "Any 1 zone";
