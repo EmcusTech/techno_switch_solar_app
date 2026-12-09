@@ -56,6 +56,8 @@ class EventLogTexts {
     0x102D: 'BLE UPGRADE STARTED',
     0x102E: 'BLE UPGRADE SUCCESS',
     0x102F: 'BLE UPGRADE FAILED',
+    0x1030: 'PC TOOL CONNECTED',
+    0x1031: 'PC TOOL DISCONNECTED',
 
     //Disablement Events
     0x2000: 'CONTROLS ENABLED',

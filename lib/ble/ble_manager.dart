@@ -568,6 +568,7 @@ class BleManager extends GetxService {
       bleProcess.generalModuleFaultLatching;
 
   ValueNotifier<String> get receivedPanelName => bleProcess.receivedPanelName;
+  ValueNotifier<String> get receivedPanelId => bleProcess.receivedPanelId;
 
   void resetProtocolState() {
     u8TxPktCnt = 0;
@@ -2473,6 +2474,7 @@ class BleManager extends GetxService {
     final device = port.toDiscoveredDevice();
     selectedDevice = device;
     connectedDeviceId.value = device.id;
+    receivedPanelId.value = '';
     receivedPanelName.value = device.name;
     negotiatedAttMtu = 512;
     _markUsbSessionReady(device.id);
@@ -2528,6 +2530,7 @@ class BleManager extends GetxService {
 
   Future<void> disconnectConnectedDevice() async {
     receivedPanelName.value = "";
+    receivedPanelId.value = "";
     if (bleProcess.liveEventPhase != LiveEventPhase.idle) {
       await bleProcess.stopLiveEvents();
     }

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:Technoswitch/ble/blue_plus_adapter.dart';
 import 'package:Technoswitch/ble/controller/ble_log_controller.dart';
 import 'package:Technoswitch/features/dashboard/bindings/project_dashboard_binding.dart';
 import 'package:Technoswitch/features/dashboard/models/project_dashboard_args.dart';
@@ -17,8 +16,11 @@ import 'package:Technoswitch/widgets/common/app_notice.dart';
 import 'package:Technoswitch/widgets/dialogs/app_confirmation_dialog.dart';
 import 'package:Technoswitch/widgets/dialogs/ble_connecting_dialog.dart';
 
-/// Opens [port], asks for a site when the panel has none, then shows the
-/// dashboard. The access-code Techno Switch frame is sent from that screen.
+/// Opens [port] and shows the dashboard access-code pane.
+///
+/// The firmware panel id arrives in the module-id reply, after the access
+/// code, so the site is chosen then. The COM name stays on the device id
+/// until that reply, and the dashboard keeps it for reconnect.
 Future<void> connectUsbFromHome(BuildContext context, UsbComPort port) async {
   final ble = Get.find<BleLogController>();
   final device = port.toDiscoveredDevice();
@@ -43,20 +45,12 @@ Future<void> connectUsbFromHome(BuildContext context, UsbComPort port) async {
 
   if (!context.mounted || !ble.bleManager.isUsbLink) return;
 
-  final siteId = await _siteIdForUsbPanel(context, device);
-  if (!context.mounted) return;
-  if (siteId == null) {
-    await ble.bleManager.disconnectConnectedDevice();
-    return;
-  }
-
   ble.bleProcess.clearSessionAccessCode();
   ProjectDashboardBinding(
     args: ProjectDashboardArgs(
       panelVersionNo: device.id,
       panelName: device.name,
       selectedDevice: device,
-      siteId: siteId,
       awaitWindowsAccessCode: true,
     ),
   ).dependencies();
@@ -68,12 +62,16 @@ Future<void> connectUsbFromHome(BuildContext context, UsbComPort port) async {
   );
 }
 
-Future<int?> _siteIdForUsbPanel(
-  BuildContext context,
-  DiscoveredDevice device,
-) async {
+/// Looks up [panelId] and, when it has no site, asks the user to pick or create one.
+///
+/// A new panel is stored with device type `usb`. An existing panel keeps its type.
+Future<int?> siteIdForUsbPanel(
+  BuildContext context, {
+  required String panelId,
+  required String panelName,
+}) async {
   final sites = SiteService();
-  final existing = await sites.getPanelByPanelId(device.id);
+  final existing = await sites.getPanelByPanelId(panelId);
   final existingSiteId = existing?.siteId;
   if (existingSiteId != null) return existingSiteId;
   if (!context.mounted) return null;
@@ -90,7 +88,7 @@ Future<int?> _siteIdForUsbPanel(
       icon: const Icon(Icons.domain_add, color: ColorConstants.primary, size: 48),
     );
     if (shouldCreate != true || !context.mounted) return null;
-    return _createSite(context, device);
+    return _createSite(context, panelId: panelId, panelName: panelName);
   }
 
   SiteModel? selected;
@@ -145,20 +143,32 @@ Future<int?> _siteIdForUsbPanel(
   if (action == 'select') {
     final siteId = selected?.id;
     if (siteId == null) return null;
-    await sites.assignPanelToSite(device.id, siteId, panelName: device.name);
+    await sites.assignPanelToSite(
+      panelId,
+      siteId,
+      panelName: existing == null ? panelName : null,
+      linkType: existing == null ? 'usb' : null,
+    );
     return siteId;
   }
-  if (action == 'create') return _createSite(context, device);
+  if (action == 'create') {
+    return _createSite(context, panelId: panelId, panelName: panelName);
+  }
   return null;
 }
 
-Future<int?> _createSite(BuildContext context, DiscoveredDevice device) {
+Future<int?> _createSite(
+  BuildContext context, {
+  required String panelId,
+  required String panelName,
+}) {
   SimpleSiteCreationBinding(
     args: SimpleSiteCreationArgs(
       retrievedLogs: const [],
-      panelName: device.name,
+      panelName: panelName,
       panelVersionNo: '',
-      panelId: device.id,
+      panelId: panelId,
+      linkType: 'usb',
       returnCreatedSiteId: true,
     ),
   ).dependencies();

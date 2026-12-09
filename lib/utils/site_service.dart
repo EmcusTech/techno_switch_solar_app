@@ -230,12 +230,14 @@ class SiteService {
     int siteId, {
     String? panelName,
     bool offlineProvisioned = false,
+    String? linkType,
   }) async {
     return await _panelService.assignPanelToSite(
       panelId,
       siteId,
       panelName: panelName,
       offlineProvisioned: offlineProvisioned,
+      linkType: linkType,
     );
   }
 
@@ -251,12 +253,14 @@ class SiteService {
     String? panelId,
     int siteId, {
     String? panelName,
+    String? linkType,
   }) async {
     if (panelId == null) return false;
     return await _panelService.assignPanelToSite(
       panelId,
       siteId,
       panelName: panelName,
+      linkType: linkType,
     );
   }
 

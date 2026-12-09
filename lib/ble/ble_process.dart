@@ -9,6 +9,7 @@ import 'package:Technoswitch/models/adc_domain_values_model.dart';
 import 'package:Technoswitch/utils/constants/string_constants.dart';
 import 'package:Technoswitch/config/ble/ext_out_setup_payload.dart';
 import 'package:Technoswitch/config/ble/module_id_payload.dart';
+import 'package:Technoswitch/config/structs/module_id_data_def.dart';
 import 'package:Technoswitch/config/ble/input_setup_payload.dart';
 import 'package:Technoswitch/config/ble/input_setup_payload_debug.dart';
 import 'package:Technoswitch/config/ble/panel_access_lvl_setup_payload.dart';
@@ -961,6 +962,9 @@ class BleProcess {
 
   final ValueNotifier<bool> isNetworkPacketProcess = ValueNotifier<bool>(true);
   final ValueNotifier<String> receivedPanelName = ValueNotifier<String>("");
+
+  /// Firmware panel id from the USB module-id reply. Empty on a BLE session.
+  final ValueNotifier<String> receivedPanelId = ValueNotifier<String>("");
   final ValueNotifier<String> receivedHardwareVersion = ValueNotifier<String>(
     "",
   );
@@ -1254,7 +1258,9 @@ class BleProcess {
       } else {
         networkPayload = rx.payload;
       }
-      if (receivedPanelName.value.isEmpty) {
+      if (bleManager.isUsbLink && isSessionAccessCodeValidationOnly) {
+        _applyUsbModuleIdentity(networkPayload);
+      } else if (receivedPanelName.value.isEmpty) {
         receivedPanelName.value = extractStringFromPayload(
           networkPayload,
           startIndex: 16,
@@ -2754,6 +2760,35 @@ class BleProcess {
     }
   }
 
+  /// USB sessions take the name and panel id from `st_module_id_data_def`.
+  /// BLE keeps the advertised name and does not use this reply for identity.
+  void _applyUsbModuleIdentity(List<int> payload) {
+    final ModuleIdDataDef config;
+    try {
+      config = ModuleIdPayload.readFromPacket(payload);
+    } catch (_) {
+      return;
+    }
+    final name = config.moduleName.trim();
+    final panelId = config.panelId.trim();
+    if (name.isNotEmpty) {
+      receivedPanelName.value = name;
+    }
+    if (panelId.isNotEmpty) {
+      receivedPanelId.value = panelId;
+    }
+    receivedHardwareVersion.value =
+        '${config.hdwMajor}.${config.hdwMinor}.${config.hdwOption}.${config.hdwVrsn}';
+    receivedFirmwareVersion.value =
+        '${config.swMajor}.${config.swMinor}.${config.swRelease}.${config.swBuild}';
+    receivedFirmwareDate.value =
+        '${config.swDay.toString().padLeft(2, '0')}-'
+        '${config.swMonth.toString().padLeft(2, '0')}-'
+        '${config.swYear}';
+    receivedProtocolVersion.value = config.swProtocol.toString();
+    _persistPanelNetworkSnapshotIfConnected();
+  }
+
   void _applyNetworkPacketVersionFields(List<int> payload) {
     const int startIndex = 16;
     if (startIndex >= payload.length) return;
@@ -2781,7 +2816,9 @@ class BleProcess {
   }
 
   void _persistPanelNetworkSnapshotIfConnected() {
-    final deviceId = connectedDeviceId.value.trim();
+    final panelId = receivedPanelId.value.trim();
+    final deviceId =
+        panelId.isNotEmpty ? panelId : connectedDeviceId.value.trim();
     if (deviceId.isEmpty) return;
 
     final advertised = bleManager.selectedDevice?.name.trim() ?? '';

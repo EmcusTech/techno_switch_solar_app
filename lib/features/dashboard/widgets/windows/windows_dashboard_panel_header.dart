@@ -27,31 +27,63 @@ class WindowsDashboardPanelHeader extends StatelessWidget {
               ValueListenableBuilder<String>(
                 valueListenable: controller.selectedDemoPanelName,
                 builder: (context, selectedName, _) {
-                  final title =
-                      selectedName == 'Panel 1'
-                          ? BleNameUtils.getDisplayPrefixFromBleName(
-                            controller.panelName,
-                          )
-                          : selectedName;
-                  return Row(
-                    children: [
-                      Text(
-                        title,
-                        style: StyleConstants.black16w700Style,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const Spacer(),
-                      DashboardSessionAccessLevelLabel(controller: controller),
-                    ],
+                  return ValueListenableBuilder<String>(
+                    valueListenable:
+                        controller.bleController.bleProcess.receivedPanelId,
+                    builder: (context, panelId, _) {
+                      final reportedName =
+                          controller
+                              .bleController
+                              .bleProcess
+                              .receivedPanelName
+                              .value
+                              .trim();
+                      final usbIdentity =
+                          controller.usbPortName != null &&
+                          panelId.trim().isNotEmpty;
+                      final title =
+                          selectedName == 'Panel 1'
+                              ? (usbIdentity && reportedName.isNotEmpty
+                                  ? reportedName
+                                  : BleNameUtils.getDisplayPrefixFromBleName(
+                                    controller.panelName,
+                                  ))
+                              : selectedName;
+                      final idLine =
+                          usbIdentity
+                              ? panelId.trim()
+                              : BleNameUtils.getDisplayIdFromBleName(
+                                controller.panelName,
+                              );
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  title,
+                                  style: StyleConstants.black16w700Style,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              DashboardSessionAccessLevelLabel(
+                                controller: controller,
+                              ),
+                            ],
+                          ),
+                          Text(
+                            idLine,
+                            style: StyleConstants.textDisabled14w500Style,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ],
+                      );
+                    },
                   );
                 },
-              ),
-              Text(
-                BleNameUtils.getDisplayIdFromBleName(controller.panelName),
-                style: StyleConstants.textDisabled14w500Style,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
               ValueListenableBuilder<bool>(
                 valueListenable: controller.ble.isConnectedNotifier,

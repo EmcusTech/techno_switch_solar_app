@@ -2,9 +2,10 @@ import 'dart:typed_data';
 
 import 'package:Technoswitch/config/structs/struct_bytes.dart';
 
-/// Mirrors firmware `st_module_id_data_def` (30 bytes, packed).
+/// Mirrors firmware `st_module_id_data_def` (42 bytes, packed).
 ///
 /// This is the module-id response payload. The connect request does not send it.
+/// `au8_panel_id` is `PANEL_ID_LENGTH` (12) and follows the protocol field.
 class ModuleIdDataDef {
   const ModuleIdDataDef({
     required this.moduleTypeId,
@@ -24,10 +25,12 @@ class ModuleIdDataDef {
     required this.swMonth,
     required this.swDay,
     required this.swProtocol,
+    required this.panelId,
   });
 
   static const int moduleNameLength = 11;
-  static const int byteLength = 30;
+  static const int panelIdLength = 12;
+  static const int byteLength = 42;
 
   final int moduleTypeId;
   final int moduleType;
@@ -46,6 +49,7 @@ class ModuleIdDataDef {
   final int swMonth;
   final int swDay;
   final int swProtocol;
+  final String panelId;
 
   factory ModuleIdDataDef.fromBytes(Uint8List bytes, {int offset = 0}) {
     if (offset < 0 || offset + byteLength > bytes.length) {
@@ -75,6 +79,7 @@ class ModuleIdDataDef {
       swMonth: bytes[offset + 26],
       swDay: bytes[offset + 27],
       swProtocol: StructBytes.readUint16Le(bytes, offset + 28),
+      panelId: StructBytes.readFixedText(bytes, offset + 30, panelIdLength),
     );
   }
 }

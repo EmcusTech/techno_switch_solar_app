@@ -187,6 +187,7 @@ class SimpleSiteCreationController extends GetxController {
             panelIdToAssociate,
             site.id!,
             panelName: args.panelName,
+            linkType: args.linkType,
           );
         } catch (_) {}
       } else {

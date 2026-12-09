@@ -14,6 +14,14 @@ class WindowsDashboardAccessCodePane extends StatelessWidget {
     final code = bleProcess.accessKey.value;
     try {
       if (!context.mounted) return;
+      if (controller.bleManager.isUsbLink) {
+        final adopted = await controller.adoptUsbPanelIdentity(context);
+        if (!adopted || !context.mounted) {
+          await controller.bleManager.disconnectConnectedDevice();
+          if (context.mounted) Navigator.of(context).pop();
+          return;
+        }
+      }
       await PanelConfigCacheSync.restoreAllFromCacheToBle(
         controller.ble,
         controller.selectedDevice.id,
@@ -21,7 +29,8 @@ class WindowsDashboardAccessCodePane extends StatelessWidget {
       );
       if (!context.mounted) return;
       await controller.resolveSystemConfigCrcAfterAccess();
-    } finally {
+      bleProcess.setSessionAccessCode(code);
+    } catch (_) {
       bleProcess.setSessionAccessCode(code);
     }
   }

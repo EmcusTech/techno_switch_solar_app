@@ -40,6 +40,12 @@ class _WindowsDashboardAppBarState extends State<WindowsDashboardAppBar>
   }
 
   @override
+  void didUpdateWidget(WindowsDashboardAppBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _loadSiteName();
+  }
+
+  @override
   void dispose() {
     windowManager.removeListener(this);
     super.dispose();

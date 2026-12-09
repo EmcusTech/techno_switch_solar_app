@@ -1,9 +1,9 @@
 import 'package:Technoswitch/config/ble/config_setup_payload.dart';
 import 'package:Technoswitch/config/structs/module_id_data_def.dart';
 
-/// Module-id response data inside the 216-byte BLE frame.
+/// Module-id response data inside the legacy command layout.
 ///
-/// `st_module_id_data_def` (30 bytes) starts at [13].
+/// `st_module_id_data_def` (42 bytes) starts at [13].
 abstract final class ModuleIdPayload {
   static const int structOffset = ConfigSetupPayload.structOffset;
   static const int byteLength = ModuleIdDataDef.byteLength;
@@ -28,7 +28,8 @@ abstract final class ModuleIdPayload {
         'swYear=${config.swYear} '
         'swMonth=${config.swMonth} '
         'swDay=${config.swDay} '
-        'protocol=${config.swProtocol}',
+        'protocol=${config.swProtocol} '
+        'panelId="${config.panelId}"',
       );
     } catch (e) {
       print('MODULE_ID st_module_id_data_def: failed to read response: $e');

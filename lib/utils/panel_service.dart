@@ -119,19 +119,22 @@ class PanelService {
     int siteId, {
     String? panelName,
     bool offlineProvisioned = false,
+    String? linkType,
   }) async {
     var panel = await getPanelByPanelId(panelId);
 
     final now = DateTime.now();
 
     if (panel == null) {
-      String deviceType = 'bluetooth';
-      if (panelId.startsWith(StringConstants.bt) ||
-          panelId.startsWith(StringConstants.bluetooth2)) {
+      String deviceType = linkType ?? 'bluetooth';
+      if (linkType == null &&
+          (panelId.startsWith(StringConstants.bt) ||
+              panelId.startsWith(StringConstants.bluetooth2))) {
         deviceType = 'bluetooth';
-      } else if (panelId.startsWith('USB_')) {
+      } else if (linkType == null && panelId.startsWith('USB_')) {
         deviceType = 'usb';
-      } else if (RegExp(
+      } else if (linkType == null &&
+          RegExp(
         r'^[0-9A-F]{2}(:[0-9A-F]{2}){5}$',
         caseSensitive: false,
       ).hasMatch(panelId)) {

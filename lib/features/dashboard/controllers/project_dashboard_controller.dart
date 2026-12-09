@@ -22,6 +22,7 @@ import 'package:Technoswitch/utils/peripherals/peripheral_config_snapshot.dart';
 import 'package:Technoswitch/utils/peripherals/peripheral_setup_cache_resolver.dart';
 import 'package:Technoswitch/utils/site_service.dart';
 import 'package:Technoswitch/utils/storage/peripheral_setup_cache.dart';
+import 'package:Technoswitch/features/home/usb/usb_connect_flow.dart';
 import 'package:Technoswitch/usb/usb_com_port.dart';
 
 class WindowsDashboardDetail {
@@ -42,9 +43,19 @@ class ProjectDashboardController extends GetxController {
   late final BleLogController bleController;
   final BluetoothService bluetoothService = BluetoothService();
 
-  String get panelVersionNo => args.panelVersionNo;
-  String get panelName => args.panelName;
-  int? get siteId => args.siteId;
+  String? _panelVersionNo;
+  String? _panelName;
+  int? _siteId;
+  bool _siteOverridden = false;
+
+  /// COM port captured when this dashboard was opened from Connect Via USB.
+  late final String? usbPortName = UsbComPort.portNameFromPanelId(
+    args.selectedDevice.id,
+  );
+
+  String get panelVersionNo => _panelVersionNo ?? args.panelVersionNo;
+  String get panelName => _panelName ?? args.panelName;
+  int? get siteId => _siteOverridden ? _siteId : args.siteId;
   String? get siteName => args.siteName;
 
   late DiscoveredDevice selectedDevice;
@@ -122,6 +133,41 @@ class ProjectDashboardController extends GetxController {
   void updateSelectedDevice(DiscoveredDevice device) {
     selectedDevice = device;
     update();
+  }
+
+  /// Replaces the temporary COM identity with the module-id name and panel id.
+  ///
+  /// Returns false when the reply had no panel id or the user left the site dialog.
+  Future<bool> adoptUsbPanelIdentity(BuildContext context) async {
+    final panelId = bleController.bleProcess.receivedPanelId.value.trim();
+    final reportedName = bleController.bleProcess.receivedPanelName.value.trim();
+    if (panelId.isEmpty) {
+      _ui?.showSnackBar('The panel did not send a panel id.');
+      return false;
+    }
+    final name = reportedName.isNotEmpty ? reportedName : 'Panel $panelId';
+    final resolvedSiteId = await siteIdForUsbPanel(
+      context,
+      panelId: panelId,
+      panelName: name,
+    );
+    if (resolvedSiteId == null) return false;
+
+    _panelVersionNo = panelId;
+    _panelName = name;
+    _siteId = resolvedSiteId;
+    _siteOverridden = true;
+    final device = DiscoveredDevice(
+      id: panelId,
+      name: name,
+      serviceData: const {},
+      manufacturerData: selectedDevice.manufacturerData,
+      rssi: selectedDevice.rssi,
+      serviceUuids: selectedDevice.serviceUuids,
+    );
+    bleManager.selectedDevice = device;
+    updateSelectedDevice(device);
+    return true;
   }
 
   @override
@@ -302,7 +348,8 @@ class ProjectDashboardController extends GetxController {
       ui.showConnectingDialog(selectedDevice);
       dialogShown = true;
 
-      final usbPort = UsbComPort.portNameFromPanelId(selectedDevice.id);
+      final usbPort =
+          usbPortName ?? UsbComPort.portNameFromPanelId(selectedDevice.id);
       if (usbPort != null) {
         await bleManager.reconnectUsb(usbPort);
         bleController.bleProcess.clearSessionAccessCode();

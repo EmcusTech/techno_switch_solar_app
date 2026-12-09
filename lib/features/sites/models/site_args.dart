@@ -24,6 +24,7 @@ class SimpleSiteCreationArgs {
     this.panelName,
     this.panelVersionNo,
     this.panelId,
+    this.linkType,
     this.returnCreatedSiteId = false,
   });
 
@@ -31,5 +32,8 @@ class SimpleSiteCreationArgs {
   final String? panelName;
   final String? panelVersionNo;
   final String? panelId;
+
+  /// Stored device type when this flow creates the panel. Null keeps the id heuristic.
+  final String? linkType;
   final bool returnCreatedSiteId;
 }
