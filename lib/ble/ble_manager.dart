@@ -860,7 +860,8 @@ class BleManager extends GetxService {
       await Future.delayed(DemoBle.stepDelay);
       final code = accessKey.value.trim();
       if (code == DemoBle.accessCode) {
-        bleProcess.sessionAccessLevel.value = BleConstants.accessKeyLevel.level2;
+        bleProcess.sessionAccessLevel.value =
+            BleConstants.accessKeyLevel.level2;
         bleProcess.isAccessKeyValid.value = true;
         bleProcess.processDesc.value = '';
       } else {
@@ -2228,8 +2229,6 @@ class BleManager extends GetxService {
           connectedBtDevice.value = null;
           connectedDeviceId.value = '';
 
-          resetLogRetrievalState();
-
           if (attempt >= maxRetries) {
             processDesc.value = StringConstants.bleMaxRetryReached;
             maxBleConnectionRetriesReached.value = true;
@@ -2334,6 +2333,8 @@ class BleManager extends GetxService {
                 return;
               }
 
+              _resetHandshakeSessionState();
+
               _isConnectedNotifier.value = false;
               handshakeCompleteNotifier.value = false;
               bleFirmwareVersion.value = '';
@@ -2372,10 +2373,10 @@ class BleManager extends GetxService {
     await connectedCompleter.future;
 
     final isBootLoaderMode = statusByte == BleMsdUtils.statusBootloader;
+    currentOperationMode = BleOperationMode.none;
     if (!skipConnectionHandshake && !isBootLoaderMode) {
       handshakeCompleteNotifier.value = false;
       _handshakeCompleter = Completer<void>();
-      currentOperationMode = BleOperationMode.none;
       try {
         await registerNotifyHandler();
         await _handshakeCompleter!.future;

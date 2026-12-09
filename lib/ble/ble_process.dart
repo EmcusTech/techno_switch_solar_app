@@ -3196,7 +3196,39 @@ class BleProcess {
     maxOtherPacketsRetriesReached.value = true;
   }
 
+  /// Drops an in-progress event-log or firmware transfer so the next session
+  /// starts idle, the same way a process restart does.
+  void abortInterruptedTransfer() {
+    _newEventLogTimer?.cancel();
+    _newEventLogTimer = null;
+    _cancelNewEventLogPacketTimeout();
+    _firmwareCompleteTimer?.cancel();
+    _firmwareCompleteTimer = null;
+
+    newEventLogPhase = NewEventLogPhase.idle;
+    _newEventLogFetchOutstanding = false;
+    _bulkTransferKind = BleConstants.command.transferEventLog;
+    _firmwarePackets = const <FirmwarePacket>[];
+    _firmwarePacketIndex = 0;
+    _firmwareImageBytes = null;
+    _firmwareChunkWrittenAt = null;
+    _firmwareChunkGapStartedAt = null;
+    _firmwareProgress = null;
+
+    final Completer<void>? upgrade = _firmwareUpgradeCompleter;
+    _firmwareUpgradeCompleter = null;
+    if (upgrade != null && !upgrade.isCompleted) {
+      upgrade.completeError(Exception(StringConstants.deviceNotConnected));
+    }
+    final Completer<void>? confirm = _firmwareCompleteCompleter;
+    _firmwareCompleteCompleter = null;
+    if (confirm != null && !confirm.isCompleted) {
+      confirm.completeError(Exception(StringConstants.deviceNotConnected));
+    }
+  }
+
   void resetProcessState() {
+    abortInterruptedTransfer();
     isSessionAccessCodeValidationOnly = false;
     isOtaCompleted = false;
     processNextOtaFrame = true;
