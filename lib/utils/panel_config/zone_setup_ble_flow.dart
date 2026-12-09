@@ -134,6 +134,11 @@ class _ZoneSetupBleProgressDialogState
     widget.bleProcess.isZoneSetupFetchDone.addListener(_onFetchDone);
     widget.bleProcess.isZoneSetupApplyDone.addListener(_onApplyDone);
     widget.bleProcess.maxOtherPacketsRetriesReached.addListener(_onFailed);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _onFetchDone();
+      _onApplyDone();
+    });
   }
 
   @override

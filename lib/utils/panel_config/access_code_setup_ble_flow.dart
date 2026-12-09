@@ -134,6 +134,11 @@ class _AccessCodeSetupBleProgressDialogState
     widget.bleProcess.isAccessCodeSetupFetchDone.addListener(_onFetchDone);
     widget.bleProcess.isAccessCodeSetupApplyDone.addListener(_onApplyDone);
     widget.bleProcess.maxOtherPacketsRetriesReached.addListener(_onFailed);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _onFetchDone();
+      _onApplyDone();
+    });
   }
 
   @override

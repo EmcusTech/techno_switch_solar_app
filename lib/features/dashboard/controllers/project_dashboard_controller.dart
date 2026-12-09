@@ -22,6 +22,7 @@ import 'package:Technoswitch/utils/peripherals/peripheral_config_snapshot.dart';
 import 'package:Technoswitch/utils/peripherals/peripheral_setup_cache_resolver.dart';
 import 'package:Technoswitch/utils/site_service.dart';
 import 'package:Technoswitch/utils/storage/peripheral_setup_cache.dart';
+import 'package:Technoswitch/usb/usb_com_port.dart';
 
 class WindowsDashboardDetail {
   const WindowsDashboardDetail({required this.child, this.onDismissed});
@@ -300,6 +301,15 @@ class ProjectDashboardController extends GetxController {
 
       ui.showConnectingDialog(selectedDevice);
       dialogShown = true;
+
+      final usbPort = UsbComPort.portNameFromPanelId(selectedDevice.id);
+      if (usbPort != null) {
+        await bleManager.reconnectUsb(usbPort);
+        bleController.bleProcess.clearSessionAccessCode();
+        isConnecting = false;
+        update();
+        return;
+      }
 
       final DiscoveredDevice device;
       if (DemoBle.enabled) {

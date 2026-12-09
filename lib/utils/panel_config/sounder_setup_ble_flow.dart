@@ -134,6 +134,11 @@ class _SounderSetupBleProgressDialogState
     widget.bleProcess.isSounderSetupFetchDone.addListener(_onFetchDone);
     widget.bleProcess.isSounderSetupApplyDone.addListener(_onApplyDone);
     widget.bleProcess.maxOtherPacketsRetriesReached.addListener(_onFailed);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _onFetchDone();
+      _onApplyDone();
+    });
   }
 
   @override

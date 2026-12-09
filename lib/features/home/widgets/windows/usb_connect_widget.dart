@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil_plus/flutter_screenutil_plus.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:Technoswitch/features/home/usb/usb_connect_flow.dart';
+import 'package:Technoswitch/features/home/widgets/windows/usb_port_picker_dialog.dart';
 import 'package:Technoswitch/utils/constants/color_constants.dart';
 import 'package:Technoswitch/utils/constants/string_constants.dart';
 
@@ -96,9 +98,15 @@ class _UsbConnectWidgetState extends State<UsbConnectWidget> {
     );
   }
 
+  Future<void> _connect() async {
+    final port = await showUsbPortPicker(context);
+    if (port == null || !mounted) return;
+    await connectUsbFromHome(context, port);
+  }
+
   Widget _returnUsbConnectButton() {
     return TextButton(
-      onPressed: null,
+      onPressed: _connect,
       child: Text(
         'Connect',
         style: GoogleFonts.inter(

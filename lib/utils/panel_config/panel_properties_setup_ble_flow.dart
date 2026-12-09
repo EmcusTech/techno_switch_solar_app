@@ -149,6 +149,11 @@ class _PanelPropertiesBleProgressDialogState
     widget.bleProcess.isPanelPropertiesFetchDone.addListener(_onFetchDone);
     widget.bleProcess.isPanelPropertiesApplyDone.addListener(_onApplyDone);
     widget.bleProcess.maxOtherPacketsRetriesReached.addListener(_onFailed);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _onFetchDone();
+      _onApplyDone();
+    });
   }
 
   @override

@@ -134,6 +134,11 @@ class _InputSetupBleProgressDialogState
     widget.bleProcess.isInputSetupFetchDone.addListener(_onFetchDone);
     widget.bleProcess.isInputSetupApplyDone.addListener(_onApplyDone);
     widget.bleProcess.maxOtherPacketsRetriesReached.addListener(_onFailed);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _onFetchDone();
+      _onApplyDone();
+    });
   }
 
   @override

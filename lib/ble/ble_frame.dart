@@ -69,6 +69,7 @@ BleRxFrame bleParseAndUpdateRxFrame(Uint8List frame, int frameLen) {
 }
 
 bool bleValidateRxFrame(BleRxFrame rx) {
+  print("the received frame is ${rx}");
   if (rx.sof != 0xAA55) {
     Logger(StringConstants.sofValidationFail);
     return false;

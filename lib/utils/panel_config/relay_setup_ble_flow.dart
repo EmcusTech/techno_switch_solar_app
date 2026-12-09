@@ -134,6 +134,11 @@ class _RelaySetupBleProgressDialogState
     widget.bleProcess.isRelaySetupFetchDone.addListener(_onFetchDone);
     widget.bleProcess.isRelaySetupApplyDone.addListener(_onApplyDone);
     widget.bleProcess.maxOtherPacketsRetriesReached.addListener(_onFailed);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _onFetchDone();
+      _onApplyDone();
+    });
   }
 
   @override

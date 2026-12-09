@@ -161,6 +161,11 @@ class _TestModeBleProgressDialogState
     _sounderDone.addListener(_onSounderDone);
     _relayDone.addListener(_onRelayDone);
     widget.bleProcess.maxOtherPacketsRetriesReached.addListener(_onFailed);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _onSounderDone();
+      _onRelayDone();
+    });
   }
 
   @override

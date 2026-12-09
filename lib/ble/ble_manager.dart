@@ -41,6 +41,8 @@ import 'package:Technoswitch/utils/modes/zone_equipment_mode_util.dart';
 import 'package:Technoswitch/utils/modes/ext_out_equipment_mode_util.dart';
 import 'package:Technoswitch/utils/modes/l_bus_payload_config.dart';
 import 'package:Technoswitch/utils/constants/ble/ble_msd_utils.dart';
+import 'package:Technoswitch/usb/usb_cdc_link.dart';
+import 'package:Technoswitch/usb/usb_com_port.dart';
 
 const int BLE_FAILED = 0;
 const int BLE_SUCCESS = 1;
@@ -218,7 +220,12 @@ class BleManager extends GetxService {
   DateTime? _lastDisconnectAt;
   bool _isGattConnected = false;
   StreamSubscription<List<int>>? _notifySub;
+  final UsbCdcLink usbLink = UsbCdcLink();
+  StreamSubscription<Uint8List>? _usbFrameSub;
+  bool _usbClosing = false;
   bool isBleDisconnected = true;
+
+  bool get isUsbLink => usbLink.isOpen;
   bool isLogRetrievalDoneOnce = false;
   late BleProcess bleProcess;
 
@@ -1584,6 +1591,10 @@ class BleManager extends GetxService {
   }
 
   Future<void> ensureSystemConfigMtu() async {
+    if (isUsbLink) {
+      negotiatedAttMtu = 512;
+      return;
+    }
     if (negotiatedAttMtu >= 512) return;
     final deviceId =
         selectedDevice?.id ??
@@ -2396,6 +2407,8 @@ class BleManager extends GetxService {
     bool? isChipInBootLoader = false,
     bool? isExtOut = false,
   }) async {
+    if (isUsbLink) return;
+
     if (_notifySub != null) {
       try {
         await _notifySub?.cancel();
@@ -2439,10 +2452,98 @@ class BleManager extends GetxService {
     }
   }
 
+  /// Opens a CDC COM port and marks the session connected.
+  ///
+  /// No encryption-key or auth packet is sent. The first panel exchange is
+  /// the access-code Techno Switch frame, written with no BLE wrapper.
+  Future<void> connectUsb(UsbComPort port) async {
+    if (!Platform.isWindows) {
+      throw UnsupportedError('USB CDC is only available on Windows');
+    }
+    if (isConnected) {
+      await disconnectConnectedDevice();
+    }
+
+    _resetHandshakeSessionState();
+    _isConnectedNotifier.value = false;
+    handshakeCompleteNotifier.value = false;
+    await usbLink.open(port);
+    await _listenForUsbFrames();
+
+    final device = port.toDiscoveredDevice();
+    selectedDevice = device;
+    connectedDeviceId.value = device.id;
+    receivedPanelName.value = device.name;
+    negotiatedAttMtu = 512;
+    _markUsbSessionReady(device.id);
+  }
+
+  Future<void> reconnectUsb(String portName) async {
+    final port = UsbCdcLink.findByName(portName);
+    if (port == null) {
+      throw Exception('USB port $portName is not connected');
+    }
+    await connectUsb(port);
+  }
+
+  Future<void> _listenForUsbFrames() async {
+    await _usbFrameSub?.cancel();
+    _usbFrameSub = usbLink.frames.listen((frame) {
+      InputSetupPayloadDebug.logBleFrame('RECEIVE', 'usb', frame);
+      final wrapped = _wrapTsAsBleFrame(frame);
+      if (wrapped.isEmpty) return;
+      notificationHandler(wrapped);
+    }, onError: (Object _) {
+      if (_usbClosing || !isUsbLink) return;
+      disconnectConnectedDevice();
+    });
+  }
+
+  void _markUsbSessionReady(String deviceId) {
+    notifyChar = QualifiedCharacteristic(
+      characteristicId: notifyUuid,
+      serviceId: serviceUuid,
+      deviceId: deviceId,
+    );
+    writeChar = QualifiedCharacteristic(
+      characteristicId: writeUuid,
+      serviceId: serviceUuid,
+      deviceId: deviceId,
+    );
+    _notifySub ??= const Stream<List<int>>.empty().listen((_) {});
+    bleCurrentState = BleStates.IDLE;
+    bleStateMachineState = BleStates.IDLE;
+    currentOperationMode = BleOperationMode.none;
+    isBleDisconnected = false;
+    _isConnectedNotifier.value = true;
+    handshakeCompleteNotifier.value = true;
+  }
+
+  Uint8List _wrapTsAsBleFrame(Uint8List payload) {
+    if (payload.isEmpty) return Uint8List(0);
+    return Uint8List.fromList(
+      bleFrameFormat(0x1000, 0x01, payload.length, payload),
+    );
+  }
+
   Future<void> disconnectConnectedDevice() async {
     receivedPanelName.value = "";
     if (bleProcess.liveEventPhase != LiveEventPhase.idle) {
       await bleProcess.stopLiveEvents();
+    }
+    if (usbLink.isOpen) {
+      _usbClosing = true;
+      try {
+        await _usbFrameSub?.cancel();
+        _usbFrameSub = null;
+        await usbLink.close();
+        if (isConnected) {
+          await disconnectHandler(deviceId: connectedDeviceId.value);
+        }
+      } finally {
+        _usbClosing = false;
+      }
+      return;
     }
     if (!isConnected) {
       return;
@@ -2530,7 +2631,10 @@ class BleManager extends GetxService {
   }
 
   bool _shouldEncryptOutgoing({required bool encryptParam}) {
-    if (!encryptParam || _isBootloaderMode() || !_hasEncryptionKey()) {
+    if (isUsbLink ||
+        !encryptParam ||
+        _isBootloaderMode() ||
+        !_hasEncryptionKey()) {
       return false;
     }
     return BleCrypto.shouldTransform(
@@ -2584,6 +2688,15 @@ class BleManager extends GetxService {
     txData = 1;
     bleProcess.cancelRxTimeout();
     _pollInFlight = false;
+
+    if (isUsbLink) {
+      receivedPollCount++;
+      bleRxFrame = bleParseAndUpdateRxFrame(data, data.length);
+      if (bleValidateRxFrame(bleRxFrame)) {
+        await bleProcess.bleRxFrameProcess(bleRxFrame);
+      }
+      return;
+    }
 
     if (_shouldDecryptIncomingFrame()) {
       // InputSetupPayloadDebug.logBleFrame(
@@ -2947,6 +3060,7 @@ class BleManager extends GetxService {
     bool encrypt = true,
     bool withoutResponse = false,
   }) async {
+    if (isUsbLink) return;
     if (!isConnected || writeChar == null) return;
 
     try {
@@ -2981,6 +3095,10 @@ class BleManager extends GetxService {
     List<int> data, {
     bool encrypt = true,
   }) async {
+    if (isUsbLink) {
+      usbLink.write(Uint8List.fromList(data));
+      return;
+    }
     if (writeChar == null) return;
 
     List<int> frame = bleFrameFormat(cmd, 0x01, length, data);
