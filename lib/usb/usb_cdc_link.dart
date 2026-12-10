@@ -9,6 +9,8 @@ import 'package:Technoswitch/utils/constants/ble/ble_constants.dart';
 
 /// Windows CDC COM link at 115200 8N1 with no flow control.
 ///
+/// DTR and RTS are driven explicitly. Open pulses them off, then on, so the
+/// panel sees an edge. Close drops them before the port handle is released.
 /// Bytes on the wire are Techno Switch frames. The reader waits for the
 /// length at bytes 6–7, then checks that the frame ends with EOT.
 class UsbCdcLink {
@@ -77,14 +79,19 @@ class UsbCdcLink {
       );
     }
 
-    final config = SerialPortConfig();
-    config.baudRate = 115200;
-    config.bits = 8;
-    config.parity = SerialPortParity.none;
-    config.stopBits = 1;
-    config.setFlowControl(SerialPortFlowControl.none);
-    serial.config = config;
-    config.dispose();
+    // Windows often raises DTR as soon as the port opens. Pulse it so the
+    // panel sees a real edge instead of a line that was already high.
+    try {
+      _applyLineState(serial, dtr: SerialPortDtr.off, rts: SerialPortRts.off);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      _applyLineState(serial, dtr: SerialPortDtr.on, rts: SerialPortRts.on);
+    } catch (_) {
+      try {
+        serial.close();
+      } catch (_) {}
+      serial.dispose();
+      rethrow;
+    }
 
     _port = serial;
     current = port;
@@ -133,9 +140,25 @@ class UsbCdcLink {
     _port = null;
     if (port == null) return;
     try {
-      if (port.isOpen) port.close();
+      if (port.isOpen) {
+        _applyLineState(port, dtr: SerialPortDtr.off, rts: SerialPortRts.off);
+        port.close();
+      }
     } catch (_) {}
     port.dispose();
+  }
+
+  /// The port keeps the config object. The next apply, or [SerialPort.dispose], frees it.
+  void _applyLineState(SerialPort port, {required int dtr, required int rts}) {
+    final config = SerialPortConfig();
+    config.baudRate = 115200;
+    config.bits = 8;
+    config.parity = SerialPortParity.none;
+    config.stopBits = 1;
+    config.setFlowControl(SerialPortFlowControl.none);
+    config.dtr = dtr;
+    config.rts = rts;
+    port.config = config;
   }
 
   static String? _optionalString(String? Function() read) {

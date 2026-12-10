@@ -2490,15 +2490,18 @@ class BleManager extends GetxService {
 
   Future<void> _listenForUsbFrames() async {
     await _usbFrameSub?.cancel();
-    _usbFrameSub = usbLink.frames.listen((frame) {
-      InputSetupPayloadDebug.logBleFrame('RECEIVE', 'usb', frame);
-      final wrapped = _wrapTsAsBleFrame(frame);
-      if (wrapped.isEmpty) return;
-      notificationHandler(wrapped);
-    }, onError: (Object _) {
-      if (_usbClosing || !isUsbLink) return;
-      disconnectConnectedDevice();
-    });
+    _usbFrameSub = usbLink.frames.listen(
+      (frame) {
+        InputSetupPayloadDebug.logBleFrame('RECEIVE', 'usb', frame);
+        final wrapped = _wrapTsAsBleFrame(frame);
+        if (wrapped.isEmpty) return;
+        notificationHandler(wrapped);
+      },
+      onError: (Object _) {
+        if (_usbClosing || !isUsbLink) return;
+        disconnectConnectedDevice();
+      },
+    );
   }
 
   void _markUsbSessionReady(String deviceId) {
