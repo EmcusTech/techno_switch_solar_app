@@ -188,6 +188,10 @@ enum BleOperationMode {
 const String BLE_AUTHN_MSG = StringConstants.bleAuthMsg;
 
 class BleManager extends GetxService {
+  /// USB firmware drops the first access-code frame after the port opens.
+  /// Turn this off once that reply arrives on the first write.
+  static const bool usbAccessKeyNeedsSecondWrite = true;
+
   int u8TxPktCnt = 0;
   int u8RxPktCnt = 0;
 
@@ -3254,6 +3258,14 @@ class BleManager extends GetxService {
       final pkt = TsFrame.build(header, body);
       InputSetupPayloadDebug.logBleFrame('TRANSMIT', 'access-key', pkt);
       await sendSmallDataFrame(0x1000, pkt.length, pkt);
+      if (isUsbLink && usbAccessKeyNeedsSecondWrite) {
+        await Future<void>.delayed(const Duration(milliseconds: 150));
+        if (bleProcess.isSessionAccessCodeValidationOnly &&
+            otaProcessState == OtaProcessState.sendAccessKeyPacket) {
+          InputSetupPayloadDebug.logBleFrame('TRANSMIT', 'access-key', pkt);
+          await sendSmallDataFrame(0x1000, pkt.length, pkt);
+        }
+      }
       return;
     }
 

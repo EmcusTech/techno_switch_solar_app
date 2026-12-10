@@ -7,7 +7,7 @@ import 'package:Technoswitch/utils/constants/event_log_texts.dart';
 
 /// Packed `EventLog_t`, little-endian. `data_t` ends at [event_info_text],
 /// then a 2-byte `u16_crc` of those preceding bytes. The timestamp is the
-/// 6-byte `st_date_time_t` (month 0–11, year = years since 1900).
+/// 6-byte `st_date_time_t` (month 1–12, year = years since 2000).
 class EventLogRecordParser {
   const EventLogRecordParser._();
 
@@ -139,21 +139,14 @@ class EventLogRecordParser {
         hour > 23 ||
         day < 1 ||
         day > 31 ||
-        month > 11) {
+        month < 1 ||
+        month > 12) {
       return null;
     }
     final int year = 2000 + yearSince2000;
-    final int monthNumber = month + 1;
-    final DateTime time = DateTime(
-      year,
-      monthNumber,
-      day,
-      hour,
-      minute,
-      second,
-    );
+    final DateTime time = DateTime(year, month, day, hour, minute, second);
     if (time.year != year ||
-        time.month != monthNumber ||
+        time.month != month ||
         time.day != day ||
         time.hour != hour ||
         time.minute != minute ||
