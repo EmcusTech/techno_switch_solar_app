@@ -50,8 +50,10 @@ class _NewEventLogValuesScreenState extends State<NewEventLogValuesScreen> {
     return ValueListenableBuilder<NewEventLogProgress>(
       valueListenable: widget.progress,
       builder: (context, value, _) {
-        _showNotice(value);
-        if (value.failed) return const _RetrievalFailure();
+        if (!value.failed) _showNotice(value);
+        if (value.failed) {
+          return _RetrievalFailure(message: value.notice);
+        }
         if (value.parsing) {
           return Stack(
             fit: StackFit.expand,
@@ -104,15 +106,21 @@ class _NewEventLogValuesScreenState extends State<NewEventLogValuesScreen> {
 }
 
 class _RetrievalFailure extends StatelessWidget {
-  const _RetrievalFailure();
+  const _RetrievalFailure({this.message});
+
+  final String? message;
 
   @override
   Widget build(BuildContext context) {
+    final String text =
+        message != null && message!.trim().isNotEmpty
+            ? message!.trim()
+            : StringConstants.somethingWentWrong;
     return Center(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 40),
         child: Text(
-          StringConstants.somethingWentWrong,
+          text,
           textAlign: TextAlign.center,
           style: StyleConstants.textDark16w700Style,
         ),

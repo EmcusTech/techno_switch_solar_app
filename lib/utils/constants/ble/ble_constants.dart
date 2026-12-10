@@ -250,6 +250,8 @@ class _CtrlMsgStatus {
   final int invalidCmd = 0x05;
   final int invalidPacket = 0x06;
   final int accessDenied = 0x07;
+  final int bleWorking = 0x08;
+  final int usbWorking = 0x09;
 }
 
 class _AccessKeyLevel {

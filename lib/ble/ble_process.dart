@@ -3123,8 +3123,8 @@ class BleProcess {
     final parsed = TsFrame.parse(payload);
     if (parsed.isValid &&
         payload.length > TsFrame.modeOffset &&
-        payload[TsFrame.modeOffset] == BleConstants.mode.instruction.ctrl &&
-        parsed.data.isNotEmpty) {
+        parsed.data.isNotEmpty &&
+        _ctrlStatusByte(payload[TsFrame.modeOffset], parsed.data.length)) {
       status = parsed.data[0];
     } else if (payload.length > 13 &&
         payload[10] == BleConstants.mode.instruction.ctrl) {
@@ -3134,6 +3134,13 @@ class BleProcess {
     }
 
     return _ctrlStatusMessage(status);
+  }
+
+  /// Control replies use mode `0x83`. A one-byte reply in request mode `0x03`
+  /// is the same status. Longer request-mode bodies are transfer sizes.
+  bool _ctrlStatusByte(int mode, int dataLength) {
+    if (mode == BleConstants.mode.instruction.ctrl) return true;
+    return mode == BleConstants.mode.request.ctrl && dataLength == 1;
   }
 
   String? _ctrlStatusMessage(int status) {
@@ -3149,6 +3156,12 @@ class BleProcess {
     }
     if (status == BleConstants.ctrlStatus.accessDenied) {
       return StringConstants.ctrlAccessDenied;
+    }
+    if (status == BleConstants.ctrlStatus.bleWorking) {
+      return StringConstants.ctrlBleWorking;
+    }
+    if (status == BleConstants.ctrlStatus.usbWorking) {
+      return StringConstants.ctrlUsbWorking;
     }
     return null;
   }
@@ -3195,10 +3208,15 @@ class BleProcess {
                     BleConstants.command.transferSystemConfigDownload ||
                 _bulkTransferKind ==
                     BleConstants.command.transferSystemConfigUpload));
+    final bool eventLogTransfer =
+        newEventLogPhase != NewEventLogPhase.idle &&
+        _bulkTransferKind == BleConstants.command.transferEventLog;
     if (firmwareTransfer) {
       _failFirmwareUpgrade(message);
     } else if (configTransfer) {
       _failSystemConfigTransfer(message);
+    } else if (eventLogTransfer) {
+      _abortNewEventLogFetch(message: message);
     } else {
       resetProcessState();
       bleManager.otaProcessState = OtaProcessState.notInUse;
@@ -4648,7 +4666,18 @@ class BleProcess {
 
   Future<void> _handleSystemConfigDownloadStart(BleRxFrame rx) async {
     final parsed = TsFrame.parse(rx.payload);
-    if (!parsed.isValid || parsed.data.length < 2) return;
+    if (!parsed.isValid) return;
+    final String? reject = _ctrlStatusError(rx.payload);
+    if (reject != null) {
+      InputSetupPayloadDebug.logBleFrame(
+        'RECEIVE',
+        'system-config-download-start $reject',
+        rx.payload,
+      );
+      _failSystemConfigTransfer(reject);
+      return;
+    }
+    if (parsed.data.length < 2) return;
 
     // Four-byte replies are the old info layout: chunk count, then byte size.
     // The fetch length is that byte size. A two-byte reply is the size alone.
@@ -5071,7 +5100,18 @@ class BleProcess {
       return;
     }
     final parsed = TsFrame.parse(rx.payload);
-    if (!parsed.isValid || parsed.data.length < 2) return;
+    if (!parsed.isValid) return;
+    final String? reject = _ctrlStatusError(rx.payload);
+    if (reject != null) {
+      InputSetupPayloadDebug.logBleFrame(
+        'RECEIVE',
+        'event-log-start $reject',
+        rx.payload,
+      );
+      _abortNewEventLogFetch(message: reject);
+      return;
+    }
+    if (parsed.data.length < 2) return;
 
     newEventLogCount = parsed.data[0] | (parsed.data[1] << 8);
     if (bleManager.negotiatedAttMtu <= BLE_ATT_HEADER_SIZE) {
@@ -5285,7 +5325,7 @@ class BleProcess {
     _abortNewEventLogFetch();
   }
 
-  void _abortNewEventLogFetch() {
+  void _abortNewEventLogFetch({String? message}) {
     newEventLogPhase = NewEventLogPhase.idle;
     _newEventLogFetchOutstanding = false;
     _newEventLogTimer?.cancel();
@@ -5296,12 +5336,20 @@ class BleProcess {
     onNewEventLogsReady = null;
     _newEventLogRawRecords.clear();
     _newEventLogFinishing = false;
+    final String? notice = message?.trim();
+    if (notice != null && notice.isNotEmpty) {
+      processDesc.value = notice;
+      _newEventLogNoticeId += 1;
+      _newEventLogNotice = notice;
+    }
     final int percent = newEventLogProgress.value.percent;
     newEventLogProgress.value = NewEventLogProgress(
       percent: percent,
       logs: List<LogModel>.from(newEventLogsReceived),
       done: false,
       failed: true,
+      noticeId: _newEventLogNoticeId,
+      notice: _newEventLogNotice,
     );
   }
 

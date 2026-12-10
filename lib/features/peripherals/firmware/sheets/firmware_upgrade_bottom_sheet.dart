@@ -1100,17 +1100,22 @@ class _FirmwareUpgradeBottomSheetState
     final isSuccess =
         _controller.downloadingStatus.value == fw.DownloadStatus.completed;
     final bool accessDenied = _isAccessDeniedError(_errorMessage);
+    final bool otherLink = _isOtherLinkTransferError(_errorMessage);
     final String title =
         isSuccess
             ? StringConstants.strf910c9ffFailed
             : accessDenied
             ? StringConstants.ctrlAccessDenied
+            : otherLink
+            ? _errorMessage!
             : StringConstants.failedLabel;
     final String subtitle =
         isSuccess
             ? "Your firmware has been successfully uploaded and ready to be upgraded."
             : accessDenied
             ? StringConstants.ctrlAccessDeniedDueToLevel2
+            : otherLink
+            ? ''
             : (_errorMessage ?? StringConstants.firmwareUpgradeFailed);
 
     return LayoutBuilder(
@@ -1149,14 +1154,15 @@ class _FirmwareUpgradeBottomSheetState
                     ),
                     textAlign: TextAlign.center,
                   ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 120),
-                    child: Text(
-                      subtitle,
-                      style: StyleConstants.textDisabled14w400Style,
-                      textAlign: TextAlign.center,
+                  if (subtitle.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 120),
+                      child: Text(
+                        subtitle,
+                        style: StyleConstants.textDisabled14w400Style,
+                        textAlign: TextAlign.center,
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -1697,6 +1703,14 @@ class _FirmwareUpgradeBottomSheetState
         message.contains(StringConstants.ctrlAccessDenied);
   }
 
+  static bool _isOtherLinkTransferError(String? message) {
+    if (message == null || message.isEmpty) return false;
+    return message == StringConstants.ctrlBleWorking ||
+        message == StringConstants.ctrlUsbWorking ||
+        message.contains(StringConstants.ctrlBleWorking) ||
+        message.contains(StringConstants.ctrlUsbWorking);
+  }
+
   static String _firmwareSendErrorMessage(Object error) {
     String text = '$error';
     const String exceptionPrefix = 'Exception: ';
@@ -1705,6 +1719,14 @@ class _FirmwareUpgradeBottomSheetState
     }
     if (_isAccessDeniedError(text)) {
       return StringConstants.ctrlAccessDenied;
+    }
+    if (text == StringConstants.ctrlBleWorking ||
+        text.contains(StringConstants.ctrlBleWorking)) {
+      return StringConstants.ctrlBleWorking;
+    }
+    if (text == StringConstants.ctrlUsbWorking ||
+        text.contains(StringConstants.ctrlUsbWorking)) {
+      return StringConstants.ctrlUsbWorking;
     }
     return '${StringConstants.errorSendingPacketsPrefix}$text';
   }

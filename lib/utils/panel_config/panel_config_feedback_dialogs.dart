@@ -240,6 +240,11 @@ void showPanelSaveSuccessDialog(
   );
 }
 
+bool isOtherLinkTransferMessage(String message) {
+  return message == StringConstants.ctrlBleWorking ||
+      message == StringConstants.ctrlUsbWorking;
+}
+
 void showPanelAccessDeniedDialog(
   BuildContext context, {
   int sessionAccessLevel = 0,
@@ -294,22 +299,68 @@ void showPanelAccessDeniedDialog(
   );
 }
 
+void showOtherLinkTransferDialog(BuildContext context, String message) {
+  showDialog(
+    context: context,
+    barrierDismissible: false,
+    builder: (dialogContext) {
+      Future.delayed(const Duration(seconds: 2), () {
+        if (dialogContext.mounted) {
+          Navigator.of(dialogContext, rootNavigator: true).pop();
+        }
+      });
+      return PanelConfigDialogFrame(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(
+                color: ColorConstants.errorIconBackground,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.close,
+                color: ColorConstants.errorPink,
+                size: 32,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              message,
+              style: StyleConstants.textDark20w700Style,
+              textAlign: TextAlign.center,
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
+
 void dismissPanelConfigProgressOnFailure({
   required BuildContext dialogContext,
   required BuildContext hostContext,
   required bool Function() isHostMounted,
   required BleProcess bleProcess,
 }) {
-  final bool accessDenied =
-      bleProcess.processDesc.value == StringConstants.ctrlAccessDenied;
+  final String message = bleProcess.processDesc.value;
+  final bool accessDenied = message == StringConstants.ctrlAccessDenied;
+  final bool otherLink = isOtherLinkTransferMessage(message);
   bleProcess.maxOtherPacketsRetriesReached.value = false;
   if (!dialogContext.mounted) return;
   Navigator.of(dialogContext, rootNavigator: true).pop();
-  if (!accessDenied || !isHostMounted()) return;
-  showPanelAccessDeniedDialog(
-    hostContext,
-    sessionAccessLevel: bleProcess.sessionAccessLevel.value,
-  );
+  if (!isHostMounted()) return;
+  if (accessDenied) {
+    showPanelAccessDeniedDialog(
+      hostContext,
+      sessionAccessLevel: bleProcess.sessionAccessLevel.value,
+    );
+    return;
+  }
+  if (otherLink) showOtherLinkTransferDialog(hostContext, message);
 }
 
 void showPanelDownloadSuccessDialog(BuildContext context, String message) {

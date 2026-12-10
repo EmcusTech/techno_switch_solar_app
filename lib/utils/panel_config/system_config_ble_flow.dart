@@ -164,8 +164,9 @@ class _SystemConfigBleProgressDialogState
   void _onFailed() {
     if (!mounted || _finished) return;
     if (!widget.bleProcess.maxOtherPacketsRetriesReached.value) return;
-    if (widget.bleProcess.processDesc.value ==
-        StringConstants.ctrlAccessDenied) {
+    final String message = widget.bleProcess.processDesc.value;
+    if (message == StringConstants.ctrlAccessDenied ||
+        isOtherLinkTransferMessage(message)) {
       _finished = true;
       widget.onFailed();
       return;
