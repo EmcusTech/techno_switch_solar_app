@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:Technoswitch/ble/ble_process.dart';
+import 'package:Technoswitch/models/adc_domain_values_model.dart';
 import 'package:Technoswitch/features/peripherals/diagnostics/controllers/diagnostic_info_controller.dart';
 import 'package:Technoswitch/widgets/common/diagnostic_voltage_tile.dart';
 import 'package:Technoswitch/utils/constants/asset_constants.dart';
@@ -103,20 +104,7 @@ DiagnosticBandCounts countDiagnosticBands(Iterable<double> voltages) {
 }
 
 List<ValueNotifier<double>> allDiagnosticAdcNotifiers(BleProcess process) {
-  return [
-    process.sounderOneAdcValue,
-    process.sounderTwoAdcValue,
-    process.sounderThreeAdcValue,
-    process.vauxAdcValue,
-    process.vinAdcValue,
-    process.dischargeAdcValue,
-    process.progInputAdcValue,
-    process.holdInputAdcValue,
-    process.zone1AdcValue,
-    process.zone2AdcValue,
-    process.zone3AdcValue,
-    process.earthAdcValue,
-  ];
+  return process.adcSenseValues;
 }
 
 List<double> allDiagnosticAdcValues(BleProcess process) {
@@ -229,79 +217,20 @@ class _DiagnosticInfoBottomSheetState extends State<DiagnosticInfoBottomSheet> {
                                 _diagnosticSummaryRow(p),
                                 const SizedBox(height: 16),
                                 _section(
-                                  title: StringConstants.sounders,
-                                  isLive: p.isAdcSetupFetchCommandActive,
-                                  diagnosticSectionType:
-                                      DiagnosticSectionType.sounder,
-                                  items: [
-                                    _VoltRef('SND 1', p.sounderOneAdcValue),
-                                    _VoltRef(
-                                      StringConstants.snd2,
-                                      p.sounderTwoAdcValue,
-                                    ),
-                                    _VoltRef(
-                                      StringConstants.snd3,
-                                      p.sounderThreeAdcValue,
-                                    ),
-                                  ],
-                                ),
-                                _section(
-                                  title: StringConstants.power,
-                                  isLive: p.isAdcSetupFetchCommandActive,
-                                  diagnosticSectionType:
-                                      DiagnosticSectionType.power,
-                                  items: [
-                                    _VoltRef('Vaux', p.vauxAdcValue),
-                                    _VoltRef(
-                                      StringConstants.vin,
-                                      p.vinAdcValue,
-                                    ),
-                                    _VoltRef(
-                                      StringConstants.ext,
-                                      p.dischargeAdcValue,
-                                    ),
-                                  ],
-                                ),
-                                _section(
-                                  title: StringConstants.inputs,
-                                  isLive: p.isAdcSetupFetchCommandActive,
-                                  diagnosticSectionType:
-                                      DiagnosticSectionType.input,
-                                  items: [
-                                    _VoltRef('Prog In', p.progInputAdcValue),
-                                    _VoltRef(
-                                      StringConstants.holdIn,
-                                      p.holdInputAdcValue,
-                                    ),
-                                  ],
-                                ),
-                                _section(
-                                  title: StringConstants.zones,
-                                  isLive: p.isAdcSetupFetchCommandActive,
-                                  diagnosticSectionType:
-                                      DiagnosticSectionType.zone,
-                                  items: [
-                                    _VoltRef('Zone 1', p.zone1AdcValue),
-                                    _VoltRef(
-                                      StringConstants.zone22,
-                                      p.zone2AdcValue,
-                                    ),
-                                    _VoltRef(
-                                      StringConstants.zone32,
-                                      p.zone3AdcValue,
-                                    ),
-                                  ],
-                                ),
-                                _section(
-                                  title: StringConstants.other,
+                                  title: StringConstants.diagnostics,
                                   isLive: p.isAdcSetupFetchCommandActive,
                                   diagnosticSectionType:
                                       DiagnosticSectionType.other,
                                   items: [
-                                    _VoltRef(
-                                      StringConstants.earth,
-                                      p.earthAdcValue,
-                                    ),
+                                    for (
+                                      var index = 0;
+                                      index < AdcValues.labels.length;
+                                      index++
+                                    )
+                                      _VoltRef(
+                                        AdcValues.labels[index],
+                                        p.adcSenseValues[index],
+                                      ),
                                   ],
                                 ),
                               ],

@@ -1,53 +1,44 @@
 import 'package:Technoswitch/models/adc_input_model.dart';
 import 'package:Technoswitch/utils/constants/string_constants.dart';
 
+/// Sense channels in payload-index order.
 class AdcValues {
-  final double sounder1;
-  final double sounder2;
-  final double sounder3;
-  final double discharge;
-  final double vaux;
-  final double vin;
-  final double progInput;
-  final double holdInput;
-  final double zone1;
-  final double zone2;
-  final double zone3;
-  final double earth;
+  static const List<String> labels = [
+    'VIN_SENSE',
+    'VAUX_SENSE',
+    'SND1_SENSE',
+    'SND2_SENSE',
+    'SND3_SENSE',
+    'ZONE1_SENSE',
+    'ZONE2_SENSE',
+    'ZONE3_SENSE',
+    'DISCH_SENSE',
+    'EARTH_SENSE',
+    'WD_RESET',
+    'BATTERY_SENSE',
+    'SUPPLY_SENSE',
+    'INP2_SENSE',
+    'INP1_SENSE',
+  ];
 
-  const AdcValues({
-    required this.sounder1,
-    required this.sounder2,
-    required this.sounder3,
-    required this.discharge,
-    required this.vaux,
-    required this.vin,
-    required this.progInput,
-    required this.holdInput,
-    required this.zone1,
-    required this.zone2,
-    required this.zone3,
-    required this.earth,
-  });
+  final List<double> values;
+
+  const AdcValues(this.values);
 
   factory AdcValues.fromList(List<AdcInputModel> data) {
-    if (data.length < 12) {
+    if (data.length < labels.length) {
       throw Exception(StringConstants.notEnoughADCValues);
     }
 
-    return AdcValues(
-      sounder1: data[0].value,
-      sounder2: data[1].value,
-      sounder3: data[2].value,
-      discharge: data[3].value,
-      vaux: data[4].value,
-      vin: data[5].value,
-      progInput: data[6].value,
-      holdInput: data[7].value,
-      zone1: data[8].value,
-      zone2: data[9].value,
-      zone3: data[10].value,
-      earth: data[11].value,
-    );
+    return AdcValues([
+      for (var index = 0; index < labels.length; index++) data[index].value,
+    ]);
+  }
+
+  Map<String, double> toCache() {
+    return {
+      for (var index = 0; index < labels.length; index++)
+        labels[index]: values[index],
+    };
   }
 }

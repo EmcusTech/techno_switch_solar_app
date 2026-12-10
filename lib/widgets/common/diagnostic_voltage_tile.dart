@@ -66,17 +66,20 @@ class DiagnosticVoltageTile extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: StyleConstants.black10w500Style.copyWith(
-                                color: _textMuted,
-                                height: 1.2,
+                            Expanded(
+                              child: Text(
+                                label,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: StyleConstants.black10w500Style.copyWith(
+                                  color: _textMuted,
+                                  height: 1.2,
+                                ),
                               ),
                             ),
-                            Spacer(),
+                            const SizedBox(width: 4),
                             statusBadgeIcon(band, isLive: live),
                           ],
                         ),

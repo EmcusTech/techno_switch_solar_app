@@ -1,5 +1,5 @@
 import 'package:Technoswitch/features/peripherals/shared/controllers/peripheral_mode_controller.dart';
-import 'package:Technoswitch/utils/constants/string_constants.dart';
+import 'package:Technoswitch/models/adc_domain_values_model.dart';
 import 'package:Technoswitch/utils/storage/peripheral_setup_cache.dart';
 
 /// Controller for the read-only Diagnostic (live ADC) bottom sheet.
@@ -26,26 +26,11 @@ class DiagnosticInfoController extends PeripheralModeController {
   @override
   void applyCachedData(Map<String, dynamic> data) {
     if (manager == null) return;
-    final process = manager!.bleProcess;
-    process.sounderOneAdcValue.value =
-        (data[StringConstants.sounder1] as num?)?.toDouble() ?? 0;
-    process.sounderTwoAdcValue.value =
-        (data[StringConstants.sounder2] as num?)?.toDouble() ?? 0;
-    process.sounderThreeAdcValue.value =
-        (data[StringConstants.sounder3] as num?)?.toDouble() ?? 0;
-    process.dischargeAdcValue.value =
-        (data['discharge'] as num?)?.toDouble() ?? 0;
-    process.vauxAdcValue.value = (data['vaux'] as num?)?.toDouble() ?? 0;
-    process.vinAdcValue.value = (data['vin'] as num?)?.toDouble() ?? 0;
-    process.progInputAdcValue.value =
-        (data[StringConstants.proginput] as num?)?.toDouble() ?? 0;
-    process.holdInputAdcValue.value =
-        (data['holdInput'] as num?)?.toDouble() ?? 0;
-    process.zone1AdcValue.value =
-        (data[StringConstants.zone12] as num?)?.toDouble() ?? 0;
-    process.zone2AdcValue.value = (data['zone2'] as num?)?.toDouble() ?? 0;
-    process.zone3AdcValue.value = (data['zone3'] as num?)?.toDouble() ?? 0;
-    process.earthAdcValue.value = (data['earth'] as num?)?.toDouble() ?? 0;
+    final senses = manager!.bleProcess.adcSenseValues;
+    for (var index = 0; index < AdcValues.labels.length; index++) {
+      senses[index].value =
+          (data[AdcValues.labels[index]] as num?)?.toDouble() ?? 0;
+    }
   }
 
   @override

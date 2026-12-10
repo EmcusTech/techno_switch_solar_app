@@ -1,52 +1,33 @@
 import 'dart:typed_data';
 
+import 'package:Technoswitch/models/adc_domain_values_model.dart';
 import 'package:Technoswitch/models/adc_input_model.dart';
 import 'package:Technoswitch/utils/constants/string_constants.dart';
 
 class AdcParser {
-  static const int commandIndex = 12;
   static const int command = 0x09;
+  static const int valueLength = 4;
 
-  static List<AdcInputModel> parse(List<int> bytes) {
-    final data = ByteData.sublistView(Uint8List.fromList(bytes));
-
-    if (bytes.length < 20) {
-      throw Exception(StringConstants.invalidPayload);
+  /// Reads the 15 sense values from the Techno Switch command data.
+  /// Index 0 is VIN_SENSE. Each value is a little-endian float.
+  static List<AdcInputModel> parseCommandData(List<int> commandData) {
+    final int needed = AdcValues.labels.length * valueLength;
+    if (commandData.length < needed) {
+      throw Exception(StringConstants.notEnoughADCValues);
     }
 
-    if (bytes[commandIndex] != command) {
-      throw Exception(StringConstants.invalidADCResponse);
-    }
+    final data = ByteData.sublistView(Uint8List.fromList(commandData));
+    final results = <AdcInputModel>[];
 
-    final start = commandIndex - 6;
-
-    final adcInputs = bytes[start + 7];
-    final valueType = bytes[start + 9];
-
-    final baseOffset = start + 10;
-
-    List<AdcInputModel> results = [];
-
-    for (int i = 0; i < adcInputs; i++) {
-      final offset = baseOffset + (i * 8);
-
-      if (offset + 8 > bytes.length) break;
-
-      final raw = data.getUint32(offset, Endian.big);
-      final value = raw / 1000000.0;
-
-      final fraction = data.getUint8(offset + 4);
-      final unit = data.getUint8(offset + 5);
-      final count = data.getUint16(offset + 6, Endian.big);
-
+    for (var index = 0; index < AdcValues.labels.length; index++) {
       results.add(
         AdcInputModel(
-          index: i,
-          value: value,
-          fraction: fraction,
-          unit: unit,
-          count: count,
-          valueType: valueType,
+          index: index,
+          value: data.getFloat32(index * valueLength, Endian.little),
+          fraction: 0,
+          unit: 0,
+          count: 0,
+          valueType: 0,
         ),
       );
     }

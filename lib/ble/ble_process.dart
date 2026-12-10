@@ -947,18 +947,12 @@ class BleProcess {
   final ValueNotifier<bool> isAdcSetupFetchCommandActive = ValueNotifier<bool>(
     false,
   );
-  final ValueNotifier<double> sounderOneAdcValue = ValueNotifier<double>(0);
-  final ValueNotifier<double> sounderTwoAdcValue = ValueNotifier<double>(0);
-  final ValueNotifier<double> sounderThreeAdcValue = ValueNotifier<double>(0);
-  final ValueNotifier<double> dischargeAdcValue = ValueNotifier<double>(0);
-  final ValueNotifier<double> vauxAdcValue = ValueNotifier<double>(0);
-  final ValueNotifier<double> vinAdcValue = ValueNotifier<double>(0);
-  final ValueNotifier<double> progInputAdcValue = ValueNotifier<double>(0);
-  final ValueNotifier<double> holdInputAdcValue = ValueNotifier<double>(0);
-  final ValueNotifier<double> zone1AdcValue = ValueNotifier<double>(0);
-  final ValueNotifier<double> zone2AdcValue = ValueNotifier<double>(0);
-  final ValueNotifier<double> zone3AdcValue = ValueNotifier<double>(0);
-  final ValueNotifier<double> earthAdcValue = ValueNotifier<double>(0);
+
+  /// Live diagnostic readings in [AdcValues.labels] order.
+  final List<ValueNotifier<double>> adcSenseValues = List.generate(
+    AdcValues.labels.length,
+    (_) => ValueNotifier<double>(0),
+  );
 
   final ValueNotifier<bool> isNetworkPacketProcess = ValueNotifier<bool>(true);
   final ValueNotifier<String> receivedPanelName = ValueNotifier<String>("");
@@ -1547,12 +1541,6 @@ class BleProcess {
           processDesc.value = StringConstants.applyingGeneralModuleTimeOut;
           startRxTimeout();
           await bleManager.sendPanelPropertiesSetupApplyCmdPkt();
-        } else if (isAdcSetupFetchCommandActive.value) {
-          bleManager.otaProcessState = OtaProcessState.sendAdcSetupFetchCmdPkt;
-          checkForAccessKeyCmdRsp = 0;
-          processDesc.value = StringConstants.downloadingAdcSetup;
-          startRxTimeout();
-          await bleManager.sendDiagnosticsSetupFetchCmdPkt();
         } else if (isEventLogRetrievalFetchCommandActive.value) {
           bleManager.otaProcessState = OtaProcessState.sendStopCntrlCmdPkt;
           checkForAccessKeyCmdRsp = 0;
@@ -1609,13 +1597,29 @@ class BleProcess {
     }
 
     if (checkForAdcSetupFetchRes == 1) {
-      if (rx.payload[12] == 0x09) {
+      InputSetupPayloadDebug.logBleFrame(
+        'RECEIVE',
+        'diagnostics-fetch-response',
+        rx.payload,
+      );
+      final parsed = TsFrame.parse(rx.payload);
+      final bool isDiagnostics =
+          rx.payload.length > TsFrame.commandOffset &&
+          rx.payload[TsFrame.commandOffset] ==
+              BleConstants.command.diagnosticsSetupFetch;
+      if (isDiagnostics && parsed.isValid) {
         isAccessKeyValid.value = true;
         try {
-          final parsed = AdcParser.parse(rx.payload);
-          final adc = AdcValues.fromList(parsed);
+          final readings = AdcParser.parseCommandData(parsed.data);
+          final adc = AdcValues.fromList(readings);
           updateNotifiers(adc);
-        } catch (_) {}
+        } catch (error) {
+          print(
+            'TX/RX: RECEIVE: diagnostics-fetch-response rejected '
+            'packet (${rx.payload.length} bytes) '
+            'dataLength=${parsed.dataLength} error=$error',
+          );
+        }
 
         if (!isAdcSetupFetchCommandActive.value) {
           bleManager.otaProcessState = OtaProcessState.notInUse;
@@ -1627,8 +1631,16 @@ class BleProcess {
           await bleManager.sendDiagnosticsSetupFetchCmdPkt();
         }
       } else {
+        print(
+          'TX/RX: RECEIVE: diagnostics-fetch-response rejected '
+          'packet (${rx.payload.length} bytes) '
+          'commandOk=$isDiagnostics '
+          'dataLength=${parsed.dataLength} '
+          'lengthOk=${parsed.lengthMatches} '
+          'checksumOk=${parsed.checksumMatches} '
+          'eotOk=${parsed.eotMatches}',
+        );
         startRxTimeout();
-        await bleManager.sendPollPacket();
       }
     }
 
@@ -2494,18 +2506,9 @@ class BleProcess {
   }
 
   void updateNotifiers(AdcValues adc) {
-    setIfChanged(sounderOneAdcValue, adc.sounder1);
-    setIfChanged(sounderTwoAdcValue, adc.sounder2);
-    setIfChanged(sounderThreeAdcValue, adc.sounder3);
-    setIfChanged(dischargeAdcValue, adc.discharge);
-    setIfChanged(vauxAdcValue, adc.vaux);
-    setIfChanged(vinAdcValue, adc.vin);
-    setIfChanged(progInputAdcValue, adc.progInput);
-    setIfChanged(holdInputAdcValue, adc.holdInput);
-    setIfChanged(zone1AdcValue, adc.zone1);
-    setIfChanged(zone2AdcValue, adc.zone2);
-    setIfChanged(zone3AdcValue, adc.zone3);
-    setIfChanged(earthAdcValue, adc.earth);
+    for (var index = 0; index < AdcValues.labels.length; index++) {
+      setIfChanged(adcSenseValues[index], adc.values[index]);
+    }
     _persistDiagnosticCache(adc);
   }
 
@@ -2513,20 +2516,7 @@ class BleProcess {
     final id =
         bleManager.selectedDevice?.id ?? bleManager.connectedDeviceId.value;
     if (id.isEmpty) return;
-    PeripheralSetupCache.saveDiagnosticSetup(id, {
-      'sounder1': adc.sounder1,
-      'sounder2': adc.sounder2,
-      'sounder3': adc.sounder3,
-      'discharge': adc.discharge,
-      'vaux': adc.vaux,
-      'vin': adc.vin,
-      'progInput': adc.progInput,
-      'holdInput': adc.holdInput,
-      'zone1': adc.zone1,
-      'zone2': adc.zone2,
-      'zone3': adc.zone3,
-      'earth': adc.earth,
-    });
+    PeripheralSetupCache.saveDiagnosticSetup(id, adc.toCache());
   }
 
   /// Sends command `0x0F` with payload 1 in request setup mode, then listens
@@ -5661,6 +5651,17 @@ class BleProcess {
       return;
     }
 
+    if (isAdcSetupFetchCommandActive.value) {
+      isAdcSetupFetchCommandActive.value = false;
+      checkForAdcSetupFetchRes = 0;
+      cancelRxTimeout();
+      cancelOperationDeadline();
+      bleManager.otaProcessState = OtaProcessState.notInUse;
+      processDesc.value = StringConstants.deviceNotResponding;
+      maxOtherPacketsRetriesReached.value = true;
+      return;
+    }
+
     if (isAccessCodeSetupFetchCommandActive.value ||
         isAccessCodeSetupApplyCommandActive.value) {
       isAccessCodeSetupFetchCommandActive.value = false;
@@ -5818,6 +5819,7 @@ class BleProcess {
         case OtaProcessState.sendLiveEventsRetrievalFetchCmdPkt:
           break;
         case OtaProcessState.sendAdcSetupFetchCmdPkt:
+          await bleManager.sendDiagnosticsSetupFetchCmdPkt();
           break;
       }
       startRxTimeout();

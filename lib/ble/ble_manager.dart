@@ -2074,8 +2074,12 @@ class BleManager extends GetxService {
 
     bleCurrentState = BleStates.SEND_ADC_SETUP_CMD_FETCH_PACKET;
     bleStateMachineState = BleStates.SEND_ADC_SETUP_CMD_FETCH_PACKET;
-    bleProcess.startOtherPacketsRxTimeout(timeout: const Duration(seconds: 5));
-    Get.find<BleLogController>().sendNetworkPacket();
+    otaProcessState = OtaProcessState.sendAdcSetupFetchCmdPkt;
+    bleProcess.isNetworkPacketProcess.value = false;
+    bleProcess.checkForAdcSetupFetchRes = 1;
+    bleProcess.processDesc.value = StringConstants.downloadingAdcSetup;
+    bleProcess.startRxTimeout();
+    await sendDiagnosticsSetupFetchCmdPkt();
   }
 
   Future<void> safeDisconnect() async {
@@ -2977,10 +2981,12 @@ class BleManager extends GetxService {
         } else if (currentOperationMode == BleOperationMode.adcSetupFetch) {
           bleCurrentState = BleStates.SEND_ADC_SETUP_CMD_FETCH_PACKET;
           bleStateMachineState = BleStates.SEND_ADC_SETUP_CMD_FETCH_PACKET;
-          bleProcess.startOtherPacketsRxTimeout(
-            timeout: const Duration(seconds: 5),
-          );
-          Get.find<BleLogController>().sendNetworkPacket();
+          otaProcessState = OtaProcessState.sendAdcSetupFetchCmdPkt;
+          bleProcess.isNetworkPacketProcess.value = false;
+          bleProcess.checkForAdcSetupFetchRes = 1;
+          bleProcess.processDesc.value = StringConstants.downloadingAdcSetup;
+          bleProcess.startRxTimeout();
+          await sendDiagnosticsSetupFetchCmdPkt();
         }
       }
     } else {
@@ -5396,27 +5402,13 @@ class BleManager extends GetxService {
   }
 
   Future<void> sendDiagnosticsSetupFetchCmdPkt() async {
-    Uint8List u8Pkt = Uint8List(216);
+    final u8Pkt = _buildTsSetup(
+      mode: BleConstants.mode.request.module,
+      command: BleConstants.command.diagnosticsSetupFetch,
+    );
 
-    u8TxPktCnt += 1;
+    InputSetupPayloadDebug.logBleFrame('TRANSMIT', 'diagnostics-fetch', u8Pkt);
 
-    u8Pkt[0] = BleConstants.sot;
-    u8Pkt[1] = BleConstants.des;
-    u8Pkt[2] = BleConstants.ori;
-    u8Pkt[3] = BleConstants.type.nrm;
-    u8Pkt[4] = u8TxPktCnt & BleConstants.base;
-    u8Pkt[5] = u8RxPktCnt & BleConstants.base;
-    u8Pkt[6] = BleConstants.network.radio;
-    u8Pkt[10] = BleConstants.mode.request.module;
-    u8Pkt[11] = BleConstants.socket.radio;
-    u8Pkt[12] = BleConstants.command.diagnosticsSetupFetch;
-
-    int checksum = toolsFletcherChecksum(u8Pkt.sublist(0, 213));
-
-    u8Pkt[213] = (checksum >> 8) & BleConstants.base;
-    u8Pkt[214] = checksum & BleConstants.base;
-    u8Pkt[215] = BleConstants.eot;
-
-    await sendSmallDataFrame(0x1000, 216, u8Pkt);
+    await sendSmallDataFrame(0x1000, u8Pkt.length, u8Pkt);
   }
 }
