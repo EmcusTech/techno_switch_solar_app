@@ -32,6 +32,8 @@ abstract final class BleConstants {
   static const mode = _BleMode();
   static const socket = _BleSocket();
   static const command = _BleCommand();
+  static const engineeringMajor = _EngineeringMajorCommand();
+  static const engineeringTest = _EngineeringTestCommand();
   static const ctrlStatus = _CtrlMsgStatus();
   static const accessKeyLevel = _AccessKeyLevel();
   static const firmware = _BleFirmware();
@@ -172,6 +174,9 @@ class _BleCommand {
   final int moduleId = 0x01;
   final int ctrlAcces = 0x04;
   final int ctrlResEventReport = 0x0B;
+
+  /// `enCMD_CNTRL_ENGINEERING_MODE`.
+  final int engineeringMode = 0x10;
   final int bleJump = 0x1002;
   final int startFirmware = 0x1001;
   final int sendFirmware = 0x1002;
@@ -252,6 +257,27 @@ class _CtrlMsgStatus {
   final int accessDenied = 0x07;
   final int bleWorking = 0x08;
   final int usbWorking = 0x09;
+}
+
+/// First engineering-mode payload byte. Categories that are not declared yet stay 0.
+class _EngineeringMajorCommand {
+  const _EngineeringMajorCommand();
+
+  final int testMode = 0x01;
+  final int restartPanel = 0x00;
+  final int defaultConfig = 0x00;
+  final int eraseEventLogs = 0x00;
+}
+
+/// Second engineering-mode payload byte for test mode. Categories that are not declared yet stay 0.
+class _EngineeringTestCommand {
+  const _EngineeringTestCommand();
+
+  final int led = 0x01;
+  final int keypad = 0x00;
+  final int buzzer = 0x00;
+  final int relay = 0x00;
+  final int sounder = 0x00;
 }
 
 class _AccessKeyLevel {

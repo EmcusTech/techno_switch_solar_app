@@ -187,6 +187,8 @@ class BleProcess {
   void Function(int sent, int total)? _firmwareProgress;
   Completer<void>? _firmwareCompleteCompleter;
   Timer? _firmwareCompleteTimer;
+  Completer<void>? _ledTestCompleter;
+  Timer? _ledTestTimer;
 
   DateTime? logStartingTime;
   DateTime? logEndTime;
@@ -1001,6 +1003,7 @@ class BleProcess {
 
   Future<void> bleRxFrameProcess(BleRxFrame rx) async {
     if (_takeFirmwareCompleteResponse(rx)) return;
+    if (_takeLedTestResponse(rx)) return;
 
     if (liveEventPhase != LiveEventPhase.idle) {
       await _handleLiveEventFrame(rx);
@@ -4592,6 +4595,101 @@ class BleProcess {
       return parsed.isValid ? null : StringConstants.ctrlInvalidPacket;
     }
     return _ctrlStatusMessage(status);
+  }
+
+  /// Sends the LED test command and completes when the panel replies.
+  /// The panel blinks after that reply. The observation is not sent back.
+  Future<void> startLedTest() {
+    if (!bleManager.isConnected) {
+      return Future<void>.error(Exception(StringConstants.deviceNotConnected));
+    }
+    if (_ledTestCompleter != null) {
+      _finishLedTest(error: StringConstants.deviceNotResponding);
+    }
+    final Completer<void> completer = Completer<void>();
+    _ledTestCompleter = completer;
+    _ledTestTimer = Timer(const Duration(minutes: 5), () {
+      _finishLedTest(error: StringConstants.deviceNotResponding);
+    });
+    unawaited(_sendLedTest(completer));
+    return completer.future;
+  }
+
+  /// Drops a LED test wait. A later reply is ignored.
+  void cancelLedTest() {
+    _ledTestTimer?.cancel();
+    _ledTestTimer = null;
+    final Completer<void>? pending = _ledTestCompleter;
+    _ledTestCompleter = null;
+    if (pending != null && !pending.isCompleted) {
+      pending.completeError(Exception(StringConstants.deviceNotResponding));
+    }
+  }
+
+  Future<void> _sendLedTest(Completer<void> completer) async {
+    try {
+      await bleManager.sendLedTestPkt();
+    } catch (error) {
+      if (identical(_ledTestCompleter, completer)) {
+        _finishLedTest(error: '$error');
+      }
+    }
+  }
+
+  bool _takeLedTestResponse(BleRxFrame rx) {
+    if (_ledTestCompleter == null || !_isLedTestCtrlReply(rx.payload)) {
+      return false;
+    }
+    InputSetupPayloadDebug.logBleFrame('RECEIVE', 'led-test', rx.payload);
+    if (rx.payload.length > 4) {
+      bleManager.u8RxPktCnt = rx.payload[4];
+    }
+    _finishLedTest(error: _ctrlStatusError(rx.payload));
+    return true;
+  }
+
+  /// The panel answers engineering mode with a control message, not an echo
+  /// of command `0x10` and the test payload. Ack finishes the wait. A control
+  /// failure status is reported on the ready card.
+  bool _isLedTestCtrlReply(List<int> payload) {
+    final int mode = BleConstants.mode.instruction.ctrl;
+    final bool instructionCtrl =
+        (payload.length > TsFrame.modeOffset &&
+            payload[TsFrame.modeOffset] == mode) ||
+        (payload.length > 10 && payload[10] == mode);
+    if (!instructionCtrl) return false;
+    final parsed = TsFrame.parse(payload);
+    if (parsed.isValid && parsed.data.isNotEmpty) {
+      return _isCtrlStatusValue(parsed.data[0]);
+    }
+    if (payload.length > TsFrame.commandOffset &&
+        _isCtrlStatusValue(payload[TsFrame.commandOffset])) {
+      return true;
+    }
+    return payload.length > 12 && _isCtrlStatusValue(payload[12]);
+  }
+
+  bool _isCtrlStatusValue(int status) {
+    return status == BleConstants.ctrlStatus.ack ||
+        status == BleConstants.ctrlStatus.invalidKey ||
+        status == BleConstants.ctrlStatus.invalidCmd ||
+        status == BleConstants.ctrlStatus.invalidPacket ||
+        status == BleConstants.ctrlStatus.accessDenied ||
+        status == BleConstants.ctrlStatus.bleWorking ||
+        status == BleConstants.ctrlStatus.usbWorking;
+  }
+
+  void _finishLedTest({String? error}) {
+    _ledTestTimer?.cancel();
+    _ledTestTimer = null;
+    final Completer<void>? pending = _ledTestCompleter;
+    _ledTestCompleter = null;
+    if (pending == null || pending.isCompleted) return;
+    if (error == null) {
+      pending.complete();
+    } else {
+      pending.completeError(Exception(error));
+    }
   }
 
   void _finishFirmwareComplete({String? error}) {

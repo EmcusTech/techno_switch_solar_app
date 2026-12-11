@@ -3757,6 +3757,19 @@ class BleManager extends GetxService {
     await sendSmallDataFrame(0x1000, pkt.length, pkt);
   }
 
+  Future<void> sendLedTestPkt() async {
+    await _sendTsSetup(
+      mode: BleConstants.mode.instruction.ctrl,
+      command: BleConstants.command.engineeringMode,
+      body: <int>[
+        BleConstants.engineeringMajor.testMode,
+        BleConstants.engineeringTest.led,
+        0x00,
+      ],
+      logName: 'led-test',
+    );
+  }
+
   Future<void> sendInputSetupApplyCmdPkt() async {
     final u8Pkt = buildInputSetupApplyPacket();
 

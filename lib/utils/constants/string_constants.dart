@@ -386,6 +386,26 @@ abstract final class StringConstants {
   static const String clearEvents = "Clear Events";
   static const String clearEventsSubtitle =
       "Clear the stored event logs from the panel.";
+  static const String componentsTests = "Components Tests";
+  static const String ledTest = "LED Test";
+  static const String ledTestSubtitle =
+      "Verify the panel indicator LEDs are functioning correctly.";
+  static const String keypadTest = "Keypad Test";
+  static const String buzzerTest = "Buzzer Test";
+  static const String readyToStart = "Ready to start";
+  static const String startLedTestHint =
+      "Start the test to activate the panel indicator LEDs.";
+  static const String startLedTest = "Start LED Test";
+  static const String testingIndicators = "Testing Indicators";
+  static const String runningLedSequence =
+      "Running LED sequence on the panel....";
+  static const String ledTestObservation = "LED Test Observation";
+  static const String ledWorking = "Yes it's working";
+  static const String ledNotWorking = "No it's not working";
+  static const String observationSaved = "Observation Saved successfully";
+  static const String ledObservationRecorded =
+      "All the LED Indicators observation got recorded.";
+  static const String retest = "Retest";
   static const String exitFullScreen = "Exit Full Screen";
   static const String downloadCompare = "Download & compare";
   static const String downloadPanelConfiguration =

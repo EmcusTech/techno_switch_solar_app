@@ -1,17 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:Technoswitch/ble/demo/demo_ble.dart';
 import 'package:Technoswitch/features/dashboard/controllers/project_dashboard_controller.dart';
+import 'package:Technoswitch/features/engineering_mode/widgets/windows_component_tests_view.dart';
 import 'package:Technoswitch/utils/constants/asset_constants.dart';
 import 'package:Technoswitch/utils/constants/ble/ble_name_utils.dart';
 import 'package:Technoswitch/utils/constants/color_constants.dart';
 import 'package:Technoswitch/utils/constants/string_constants.dart';
 import 'package:Technoswitch/utils/constants/style_constants.dart';
 
-/// Engineering Mode body. The four actions are visual until later phases.
-class WindowsEngineeringModeView extends StatelessWidget {
+/// Engineering Mode body. Test opens the component tests. The other actions wait.
+class WindowsEngineeringModeView extends StatefulWidget {
   const WindowsEngineeringModeView({super.key, required this.controller});
 
   final ProjectDashboardController controller;
+
+  @override
+  State<WindowsEngineeringModeView> createState() =>
+      _WindowsEngineeringModeViewState();
+}
+
+class _WindowsEngineeringModeViewState extends State<WindowsEngineeringModeView> {
+  bool _showTests = false;
 
   @override
   Widget build(BuildContext context) {
@@ -25,24 +34,32 @@ class WindowsEngineeringModeView extends StatelessWidget {
           color: ColorConstants.white,
           borderRadius: BorderRadius.circular(16),
         ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(28, 24, 28, 28),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const _EngineeringHeader(),
-              const SizedBox(height: 28),
-              Text(
-                StringConstants.panelDetails,
-                style: StyleConstants.black16w700Style,
-              ),
-              const SizedBox(height: 16),
-              _PanelDetails(controller: controller),
-              const SizedBox(height: 28),
-              const _ActionRow(),
-            ],
-          ),
-        ),
+        child:
+            _showTests
+                ? WindowsComponentTestsView(
+                  controller: widget.controller,
+                  onBack: () => setState(() => _showTests = false),
+                )
+                : SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(28, 24, 28, 28),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const _EngineeringHeader(),
+                      const SizedBox(height: 28),
+                      Text(
+                        StringConstants.panelDetails,
+                        style: StyleConstants.black16w700Style,
+                      ),
+                      const SizedBox(height: 16),
+                      _PanelDetails(controller: widget.controller),
+                      const SizedBox(height: 28),
+                      _ActionRow(
+                        onTest: () => setState(() => _showTests = true),
+                      ),
+                    ],
+                  ),
+                ),
       ),
     );
   }
@@ -289,11 +306,13 @@ class _DisconnectButton extends StatelessWidget {
 }
 
 class _ActionRow extends StatelessWidget {
-  const _ActionRow();
+  const _ActionRow({required this.onTest});
+
+  final VoidCallback onTest;
 
   @override
   Widget build(BuildContext context) {
-    return const Row(
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
@@ -301,26 +320,27 @@ class _ActionRow extends StatelessWidget {
             icon: Icons.chat_bubble_outline,
             title: StringConstants.engineeringTest,
             subtitle: StringConstants.engineeringTestSubtitle,
+            onTap: onTest,
           ),
         ),
-        SizedBox(width: 16),
-        Expanded(
+        const SizedBox(width: 16),
+        const Expanded(
           child: _ActionCard(
             icon: Icons.refresh,
             title: StringConstants.restartPanel,
             subtitle: StringConstants.restartPanelSubtitle,
           ),
         ),
-        SizedBox(width: 16),
-        Expanded(
+        const SizedBox(width: 16),
+        const Expanded(
           child: _ActionCard(
             icon: Icons.home_outlined,
             title: StringConstants.defaultAll,
             subtitle: StringConstants.defaultAllSubtitle,
           ),
         ),
-        SizedBox(width: 16),
-        Expanded(
+        const SizedBox(width: 16),
+        const Expanded(
           child: _ActionCard(
             icon: Icons.history,
             title: StringConstants.clearEvents,
@@ -337,11 +357,13 @@ class _ActionCard extends StatelessWidget {
     required this.icon,
     required this.title,
     required this.subtitle,
+    this.onTap,
   });
 
   final IconData icon;
   final String title;
   final String subtitle;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -350,7 +372,7 @@ class _ActionCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
-        onTap: () {},
+        onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 18, 12, 18),
           child: Row(
