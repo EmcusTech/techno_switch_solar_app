@@ -13,6 +13,8 @@ import 'package:Technoswitch/utils/constants/style_constants.dart';
 
 enum _LedStep { ready, running, observation, recorded }
 
+enum _KeypadPhase { ready, prompt, result, done }
+
 /// Component tests opened from Engineering Mode.
 class WindowsComponentTestsView extends StatefulWidget {
   const WindowsComponentTestsView({
@@ -63,11 +65,16 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
   int _run = 0;
   int _selected = 0;
   int _index = 0;
+  _KeypadPhase _keypadPhase = _KeypadPhase.ready;
+  bool _keypadPassed = false;
   Duration _buzzerElapsed = Duration.zero;
   Timer? _buzzerTimer;
+  Timer? _keypadTimer;
   bool _waitingAck = false;
 
   static const Duration _buzzerDuration = Duration(seconds: 5);
+  static const Duration _keypadReplyTimeout = Duration(seconds: 15);
+  static const Duration _keypadResultPause = Duration(milliseconds: 1500);
 
   static final List<_IndexedChoice> _relays = [
     _IndexedChoice(
@@ -115,6 +122,66 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
     ),
   ];
 
+  static final List<_KeypadButton> _keypadButtons = [
+    _KeypadButton(
+      BleConstants.engineeringKeypad.silenceBuzzer,
+      StringConstants.pressSilenceBuzzer,
+      StringConstants.silenceBuzzerWorking,
+      Icons.notifications_off_outlined,
+      12,
+    ),
+    _KeypadButton(
+      BleConstants.engineeringKeypad.silenceAlarm,
+      StringConstants.pressSilenceAlarm,
+      StringConstants.silenceAlarmWorking,
+      Icons.volume_off_outlined,
+      24,
+    ),
+    _KeypadButton(
+      BleConstants.engineeringKeypad.soundAlarm,
+      StringConstants.pressSoundAlarm,
+      StringConstants.soundAlarmWorking,
+      Icons.volume_up_outlined,
+      36,
+    ),
+    _KeypadButton(
+      BleConstants.engineeringKeypad.reset,
+      StringConstants.pressReset,
+      StringConstants.resetWorking,
+      Icons.restart_alt,
+      48,
+    ),
+    _KeypadButton(
+      BleConstants.engineeringKeypad.disable,
+      StringConstants.pressDisable,
+      StringConstants.disableWorking,
+      Icons.disabled_by_default_outlined,
+      60,
+    ),
+    _KeypadButton(
+      BleConstants.engineeringKeypad.test,
+      StringConstants.pressTest,
+      StringConstants.testWorking,
+      Icons.battery_full,
+      72,
+    ),
+    _KeypadButton(
+      BleConstants.engineeringKeypad.scroll,
+      StringConstants.pressScroll,
+      StringConstants.scrollWorking,
+      Icons.arrow_forward,
+      84,
+    ),
+    _KeypadButton(
+      BleConstants.engineeringKeypad.extRelease,
+      StringConstants.pressExtRelease,
+      StringConstants.extReleaseWorking,
+      Icons.crop_square,
+      100,
+      iconColor: Color(0xFFF5C518),
+    ),
+  ];
+
   _EngineeringTestChoice get _test => _tests[_selected];
 
   bool get _isBuzzer => _test.category == BleConstants.engineeringTest.buzzer;
@@ -123,11 +190,15 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
 
   bool get _isSounder => _test.category == BleConstants.engineeringTest.sounder;
 
+  bool get _isKeypad => _test.category == BleConstants.engineeringTest.keypad;
+
   bool get _isIndexed => _isRelay || _isSounder;
 
   List<_IndexedChoice> get _choices => _isSounder ? _sounders : _relays;
 
   _IndexedChoice get _choice => _choices[_index];
+
+  _KeypadButton get _keypadButton => _keypadButtons[_index];
 
   BleProcess get _process => widget.controller.bleController.bleProcess;
 
@@ -135,6 +206,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
   void dispose() {
     _run++;
     _stopBuzzerTimer();
+    _stopKeypadTimer();
     if (!DemoBle.enabled) {
       _process.cancelEngineeringTest();
     }
@@ -146,7 +218,75 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
     _buzzerTimer = null;
   }
 
+  void _stopKeypadTimer() {
+    _keypadTimer?.cancel();
+    _keypadTimer = null;
+  }
+
+  Future<void> _sendKeypadStep() async {
+    if (_waitingAck) return;
+    final int run = ++_run;
+    final _KeypadButton button = _keypadButtons[_index];
+    _stopKeypadTimer();
+    _waitingAck = true;
+    setState(() {
+      _error = null;
+      _keypadPhase = _KeypadPhase.prompt;
+    });
+    try {
+      final int status;
+      if (DemoBle.enabled) {
+        await Future<void>.delayed(const Duration(milliseconds: 800));
+        status = BleConstants.ctrlStatus.ack;
+      } else {
+        status = await _process.startEngineeringTest(
+          _test.category,
+          target: button.index,
+          timeout: _keypadReplyTimeout,
+          acceptInvalidKey: true,
+        );
+      }
+      if (!mounted || run != _run) return;
+      _waitingAck = false;
+      final bool passed = status == BleConstants.ctrlStatus.ack;
+      final bool last = _index >= _keypadButtons.length - 1;
+      setState(() {
+        _keypadPassed = passed;
+        _keypadPhase = _KeypadPhase.result;
+      });
+      _keypadTimer = Timer(_keypadResultPause, () {
+        if (!mounted || run != _run) return;
+        if (last) {
+          setState(() => _keypadPhase = _KeypadPhase.done);
+          return;
+        }
+        setState(() {
+          _index++;
+          _error = null;
+          _keypadPhase = _KeypadPhase.prompt;
+        });
+      });
+    } catch (error) {
+      if (!mounted || run != _run) return;
+      setState(() {
+        _waitingAck = false;
+        _keypadPhase = _KeypadPhase.prompt;
+        _error = _errorText(error);
+      });
+    }
+  }
+
   Future<void> _start() async {
+    if (_isKeypad) {
+      setState(() {
+        _index = 0;
+        _error = null;
+        _waitingAck = false;
+        _keypadPassed = false;
+        _keypadPhase = _KeypadPhase.prompt;
+      });
+      return;
+    }
     if (_waitingAck) return;
     final int run = ++_run;
     final bool buzzer = _isBuzzer;
@@ -223,6 +363,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
     if (index == _selected) return;
     _run++;
     _stopBuzzerTimer();
+    _stopKeypadTimer();
     if (!DemoBle.enabled) {
       _process.cancelEngineeringTest();
     }
@@ -233,6 +374,8 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       _waitingAck = false;
       _buzzerElapsed = Duration.zero;
       _index = 0;
+      _keypadPhase = _KeypadPhase.ready;
+      _keypadPassed = false;
     });
   }
 
@@ -241,6 +384,8 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       _step = _LedStep.ready;
       _error = null;
       _index = 0;
+      _keypadPhase = _KeypadPhase.ready;
+      _keypadPassed = false;
     });
   }
 
@@ -265,7 +410,11 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
             onSelect: _select,
           ),
         ),
-        const VerticalDivider(width: 1, thickness: 1, color: ColorConstants.borderLight),
+        const VerticalDivider(
+          width: 1,
+          thickness: 1,
+          color: ColorConstants.borderLight,
+        ),
         Expanded(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(28, 24, 28, 24),
@@ -276,28 +425,17 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
                   children: [
                     Icon(_test.icon, color: ColorConstants.primary, size: 22),
                     const SizedBox(width: 8),
-                    Text(
-                      _test.label,
-                      style: StyleConstants.black18w700Style,
-                    ),
+                    Text(_test.label, style: StyleConstants.black18w700Style),
                   ],
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  _subtitle,
-                  style: StyleConstants.textGray14w400Style,
-                ),
+                Text(_subtitle, style: StyleConstants.textGray14w400Style),
                 const SizedBox(height: 28),
                 Expanded(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        flex: 3,
-                        child: Center(
-                          child: _centerGraphic,
-                        ),
-                      ),
+                      Expanded(flex: 3, child: Center(child: _centerGraphic)),
                       const SizedBox(width: 24),
                       Expanded(flex: 2, child: _statusCard()),
                     ],
@@ -313,6 +451,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
 
   String get _subtitle {
     if (_isBuzzer) return StringConstants.buzzerTestSubtitle;
+    if (_isKeypad) return StringConstants.keypadTestSubtitle;
     if (_isRelay) return StringConstants.relayTestSubtitle;
     if (_isSounder) return StringConstants.sounderTestSubtitle;
     return StringConstants.ledTestSubtitle;
@@ -330,6 +469,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
   }
 
   Widget _statusCard() {
+    if (_isKeypad) return _keypadCard();
     if (_isIndexed) {
       final String hint =
           _isSounder
@@ -391,6 +531,34 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
         onAnswer: _record,
       ),
       _LedStep.recorded => _RecordedCard(
+        message: 'The ${_test.label} observation was recorded.',
+        onRetest: _retest,
+      ),
+    };
+  }
+
+  Widget _keypadCard() {
+    final _KeypadButton button = _keypadButton;
+    return switch (_keypadPhase) {
+      _KeypadPhase.ready => _ReadyCard(
+        error: _error,
+        startLabel: StringConstants.startKeypadTest,
+        hint: StringConstants.keypadStartHint,
+        onStart: _waitingAck ? null : _start,
+      ),
+      _KeypadPhase.prompt => _KeypadPromptCard(
+        button: button,
+        step: _index + 1,
+        total: _keypadButtons.length,
+        error: _error,
+        onPress: _waitingAck ? null : _sendKeypadStep,
+      ),
+      _KeypadPhase.result => _KeypadResultCard(
+        button: button,
+        passed: _keypadPassed,
+        showNext: _index < _keypadButtons.length - 1,
+      ),
+      _KeypadPhase.done => _RecordedCard(
         message: 'The ${_test.label} observation was recorded.',
         onRetest: _retest,
       ),
@@ -461,7 +629,8 @@ class _TestTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color color = selected ? ColorConstants.primary : ColorConstants.textDark;
+    final Color color =
+        selected ? ColorConstants.primary : ColorConstants.textDark;
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
@@ -475,7 +644,8 @@ class _TestTile extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: selected ? ColorConstants.primary : const Color(0xFFE4E4E7),
+                color:
+                    selected ? ColorConstants.primary : const Color(0xFFE4E4E7),
               ),
             ),
             child: Row(
@@ -536,7 +706,10 @@ class _ReadyCard extends StatelessWidget {
             children: [
               Icon(Icons.play_circle_outline, color: ColorConstants.primary),
               SizedBox(width: 8),
-              Text(StringConstants.readyToStart, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+              Text(
+                StringConstants.readyToStart,
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -567,7 +740,9 @@ class _ReadyCard extends StatelessWidget {
             style: FilledButton.styleFrom(
               backgroundColor: ColorConstants.primary,
               padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
             icon: const Icon(Icons.play_arrow, color: ColorConstants.white),
             label: Text(startLabel, style: StyleConstants.white14w600Style),
@@ -591,7 +766,10 @@ class _RunningCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.lightbulb_outline, color: ColorConstants.primary),
+              const Icon(
+                Icons.lightbulb_outline,
+                color: ColorConstants.primary,
+              ),
               const SizedBox(width: 8),
               Text(
                 StringConstants.testingIndicators,
@@ -677,7 +855,11 @@ class _RecordedCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Icon(Icons.check_circle, color: ColorConstants.success, size: 42),
+          const Icon(
+            Icons.check_circle,
+            color: ColorConstants.success,
+            size: 42,
+          ),
           const SizedBox(height: 12),
           Text(
             StringConstants.observationSaved,
@@ -698,10 +880,15 @@ class _RecordedCard extends StatelessWidget {
             style: FilledButton.styleFrom(
               backgroundColor: ColorConstants.primary,
               padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(8),
+              ),
             ),
             icon: const Icon(Icons.refresh, color: ColorConstants.white),
-            label: Text(StringConstants.retest, style: StyleConstants.white14w600Style),
+            label: Text(
+              StringConstants.retest,
+              style: StyleConstants.white14w600Style,
+            ),
           ),
         ],
       ),
@@ -733,7 +920,10 @@ class _AnswerButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
-      child: Text(label, style: StyleConstants.black16w600Style.copyWith(color: color)),
+      child: Text(
+        label,
+        style: StyleConstants.black16w600Style.copyWith(color: color),
+      ),
     );
   }
 }
@@ -763,16 +953,19 @@ class _BuzzerRunningCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double progress =
-        (elapsed.inMilliseconds / _WindowsComponentTestsViewState._buzzerDuration.inMilliseconds)
-            .clamp(0.0, 1.0);
+    final double progress = (elapsed.inMilliseconds /
+            _WindowsComponentTestsViewState._buzzerDuration.inMilliseconds)
+        .clamp(0.0, 1.0);
     return _CardShell(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              const Icon(Icons.volume_up_outlined, color: ColorConstants.primary),
+              const Icon(
+                Icons.volume_up_outlined,
+                color: ColorConstants.primary,
+              ),
               const SizedBox(width: 8),
               Text(
                 StringConstants.buzzerTesting,
@@ -943,9 +1136,228 @@ class _SounderMark extends StatelessWidget {
             borderRadius: BorderRadius.circular(8),
             border: Border.all(color: ColorConstants.primary, width: 2),
           ),
-          child: const Icon(Icons.volume_up, size: 32, color: Color(0xFF2B2B2B)),
+          child: const Icon(
+            Icons.volume_up,
+            size: 32,
+            color: Color(0xFF2B2B2B),
+          ),
         ),
       ],
+    );
+  }
+}
+
+class _KeypadButton {
+  const _KeypadButton(
+    this.index,
+    this.prompt,
+    this.working,
+    this.icon,
+    this.percent, {
+    this.iconColor,
+  });
+
+  final int index;
+  final String prompt;
+  final String working;
+  final IconData icon;
+  final int percent;
+  final Color? iconColor;
+
+  String get notWorking => working.replaceFirst(' Working', ' Not Working');
+}
+
+class _KeypadPromptCard extends StatelessWidget {
+  const _KeypadPromptCard({
+    required this.button,
+    required this.step,
+    required this.total,
+    required this.error,
+    required this.onPress,
+  });
+
+  final _KeypadButton button;
+  final int step;
+  final int total;
+  final String? error;
+  final VoidCallback? onPress;
+
+  @override
+  Widget build(BuildContext context) {
+    return _CardShell(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.grid_view, color: ColorConstants.primary, size: 18),
+              SizedBox(width: 8),
+              Text(
+                StringConstants.keypadInProgress,
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            StringConstants.keypadPressHighlighted,
+            style: StyleConstants.textGray14w400Style,
+          ),
+          const SizedBox(height: 16),
+          _KeypadChip(
+            icon: button.icon,
+            iconColor: button.iconColor ?? ColorConstants.primary,
+            label: button.prompt,
+            color: ColorConstants.primary,
+            fill: const Color(0xFFFDE8EA),
+            onPressed: onPress,
+          ),
+          if (error != null) ...[
+            const SizedBox(height: 8),
+            Text(error!, style: StyleConstants.primary14w500Style),
+          ],
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Text(
+                'Step $step of $total',
+                style: StyleConstants.black14w500Style,
+              ),
+              const Spacer(),
+              Text(
+                '${button.percent}%',
+                style: StyleConstants.textGray14w400Style,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: button.percent / 100,
+              minHeight: 8,
+              color: ColorConstants.primary,
+              backgroundColor: ColorConstants.surfaceMuted,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _KeypadResultCard extends StatelessWidget {
+  const _KeypadResultCard({
+    required this.button,
+    required this.passed,
+    required this.showNext,
+  });
+
+  final _KeypadButton button;
+  final bool passed;
+  final bool showNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color color =
+        passed ? ColorConstants.successDark : ColorConstants.primary;
+    final Color fill =
+        passed
+            ? ColorConstants.successBackgroundLight
+            : const Color(0xFFFDE8EA);
+    return _CardShell(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.grid_view, color: ColorConstants.primary, size: 18),
+              SizedBox(width: 8),
+              Text(
+                StringConstants.keypadInProgress,
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            StringConstants.keypadPressHighlighted,
+            style: StyleConstants.textGray14w400Style,
+          ),
+          const SizedBox(height: 16),
+          _KeypadChip(
+            icon: button.icon,
+            iconColor: passed ? color : (button.iconColor ?? color),
+            label: passed ? button.working : button.notWorking,
+            color: color,
+            fill: fill,
+          ),
+          if (showNext) ...[
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.refresh, size: 16, color: ColorConstants.textGray),
+                const SizedBox(width: 6),
+                Text(
+                  StringConstants.keypadMovingNext,
+                  style: StyleConstants.textGray14w400Style,
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _KeypadChip extends StatelessWidget {
+  const _KeypadChip({
+    required this.icon,
+    required this.iconColor,
+    required this.label,
+    required this.color,
+    required this.fill,
+    this.onPressed,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String label;
+  final Color color;
+  final Color fill;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: fill,
+      borderRadius: BorderRadius.circular(8),
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(8),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: color.withValues(alpha: 0.45)),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: iconColor, size: 20),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  label,
+                  style: StyleConstants.black16w600Style.copyWith(color: color),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

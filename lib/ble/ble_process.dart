@@ -187,10 +187,11 @@ class BleProcess {
   void Function(int sent, int total)? _firmwareProgress;
   Completer<void>? _firmwareCompleteCompleter;
   Timer? _firmwareCompleteTimer;
-  Completer<void>? _ledTestCompleter;
+  Completer<int>? _ledTestCompleter;
   Timer? _ledTestTimer;
   int _engineeringTestCategory = 0;
   int _engineeringTestTarget = 0;
+  bool _acceptInvalidKey = false;
 
   DateTime? logStartingTime;
   DateTime? logEndTime;
@@ -4599,20 +4600,28 @@ class BleProcess {
     return _ctrlStatusMessage(status);
   }
 
-  /// Sends an engineering test and completes when the panel's control reply arrives.
+  /// Sends an engineering test and completes with the control status.
+  /// Ack is `0x02`. Invalid key is returned only when [acceptInvalidKey] is
+  /// set; otherwise it is an error, like the other control failures.
   /// The observation is not sent back.
-  Future<void> startEngineeringTest(int testCategory, {int target = 0}) {
+  Future<int> startEngineeringTest(
+    int testCategory, {
+    int target = 0,
+    Duration timeout = const Duration(minutes: 5),
+    bool acceptInvalidKey = false,
+  }) {
     if (!bleManager.isConnected) {
-      return Future<void>.error(Exception(StringConstants.deviceNotConnected));
+      return Future<int>.error(Exception(StringConstants.deviceNotConnected));
     }
     if (_ledTestCompleter != null) {
       _finishLedTest(error: StringConstants.deviceNotResponding);
     }
-    final Completer<void> completer = Completer<void>();
+    final Completer<int> completer = Completer<int>();
     _engineeringTestCategory = testCategory & BleConstants.base;
     _engineeringTestTarget = target & BleConstants.base;
+    _acceptInvalidKey = acceptInvalidKey;
     _ledTestCompleter = completer;
-    _ledTestTimer = Timer(const Duration(minutes: 5), () {
+    _ledTestTimer = Timer(timeout, () {
       _finishLedTest(error: StringConstants.deviceNotResponding);
     });
     unawaited(_sendEngineeringTest(completer, testCategory, target));
@@ -4623,7 +4632,8 @@ class BleProcess {
   void cancelEngineeringTest() {
     _ledTestTimer?.cancel();
     _ledTestTimer = null;
-    final Completer<void>? pending = _ledTestCompleter;
+    _acceptInvalidKey = false;
+    final Completer<int>? pending = _ledTestCompleter;
     _ledTestCompleter = null;
     if (pending != null && !pending.isCompleted) {
       pending.completeError(Exception(StringConstants.deviceNotResponding));
@@ -4631,7 +4641,7 @@ class BleProcess {
   }
 
   Future<void> _sendEngineeringTest(
-    Completer<void> completer,
+    Completer<int> completer,
     int testCategory,
     int target,
   ) async {
@@ -4659,7 +4669,12 @@ class BleProcess {
     if (rx.payload.length > 4) {
       bleManager.u8RxPktCnt = rx.payload[4];
     }
-    _finishLedTest(error: _ctrlStatusError(rx.payload));
+    final String? error = _ctrlStatusError(rx.payload);
+    if (_acceptInvalidKey && error == StringConstants.ctrlInvalidKey) {
+      _finishLedTest(status: BleConstants.ctrlStatus.invalidKey);
+      return true;
+    }
+    _finishLedTest(error: error);
     return true;
   }
 
@@ -4694,14 +4709,15 @@ class BleProcess {
         status == BleConstants.ctrlStatus.usbWorking;
   }
 
-  void _finishLedTest({String? error}) {
+  void _finishLedTest({String? error, int? status}) {
     _ledTestTimer?.cancel();
     _ledTestTimer = null;
-    final Completer<void>? pending = _ledTestCompleter;
+    _acceptInvalidKey = false;
+    final Completer<int>? pending = _ledTestCompleter;
     _ledTestCompleter = null;
     if (pending == null || pending.isCompleted) return;
     if (error == null) {
-      pending.complete();
+      pending.complete(status ?? BleConstants.ctrlStatus.ack);
     } else {
       pending.completeError(Exception(error));
     }

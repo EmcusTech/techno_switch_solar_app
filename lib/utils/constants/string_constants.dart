@@ -391,6 +391,32 @@ abstract final class StringConstants {
   static const String ledTestSubtitle =
       "Verify the panel indicator LEDs are functioning correctly.";
   static const String keypadTest = "Keypad Test";
+  static const String keypadTestSubtitle =
+      "Verify that all panel buttons are responding correctly.";
+  static const String keypadStartHint =
+      "Press each button on the panel, and we will verify its response.";
+  static const String startKeypadTest = "Start Keypad Test";
+  static const String keypadInProgress = "Keypad Test inprogress";
+  static const String keypadPressHighlighted =
+      "Press the highlighted button on the panel.";
+  static const String keypadMovingNext = "Moving to next button...";
+  static const String keypadRetry = "Retry";
+  static const String pressSilenceBuzzer = "Press silence Buzzer";
+  static const String silenceBuzzerWorking = "Silence Buzzer Working";
+  static const String pressSilenceAlarm = "Press silence Alarm";
+  static const String silenceAlarmWorking = "silence Alarm Working";
+  static const String pressSoundAlarm = "Press Sound Alarm";
+  static const String soundAlarmWorking = "Sound Alarm Working";
+  static const String pressReset = "Press Reset";
+  static const String resetWorking = "Reset Working";
+  static const String pressDisable = "Press Disable";
+  static const String disableWorking = "Disable Working";
+  static const String pressTest = "Press Test";
+  static const String testWorking = "Test Working";
+  static const String pressScroll = "Press Scroll";
+  static const String scrollWorking = "Scroll Working";
+  static const String pressExtRelease = "Press Ext. Release";
+  static const String extReleaseWorking = "Ext. Release Working";
   static const String buzzerTest = "Buzzer Test";
   static const String buzzerTestSubtitle =
       "Test the panel buzzer by activating it and verifying that the sound is working correctly.";

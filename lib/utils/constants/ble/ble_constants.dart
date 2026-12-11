@@ -36,6 +36,7 @@ abstract final class BleConstants {
   static const engineeringTest = _EngineeringTestCommand();
   static const engineeringRelay = _EngineeringRelayTarget();
   static const engineeringSounder = _EngineeringSounderTarget();
+  static const engineeringKeypad = _EngineeringKeypadTarget();
   static const ctrlStatus = _CtrlMsgStatus();
   static const accessKeyLevel = _AccessKeyLevel();
   static const firmware = _BleFirmware();
@@ -286,7 +287,7 @@ class _EngineeringTestCommand {
   /// name which output was sent.
   String logName(int category, {int target = 0}) {
     if (category == led) return 'led-test';
-    if (category == keypad) return 'keypad-test';
+    if (category == keypad) return _keypadLogName(target);
     if (category == buzzer) return 'buzzer-test';
     if (category == relay) return _relayLogName(target);
     if (category == sounder) return _sounderLogName(target);
@@ -310,6 +311,14 @@ class _EngineeringTestCommand {
     if (target == sounderTarget.sounder3) return 'sounder-3';
     return 'sounder-test';
   }
+
+  String _keypadLogName(int target) {
+    if (target >= BleConstants.engineeringKeypad.silenceBuzzer &&
+        target <= BleConstants.engineeringKeypad.extRelease) {
+      return 'keypad-$target';
+    }
+    return 'keypad-test';
+  }
 }
 
 /// Third engineering-mode payload byte for a relay test. Index starts at 1.
@@ -330,6 +339,20 @@ class _EngineeringSounderTarget {
   final int sounder1 = 0x01;
   final int sounder2 = 0x02;
   final int sounder3 = 0x03;
+}
+
+/// Third engineering-mode payload byte for a keypad test. Index starts at 1.
+class _EngineeringKeypadTarget {
+  const _EngineeringKeypadTarget();
+
+  final int silenceBuzzer = 0x01;
+  final int silenceAlarm = 0x02;
+  final int soundAlarm = 0x03;
+  final int reset = 0x04;
+  final int disable = 0x05;
+  final int test = 0x06;
+  final int scroll = 0x07;
+  final int extRelease = 0x08;
 }
 
 class _AccessKeyLevel {
