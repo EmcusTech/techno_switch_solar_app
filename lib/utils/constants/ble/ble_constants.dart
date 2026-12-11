@@ -34,6 +34,7 @@ abstract final class BleConstants {
   static const command = _BleCommand();
   static const engineeringMajor = _EngineeringMajorCommand();
   static const engineeringTest = _EngineeringTestCommand();
+  static const engineeringRelay = _EngineeringRelayTarget();
   static const ctrlStatus = _CtrlMsgStatus();
   static const accessKeyLevel = _AccessKeyLevel();
   static const firmware = _BleFirmware();
@@ -280,14 +281,36 @@ class _EngineeringTestCommand {
   final int sounder = 0x05;
 
   /// Log label for the test that was sent. The control reply does not echo it.
-  String logName(int category) {
+  /// [target] is the third payload byte. Relay tests use it to name the relay.
+  String logName(int category, {int target = 0}) {
     if (category == led) return 'led-test';
     if (category == keypad) return 'keypad-test';
     if (category == buzzer) return 'buzzer-test';
-    if (category == relay) return 'relay-test';
+    if (category == relay) return _relayLogName(target);
     if (category == sounder) return 'sounder-test';
     return 'engineering-test';
   }
+
+  String _relayLogName(int target) {
+    final relayTarget = BleConstants.engineeringRelay;
+    if (target == relayTarget.fire) return 'fire-relay';
+    if (target == relayTarget.fault) return 'fault-relay';
+    if (target == relayTarget.relay1) return 'relay-1';
+    if (target == relayTarget.relay2) return 'relay-2';
+    if (target == relayTarget.relay3) return 'relay-3';
+    return 'relay-test';
+  }
+}
+
+/// Third engineering-mode payload byte for a relay test. Index starts at 1.
+class _EngineeringRelayTarget {
+  const _EngineeringRelayTarget();
+
+  final int fire = 0x01;
+  final int fault = 0x02;
+  final int relay1 = 0x03;
+  final int relay2 = 0x04;
+  final int relay3 = 0x05;
 }
 
 class _AccessKeyLevel {

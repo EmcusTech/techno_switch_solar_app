@@ -62,15 +62,48 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
   String? _error;
   int _run = 0;
   int _selected = 0;
+  int _relay = 0;
   Duration _buzzerElapsed = Duration.zero;
   Timer? _buzzerTimer;
   bool _waitingAck = false;
 
   static const Duration _buzzerDuration = Duration(seconds: 5);
 
+  static final List<_RelayChoice> _relays = [
+    _RelayChoice(
+      BleConstants.engineeringRelay.fire,
+      StringConstants.startFireRelay,
+      StringConstants.fireRelayObservation,
+    ),
+    _RelayChoice(
+      BleConstants.engineeringRelay.fault,
+      StringConstants.startFaultRelay,
+      StringConstants.faultRelayObservation,
+    ),
+    _RelayChoice(
+      BleConstants.engineeringRelay.relay1,
+      StringConstants.startRelay1,
+      StringConstants.relay1Observation,
+    ),
+    _RelayChoice(
+      BleConstants.engineeringRelay.relay2,
+      StringConstants.startRelay2,
+      StringConstants.relay2Observation,
+    ),
+    _RelayChoice(
+      BleConstants.engineeringRelay.relay3,
+      StringConstants.startRelay3,
+      StringConstants.relay3Observation,
+    ),
+  ];
+
   _EngineeringTestChoice get _test => _tests[_selected];
 
+  _RelayChoice get _relayChoice => _relays[_relay];
+
   bool get _isBuzzer => _test.category == BleConstants.engineeringTest.buzzer;
+
+  bool get _isRelay => _test.category == BleConstants.engineeringTest.relay;
 
   BleProcess get _process => widget.controller.bleController.bleProcess;
 
@@ -93,18 +126,20 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
     if (_waitingAck) return;
     final int run = ++_run;
     final bool buzzer = _isBuzzer;
+    final bool relay = _isRelay;
+    final int target = relay ? _relayChoice.index : 0;
     _stopBuzzerTimer();
     _waitingAck = true;
     setState(() {
       _error = null;
       _buzzerElapsed = Duration.zero;
-      if (!buzzer) _step = _LedStep.running;
+      if (!buzzer && !relay) _step = _LedStep.running;
     });
     try {
       if (DemoBle.enabled) {
         await Future<void>.delayed(const Duration(milliseconds: 800));
       } else {
-        await _process.startEngineeringTest(_test.category);
+        await _process.startEngineeringTest(_test.category, target: target);
       }
       if (!mounted || run != _run) return;
       _waitingAck = false;
@@ -149,6 +184,14 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
   }
 
   void _record() {
+    if (_isRelay && _relay < _relays.length - 1) {
+      setState(() {
+        _relay++;
+        _step = _LedStep.ready;
+        _error = null;
+      });
+      return;
+    }
     setState(() => _step = _LedStep.recorded);
   }
 
@@ -165,6 +208,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       _error = null;
       _waitingAck = false;
       _buzzerElapsed = Duration.zero;
+      _relay = 0;
     });
   }
 
@@ -172,6 +216,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
     setState(() {
       _step = _LedStep.ready;
       _error = null;
+      _relay = 0;
     });
   }
 
@@ -215,9 +260,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  _isBuzzer
-                      ? StringConstants.buzzerTestSubtitle
-                      : StringConstants.ledTestSubtitle,
+                  _subtitle,
                   style: StyleConstants.textGray14w400Style,
                 ),
                 const SizedBox(height: 28),
@@ -228,14 +271,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
                       Expanded(
                         flex: 3,
                         child: Center(
-                          child:
-                              _isBuzzer
-                                  ? const _BuzzerMark()
-                                  : Image.asset(
-                                    AssetConstants.panelIconImage,
-                                    height: 220,
-                                    fit: BoxFit.contain,
-                                  ),
+                          child: _centerGraphic,
                         ),
                       ),
                       const SizedBox(width: 24),
@@ -251,7 +287,50 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
     );
   }
 
+  String get _subtitle {
+    if (_isBuzzer) return StringConstants.buzzerTestSubtitle;
+    if (_isRelay) return StringConstants.relayTestSubtitle;
+    return StringConstants.ledTestSubtitle;
+  }
+
+  Widget get _centerGraphic {
+    if (_isBuzzer) return const _BuzzerMark();
+    if (_isRelay) return const _RelayMark();
+    return Image.asset(
+      AssetConstants.panelIconImage,
+      height: 220,
+      fit: BoxFit.contain,
+    );
+  }
+
   Widget _statusCard() {
+    if (_isRelay) {
+      return switch (_step) {
+        _LedStep.ready => _ReadyCard(
+          error: _error,
+          startLabel: _relayChoice.startLabel,
+          hint: StringConstants.relayStartHint,
+          warning: StringConstants.relayFactoryOnly,
+          onStart: _waitingAck ? null : _start,
+        ),
+        _LedStep.running => _ReadyCard(
+          error: _error,
+          startLabel: _relayChoice.startLabel,
+          hint: StringConstants.relayStartHint,
+          warning: StringConstants.relayFactoryOnly,
+          onStart: null,
+        ),
+        _LedStep.observation => _ObservationCard(
+          icon: _test.icon,
+          title: _relayChoice.observationTitle,
+          onAnswer: _record,
+        ),
+        _LedStep.recorded => _RecordedCard(
+          message: 'The ${_test.label} observation was recorded.',
+          onRetest: _retest,
+        ),
+      };
+    }
     if (_isBuzzer) {
       return switch (_step) {
         _LedStep.ready => _ReadyCard(
@@ -397,17 +476,27 @@ class _EngineeringTestChoice {
   final int category;
 }
 
+class _RelayChoice {
+  const _RelayChoice(this.index, this.startLabel, this.observationTitle);
+
+  final int index;
+  final String startLabel;
+  final String observationTitle;
+}
+
 class _ReadyCard extends StatelessWidget {
   const _ReadyCard({
     required this.error,
     required this.startLabel,
     required this.onStart,
     this.hint = 'Start the test on the panel.',
+    this.warning,
   });
 
   final String? error;
   final String startLabel;
   final String hint;
+  final String? warning;
   final VoidCallback? onStart;
 
   @override
@@ -428,6 +517,22 @@ class _ReadyCard extends StatelessWidget {
           if (error != null) ...[
             const SizedBox(height: 8),
             Text(error!, style: StyleConstants.primary14w500Style),
+          ],
+          if (warning != null) ...[
+            const SizedBox(height: 20),
+            const Center(
+              child: Icon(
+                Icons.warning_amber_rounded,
+                color: ColorConstants.warningAmber,
+                size: 36,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              warning!,
+              textAlign: TextAlign.center,
+              style: StyleConstants.black16w600Style,
+            ),
           ],
           const SizedBox(height: 20),
           FilledButton.icon(
@@ -732,6 +837,56 @@ class _BuzzerWavePainter extends CustomPainter {
         paint,
       );
     }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _RelayMark extends StatelessWidget {
+  const _RelayMark();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Image.asset(
+          AssetConstants.panelIconImage,
+          height: 150,
+          fit: BoxFit.contain,
+        ),
+        Container(width: 56, height: 3, color: ColorConstants.primary),
+        Container(
+          width: 72,
+          height: 72,
+          decoration: BoxDecoration(
+            color: ColorConstants.white,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: ColorConstants.primary, width: 2),
+          ),
+          child: const CustomPaint(painter: _RelaySwitchPainter()),
+        ),
+      ],
+    );
+  }
+}
+
+class _RelaySwitchPainter extends CustomPainter {
+  const _RelaySwitchPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint paint =
+        Paint()
+          ..color = const Color(0xFF2B2B2B)
+          ..strokeWidth = 3
+          ..strokeCap = StrokeCap.round;
+    final Offset left = Offset(size.width * 0.28, size.height * 0.62);
+    final Offset right = Offset(size.width * 0.72, size.height * 0.62);
+    canvas.drawCircle(left, 5, paint);
+    canvas.drawCircle(right, 5, paint);
+    canvas.drawLine(left, Offset(size.width * 0.62, size.height * 0.32), paint);
   }
 
   @override

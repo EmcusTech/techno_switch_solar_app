@@ -397,6 +397,20 @@ abstract final class StringConstants {
   static const String buzzerStartHint = "Click Start to activate the buzzer.";
   static const String buzzerTesting = "Testing in progress";
   static const String buzzerSounding = "Buzzer is sounding for 5 Seconds.";
+  static const String relayTestSubtitle =
+      "Verify the configured logic outputs by triggering the test and checking whether the connected devices respond as expected.";
+  static const String relayStartHint = "Click Start to activate the Relay Test.";
+  static const String relayFactoryOnly = "Use only in factory !";
+  static const String startFireRelay = "Start Fire relay";
+  static const String startFaultRelay = "Start Fault relay";
+  static const String startRelay1 = "Start Relay 1";
+  static const String startRelay2 = "Start Relay 2";
+  static const String startRelay3 = "Start Relay 3";
+  static const String fireRelayObservation = "FIRE Relay Test Observation";
+  static const String faultRelayObservation = "Fault Relay Test Observation";
+  static const String relay1Observation = "Relay -1 Test Observation";
+  static const String relay2Observation = "Relay -2 Test Observation";
+  static const String relay3Observation = "Relay -3 Test Observation";
   static const String readyToStart = "Ready to start";
   static const String startLedTestHint =
       "Start the test to activate the panel indicator LEDs.";

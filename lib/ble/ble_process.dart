@@ -190,6 +190,7 @@ class BleProcess {
   Completer<void>? _ledTestCompleter;
   Timer? _ledTestTimer;
   int _engineeringTestCategory = 0;
+  int _engineeringTestTarget = 0;
 
   DateTime? logStartingTime;
   DateTime? logEndTime;
@@ -4600,7 +4601,7 @@ class BleProcess {
 
   /// Sends an engineering test and completes when the panel's control reply arrives.
   /// The observation is not sent back.
-  Future<void> startEngineeringTest(int testCategory) {
+  Future<void> startEngineeringTest(int testCategory, {int target = 0}) {
     if (!bleManager.isConnected) {
       return Future<void>.error(Exception(StringConstants.deviceNotConnected));
     }
@@ -4609,11 +4610,12 @@ class BleProcess {
     }
     final Completer<void> completer = Completer<void>();
     _engineeringTestCategory = testCategory & BleConstants.base;
+    _engineeringTestTarget = target & BleConstants.base;
     _ledTestCompleter = completer;
     _ledTestTimer = Timer(const Duration(minutes: 5), () {
       _finishLedTest(error: StringConstants.deviceNotResponding);
     });
-    unawaited(_sendEngineeringTest(completer, testCategory));
+    unawaited(_sendEngineeringTest(completer, testCategory, target));
     return completer.future;
   }
 
@@ -4631,9 +4633,10 @@ class BleProcess {
   Future<void> _sendEngineeringTest(
     Completer<void> completer,
     int testCategory,
+    int target,
   ) async {
     try {
-      await bleManager.sendEngineeringTestPkt(testCategory);
+      await bleManager.sendEngineeringTestPkt(testCategory, target: target);
     } catch (error) {
       if (identical(_ledTestCompleter, completer)) {
         _finishLedTest(error: '$error');
@@ -4647,7 +4650,10 @@ class BleProcess {
     }
     InputSetupPayloadDebug.logBleFrame(
       'RECEIVE',
-      BleConstants.engineeringTest.logName(_engineeringTestCategory),
+      BleConstants.engineeringTest.logName(
+        _engineeringTestCategory,
+        target: _engineeringTestTarget,
+      ),
       rx.payload,
     );
     if (rx.payload.length > 4) {

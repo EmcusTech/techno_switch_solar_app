@@ -3757,16 +3757,17 @@ class BleManager extends GetxService {
     await sendSmallDataFrame(0x1000, pkt.length, pkt);
   }
 
-  Future<void> sendEngineeringTestPkt(int testCategory) async {
+  Future<void> sendEngineeringTestPkt(int testCategory, {int target = 0}) async {
+    final int index = target & BleConstants.base;
     await _sendTsSetup(
       mode: BleConstants.mode.instruction.ctrl,
       command: BleConstants.command.engineeringMode,
       body: <int>[
         BleConstants.engineeringMajor.testMode,
         testCategory & BleConstants.base,
-        0x00,
+        index,
       ],
-      logName: BleConstants.engineeringTest.logName(testCategory),
+      logName: BleConstants.engineeringTest.logName(testCategory, target: index),
     );
   }
 
