@@ -3,12 +3,14 @@ import 'package:Technoswitch/ble/demo/demo_ble.dart';
 import 'package:Technoswitch/features/dashboard/controllers/project_dashboard_controller.dart';
 import 'package:Technoswitch/features/engineering_mode/widgets/windows_component_tests_view.dart';
 import 'package:Technoswitch/utils/constants/asset_constants.dart';
+import 'package:Technoswitch/utils/constants/ble/ble_constants.dart';
 import 'package:Technoswitch/utils/constants/ble/ble_name_utils.dart';
 import 'package:Technoswitch/utils/constants/color_constants.dart';
 import 'package:Technoswitch/utils/constants/string_constants.dart';
 import 'package:Technoswitch/utils/constants/style_constants.dart';
 
-/// Engineering Mode body. Test opens the component tests. The other actions wait.
+/// Engineering Mode body. Test opens the component tests. The other cards send
+/// their major command when tapped.
 class WindowsEngineeringModeView extends StatefulWidget {
   const WindowsEngineeringModeView({super.key, required this.controller});
 
@@ -56,12 +58,33 @@ class _WindowsEngineeringModeViewState extends State<WindowsEngineeringModeView>
                       const SizedBox(height: 28),
                       _ActionRow(
                         onTest: () => setState(() => _showTests = true),
+                        onRestart:
+                            () => _sendMajor(
+                              BleConstants.engineeringMajor.restartPanel,
+                            ),
+                        onDefault:
+                            () => _sendMajor(
+                              BleConstants.engineeringMajor.defaultConfig,
+                            ),
+                        onClearEvents:
+                            () => _sendMajor(
+                              BleConstants.engineeringMajor.eraseEventLogs,
+                            ),
                       ),
                     ],
                   ),
                 ),
       ),
     );
+  }
+
+  Future<void> _sendMajor(int major) async {
+    if (DemoBle.enabled) return;
+    try {
+      await widget.controller.bleController.bleProcess.sendEngineeringMajor(
+        major,
+      );
+    } catch (_) {}
   }
 }
 
@@ -306,9 +329,17 @@ class _DisconnectButton extends StatelessWidget {
 }
 
 class _ActionRow extends StatelessWidget {
-  const _ActionRow({required this.onTest});
+  const _ActionRow({
+    required this.onTest,
+    required this.onRestart,
+    required this.onDefault,
+    required this.onClearEvents,
+  });
 
   final VoidCallback onTest;
+  final VoidCallback onRestart;
+  final VoidCallback onDefault;
+  final VoidCallback onClearEvents;
 
   @override
   Widget build(BuildContext context) {
@@ -324,27 +355,30 @@ class _ActionRow extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 16),
-        const Expanded(
+        Expanded(
           child: _ActionCard(
             icon: Icons.refresh,
             title: StringConstants.restartPanel,
             subtitle: StringConstants.restartPanelSubtitle,
+            onTap: onRestart,
           ),
         ),
         const SizedBox(width: 16),
-        const Expanded(
+        Expanded(
           child: _ActionCard(
             icon: Icons.home_outlined,
             title: StringConstants.defaultAll,
             subtitle: StringConstants.defaultAllSubtitle,
+            onTap: onDefault,
           ),
         ),
         const SizedBox(width: 16),
-        const Expanded(
+        Expanded(
           child: _ActionCard(
             icon: Icons.history,
             title: StringConstants.clearEvents,
             subtitle: StringConstants.clearEventsSubtitle,
+            onTap: onClearEvents,
           ),
         ),
       ],

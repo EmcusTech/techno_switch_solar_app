@@ -262,14 +262,22 @@ class _CtrlMsgStatus {
   final int usbWorking = 0x09;
 }
 
-/// First engineering-mode payload byte. Categories that are not declared yet stay 0.
+/// First engineering-mode payload byte.
 class _EngineeringMajorCommand {
   const _EngineeringMajorCommand();
 
   final int testMode = 0x01;
-  final int restartPanel = 0x00;
-  final int defaultConfig = 0x00;
-  final int eraseEventLogs = 0x00;
+  final int restartPanel = 0x02;
+  final int defaultConfig = 0x03;
+  final int eraseEventLogs = 0x04;
+
+  /// Log label for a major command whose other payload bytes are 0.
+  String logName(int major) {
+    if (major == restartPanel) return 'restart-panel';
+    if (major == defaultConfig) return 'default-config';
+    if (major == eraseEventLogs) return 'erase-event-logs';
+    return 'engineering-mode';
+  }
 }
 
 /// Second engineering-mode payload byte for test mode.

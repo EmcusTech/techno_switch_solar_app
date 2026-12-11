@@ -3771,6 +3771,17 @@ class BleManager extends GetxService {
     );
   }
 
+  /// Engineering-mode command whose payload is `[major, 0, 0]`.
+  Future<void> sendEngineeringMajorPkt(int major) async {
+    final int category = major & BleConstants.base;
+    await _sendTsSetup(
+      mode: BleConstants.mode.instruction.ctrl,
+      command: BleConstants.command.engineeringMode,
+      body: <int>[category, 0x00, 0x00],
+      logName: BleConstants.engineeringMajor.logName(category),
+    );
+  }
+
   Future<void> sendInputSetupApplyCmdPkt() async {
     final u8Pkt = buildInputSetupApplyPacket();
 

@@ -192,6 +192,8 @@ class BleProcess {
   int _engineeringTestCategory = 0;
   int _engineeringTestTarget = 0;
   bool _acceptInvalidKey = false;
+  int? _engineeringMajorPending;
+  Timer? _engineeringMajorTimer;
 
   DateTime? logStartingTime;
   DateTime? logEndTime;
@@ -1007,6 +1009,7 @@ class BleProcess {
   Future<void> bleRxFrameProcess(BleRxFrame rx) async {
     if (_takeFirmwareCompleteResponse(rx)) return;
     if (_takeLedTestResponse(rx)) return;
+    if (_takeEngineeringMajorResponse(rx)) return;
 
     if (liveEventPhase != LiveEventPhase.idle) {
       await _handleLiveEventFrame(rx);
@@ -4626,6 +4629,38 @@ class BleProcess {
     });
     unawaited(_sendEngineeringTest(completer, testCategory, target));
     return completer.future;
+  }
+
+  /// Sends a major engineering command. Payload bytes 1 and 2 stay 0.
+  /// The next control reply is logged with this command's name.
+  Future<void> sendEngineeringMajor(int major) {
+    if (!bleManager.isConnected) {
+      return Future<void>.error(Exception(StringConstants.deviceNotConnected));
+    }
+    _engineeringMajorPending = major & BleConstants.base;
+    _engineeringMajorTimer?.cancel();
+    _engineeringMajorTimer = Timer(const Duration(minutes: 5), () {
+      _engineeringMajorPending = null;
+      _engineeringMajorTimer = null;
+    });
+    return bleManager.sendEngineeringMajorPkt(major);
+  }
+
+  bool _takeEngineeringMajorResponse(BleRxFrame rx) {
+    final int? major = _engineeringMajorPending;
+    if (major == null || !_isLedTestCtrlReply(rx.payload)) return false;
+    _engineeringMajorTimer?.cancel();
+    _engineeringMajorTimer = null;
+    _engineeringMajorPending = null;
+    InputSetupPayloadDebug.logBleFrame(
+      'RECEIVE',
+      BleConstants.engineeringMajor.logName(major),
+      rx.payload,
+    );
+    if (rx.payload.length > 4) {
+      bleManager.u8RxPktCnt = rx.payload[4];
+    }
+    return true;
   }
 
   /// Drops an engineering-test wait. A later reply is ignored.
