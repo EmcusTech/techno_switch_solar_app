@@ -392,6 +392,11 @@ abstract final class StringConstants {
       "Verify the panel indicator LEDs are functioning correctly.";
   static const String keypadTest = "Keypad Test";
   static const String buzzerTest = "Buzzer Test";
+  static const String buzzerTestSubtitle =
+      "Test the panel buzzer by activating it and verifying that the sound is working correctly.";
+  static const String buzzerStartHint = "Click Start to activate the buzzer.";
+  static const String buzzerTesting = "Testing in progress";
+  static const String buzzerSounding = "Buzzer is sounding for 5 Seconds.";
   static const String readyToStart = "Ready to start";
   static const String startLedTestHint =
       "Start the test to activate the panel indicator LEDs.";

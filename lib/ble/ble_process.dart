@@ -189,6 +189,7 @@ class BleProcess {
   Timer? _firmwareCompleteTimer;
   Completer<void>? _ledTestCompleter;
   Timer? _ledTestTimer;
+  int _engineeringTestCategory = 0;
 
   DateTime? logStartingTime;
   DateTime? logEndTime;
@@ -4597,9 +4598,9 @@ class BleProcess {
     return _ctrlStatusMessage(status);
   }
 
-  /// Sends the LED test command and completes when the panel replies.
-  /// The panel blinks after that reply. The observation is not sent back.
-  Future<void> startLedTest() {
+  /// Sends an engineering test and completes when the panel's control reply arrives.
+  /// The observation is not sent back.
+  Future<void> startEngineeringTest(int testCategory) {
     if (!bleManager.isConnected) {
       return Future<void>.error(Exception(StringConstants.deviceNotConnected));
     }
@@ -4607,16 +4608,17 @@ class BleProcess {
       _finishLedTest(error: StringConstants.deviceNotResponding);
     }
     final Completer<void> completer = Completer<void>();
+    _engineeringTestCategory = testCategory & BleConstants.base;
     _ledTestCompleter = completer;
     _ledTestTimer = Timer(const Duration(minutes: 5), () {
       _finishLedTest(error: StringConstants.deviceNotResponding);
     });
-    unawaited(_sendLedTest(completer));
+    unawaited(_sendEngineeringTest(completer, testCategory));
     return completer.future;
   }
 
-  /// Drops a LED test wait. A later reply is ignored.
-  void cancelLedTest() {
+  /// Drops an engineering-test wait. A later reply is ignored.
+  void cancelEngineeringTest() {
     _ledTestTimer?.cancel();
     _ledTestTimer = null;
     final Completer<void>? pending = _ledTestCompleter;
@@ -4626,9 +4628,12 @@ class BleProcess {
     }
   }
 
-  Future<void> _sendLedTest(Completer<void> completer) async {
+  Future<void> _sendEngineeringTest(
+    Completer<void> completer,
+    int testCategory,
+  ) async {
     try {
-      await bleManager.sendLedTestPkt();
+      await bleManager.sendEngineeringTestPkt(testCategory);
     } catch (error) {
       if (identical(_ledTestCompleter, completer)) {
         _finishLedTest(error: '$error');
@@ -4640,7 +4645,11 @@ class BleProcess {
     if (_ledTestCompleter == null || !_isLedTestCtrlReply(rx.payload)) {
       return false;
     }
-    InputSetupPayloadDebug.logBleFrame('RECEIVE', 'led-test', rx.payload);
+    InputSetupPayloadDebug.logBleFrame(
+      'RECEIVE',
+      BleConstants.engineeringTest.logName(_engineeringTestCategory),
+      rx.payload,
+    );
     if (rx.payload.length > 4) {
       bleManager.u8RxPktCnt = rx.payload[4];
     }

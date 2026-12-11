@@ -1,15 +1,19 @@
+import 'dart:async';
+import 'dart:math' show pi;
+
 import 'package:flutter/material.dart';
 import 'package:Technoswitch/ble/ble_process.dart';
 import 'package:Technoswitch/ble/demo/demo_ble.dart';
 import 'package:Technoswitch/features/dashboard/controllers/project_dashboard_controller.dart';
 import 'package:Technoswitch/utils/constants/asset_constants.dart';
+import 'package:Technoswitch/utils/constants/ble/ble_constants.dart';
 import 'package:Technoswitch/utils/constants/color_constants.dart';
 import 'package:Technoswitch/utils/constants/string_constants.dart';
 import 'package:Technoswitch/utils/constants/style_constants.dart';
 
 enum _LedStep { ready, running, observation, recorded }
 
-/// Component tests opened from Engineering Mode. Only LED Test sends a command.
+/// Component tests opened from Engineering Mode.
 class WindowsComponentTestsView extends StatefulWidget {
   const WindowsComponentTestsView({
     super.key,
@@ -26,46 +30,142 @@ class WindowsComponentTestsView extends StatefulWidget {
 }
 
 class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
+  static final List<_EngineeringTestChoice> _tests = [
+    _EngineeringTestChoice(
+      StringConstants.ledTest,
+      Icons.lightbulb_outline,
+      BleConstants.engineeringTest.led,
+    ),
+    _EngineeringTestChoice(
+      StringConstants.keypadTest,
+      Icons.dialpad,
+      BleConstants.engineeringTest.keypad,
+    ),
+    _EngineeringTestChoice(
+      StringConstants.buzzerTest,
+      Icons.volume_up_outlined,
+      BleConstants.engineeringTest.buzzer,
+    ),
+    _EngineeringTestChoice(
+      StringConstants.relayTest,
+      Icons.show_chart,
+      BleConstants.engineeringTest.relay,
+    ),
+    _EngineeringTestChoice(
+      StringConstants.sounderTest,
+      Icons.campaign_outlined,
+      BleConstants.engineeringTest.sounder,
+    ),
+  ];
+
   _LedStep _step = _LedStep.ready;
   String? _error;
   int _run = 0;
+  int _selected = 0;
+  Duration _buzzerElapsed = Duration.zero;
+  Timer? _buzzerTimer;
+  bool _waitingAck = false;
+
+  static const Duration _buzzerDuration = Duration(seconds: 5);
+
+  _EngineeringTestChoice get _test => _tests[_selected];
+
+  bool get _isBuzzer => _test.category == BleConstants.engineeringTest.buzzer;
 
   BleProcess get _process => widget.controller.bleController.bleProcess;
 
   @override
   void dispose() {
     _run++;
+    _stopBuzzerTimer();
     if (!DemoBle.enabled) {
-      _process.cancelLedTest();
+      _process.cancelEngineeringTest();
     }
     super.dispose();
   }
 
+  void _stopBuzzerTimer() {
+    _buzzerTimer?.cancel();
+    _buzzerTimer = null;
+  }
+
   Future<void> _start() async {
+    if (_waitingAck) return;
     final int run = ++_run;
+    final bool buzzer = _isBuzzer;
+    _stopBuzzerTimer();
+    _waitingAck = true;
     setState(() {
-      _step = _LedStep.running;
       _error = null;
+      _buzzerElapsed = Duration.zero;
+      if (!buzzer) _step = _LedStep.running;
     });
     try {
       if (DemoBle.enabled) {
         await Future<void>.delayed(const Duration(milliseconds: 800));
       } else {
-        await _process.startLedTest();
+        await _process.startEngineeringTest(_test.category);
       }
       if (!mounted || run != _run) return;
+      _waitingAck = false;
+      if (buzzer) {
+        _soundBuzzer(run);
+        return;
+      }
       setState(() => _step = _LedStep.observation);
     } catch (error) {
       if (!mounted || run != _run) return;
       setState(() {
+        _waitingAck = false;
         _step = _LedStep.ready;
         _error = _errorText(error);
       });
     }
   }
 
+  void _soundBuzzer(int run) {
+    final DateTime started = DateTime.now();
+    setState(() {
+      _step = _LedStep.running;
+      _buzzerElapsed = Duration.zero;
+    });
+    _buzzerTimer = Timer.periodic(const Duration(milliseconds: 100), (timer) {
+      if (!mounted || run != _run) {
+        timer.cancel();
+        return;
+      }
+      final Duration elapsed = DateTime.now().difference(started);
+      if (elapsed >= _buzzerDuration) {
+        timer.cancel();
+        _buzzerTimer = null;
+        setState(() {
+          _buzzerElapsed = _buzzerDuration;
+          _step = _LedStep.observation;
+        });
+        return;
+      }
+      setState(() => _buzzerElapsed = elapsed);
+    });
+  }
+
   void _record() {
     setState(() => _step = _LedStep.recorded);
+  }
+
+  void _select(int index) {
+    if (index == _selected) return;
+    _run++;
+    _stopBuzzerTimer();
+    if (!DemoBle.enabled) {
+      _process.cancelEngineeringTest();
+    }
+    setState(() {
+      _selected = index;
+      _step = _LedStep.ready;
+      _error = null;
+      _waitingAck = false;
+      _buzzerElapsed = Duration.zero;
+    });
   }
 
   void _retest() {
@@ -89,7 +189,12 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       children: [
         SizedBox(
           width: 280,
-          child: _TestList(onBack: widget.onBack),
+          child: _TestList(
+            tests: _tests,
+            selected: _selected,
+            onBack: widget.onBack,
+            onSelect: _select,
+          ),
         ),
         const VerticalDivider(width: 1, thickness: 1, color: ColorConstants.borderLight),
         Expanded(
@@ -100,21 +205,19 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
               children: [
                 Row(
                   children: [
-                    const Icon(
-                      Icons.lightbulb_outline,
-                      color: ColorConstants.primary,
-                      size: 22,
-                    ),
+                    Icon(_test.icon, color: ColorConstants.primary, size: 22),
                     const SizedBox(width: 8),
                     Text(
-                      StringConstants.ledTest,
+                      _test.label,
                       style: StyleConstants.black18w700Style,
                     ),
                   ],
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  StringConstants.ledTestSubtitle,
+                  _isBuzzer
+                      ? StringConstants.buzzerTestSubtitle
+                      : StringConstants.ledTestSubtitle,
                   style: StyleConstants.textGray14w400Style,
                 ),
                 const SizedBox(height: 28),
@@ -125,11 +228,14 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
                       Expanded(
                         flex: 3,
                         child: Center(
-                          child: Image.asset(
-                            AssetConstants.panelIconImage,
-                            height: 220,
-                            fit: BoxFit.contain,
-                          ),
+                          child:
+                              _isBuzzer
+                                  ? const _BuzzerMark()
+                                  : Image.asset(
+                                    AssetConstants.panelIconImage,
+                                    height: 220,
+                                    fit: BoxFit.contain,
+                                  ),
                         ),
                       ),
                       const SizedBox(width: 24),
@@ -146,19 +252,58 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
   }
 
   Widget _statusCard() {
+    if (_isBuzzer) {
+      return switch (_step) {
+        _LedStep.ready => _ReadyCard(
+          error: _error,
+          startLabel: 'Start ${_test.label}',
+          hint: StringConstants.buzzerStartHint,
+          onStart: _waitingAck ? null : _start,
+        ),
+        _LedStep.running => _BuzzerRunningCard(elapsed: _buzzerElapsed),
+        _LedStep.observation => _ObservationCard(
+          icon: Icons.volume_up_outlined,
+          title: '${_test.label} Observation',
+          onAnswer: _record,
+        ),
+        _LedStep.recorded => _RecordedCard(
+          message: 'The ${_test.label} observation was recorded.',
+          onRetest: _retest,
+        ),
+      };
+    }
     return switch (_step) {
-      _LedStep.ready => _ReadyCard(error: _error, onStart: _start),
-      _LedStep.running => const _RunningCard(),
-      _LedStep.observation => _ObservationCard(onAnswer: _record),
-      _LedStep.recorded => _RecordedCard(onRetest: _retest),
+      _LedStep.ready => _ReadyCard(
+        error: _error,
+        startLabel: 'Start ${_test.label}',
+        onStart: _start,
+      ),
+      _LedStep.running => _RunningCard(label: _test.label),
+      _LedStep.observation => _ObservationCard(
+        icon: Icons.lightbulb_outline,
+        title: '${_test.label} Observation',
+        onAnswer: _record,
+      ),
+      _LedStep.recorded => _RecordedCard(
+        message: 'The ${_test.label} observation was recorded.',
+        onRetest: _retest,
+      ),
     };
   }
 }
 
 class _TestList extends StatelessWidget {
-  const _TestList({required this.onBack});
+  const _TestList({
+    required this.tests,
+    required this.selected,
+    required this.onBack,
+    required this.onSelect,
+  });
 
+  final List<_EngineeringTestChoice> tests;
+  final int selected;
   final VoidCallback onBack;
+  final ValueChanged<int> onSelect;
 
   @override
   Widget build(BuildContext context) {
@@ -182,24 +327,13 @@ class _TestList extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          const _TestTile(
-            icon: Icons.lightbulb_outline,
-            label: StringConstants.ledTest,
-            selected: true,
-          ),
-          const _TestTile(icon: Icons.dialpad, label: StringConstants.keypadTest),
-          const _TestTile(
-            icon: Icons.volume_up_outlined,
-            label: StringConstants.buzzerTest,
-          ),
-          const _TestTile(
-            icon: Icons.show_chart,
-            label: StringConstants.relayTest,
-          ),
-          const _TestTile(
-            icon: Icons.campaign_outlined,
-            label: StringConstants.sounderTest,
-          ),
+          for (var i = 0; i < tests.length; i++)
+            _TestTile(
+              icon: tests[i].icon,
+              label: tests[i].label,
+              selected: i == selected,
+              onTap: () => onSelect(i),
+            ),
         ],
       ),
     );
@@ -210,45 +344,71 @@ class _TestTile extends StatelessWidget {
   const _TestTile({
     required this.icon,
     required this.label,
+    required this.onTap,
     this.selected = false,
   });
 
   final IconData icon;
   final String label;
+  final VoidCallback onTap;
   final bool selected;
 
   @override
   Widget build(BuildContext context) {
     final Color color = selected ? ColorConstants.primary : ColorConstants.textDark;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-      decoration: BoxDecoration(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Material(
         color: selected ? const Color(0xFFFDE8EA) : const Color(0xFFF4F4F5),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(
-          color: selected ? ColorConstants.primary : const Color(0xFFE4E4E7),
-        ),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, size: 20, color: color),
-          const SizedBox(width: 12),
-          Text(
-            label,
-            style: StyleConstants.black16w600Style.copyWith(color: color),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(10),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: selected ? ColorConstants.primary : const Color(0xFFE4E4E7),
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(icon, size: 20, color: color),
+                const SizedBox(width: 12),
+                Text(
+                  label,
+                  style: StyleConstants.black16w600Style.copyWith(color: color),
+                ),
+              ],
+            ),
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
+class _EngineeringTestChoice {
+  const _EngineeringTestChoice(this.label, this.icon, this.category);
+
+  final String label;
+  final IconData icon;
+  final int category;
+}
+
 class _ReadyCard extends StatelessWidget {
-  const _ReadyCard({required this.error, required this.onStart});
+  const _ReadyCard({
+    required this.error,
+    required this.startLabel,
+    required this.onStart,
+    this.hint = 'Start the test on the panel.',
+  });
 
   final String? error;
-  final VoidCallback onStart;
+  final String startLabel;
+  final String hint;
+  final VoidCallback? onStart;
 
   @override
   Widget build(BuildContext context) {
@@ -264,10 +424,7 @@ class _ReadyCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 8),
-          Text(
-            StringConstants.startLedTestHint,
-            style: StyleConstants.textGray14w400Style,
-          ),
+          Text(hint, style: StyleConstants.textGray14w400Style),
           if (error != null) ...[
             const SizedBox(height: 8),
             Text(error!, style: StyleConstants.primary14w500Style),
@@ -281,10 +438,7 @@ class _ReadyCard extends StatelessWidget {
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
             icon: const Icon(Icons.play_arrow, color: ColorConstants.white),
-            label: Text(
-              StringConstants.startLedTest,
-              style: StyleConstants.white14w600Style,
-            ),
+            label: Text(startLabel, style: StyleConstants.white14w600Style),
           ),
         ],
       ),
@@ -293,7 +447,9 @@ class _ReadyCard extends StatelessWidget {
 }
 
 class _RunningCard extends StatelessWidget {
-  const _RunningCard();
+  const _RunningCard({required this.label});
+
+  final String label;
 
   @override
   Widget build(BuildContext context) {
@@ -313,7 +469,7 @@ class _RunningCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            StringConstants.runningLedSequence,
+            'Running $label on the panel....',
             style: StyleConstants.textGray14w400Style,
           ),
           const SizedBox(height: 16),
@@ -328,8 +484,14 @@ class _RunningCard extends StatelessWidget {
 }
 
 class _ObservationCard extends StatelessWidget {
-  const _ObservationCard({required this.onAnswer});
+  const _ObservationCard({
+    required this.icon,
+    required this.title,
+    required this.onAnswer,
+  });
 
+  final IconData icon;
+  final String title;
   final VoidCallback onAnswer;
 
   @override
@@ -340,12 +502,9 @@ class _ObservationCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.lightbulb_outline, color: ColorConstants.primary),
+              Icon(icon, color: ColorConstants.primary),
               const SizedBox(width: 8),
-              Text(
-                StringConstants.ledTestObservation,
-                style: StyleConstants.black16w700Style,
-              ),
+              Text(title, style: StyleConstants.black16w700Style),
             ],
           ),
           const SizedBox(height: 16),
@@ -369,8 +528,9 @@ class _ObservationCard extends StatelessWidget {
 }
 
 class _RecordedCard extends StatelessWidget {
-  const _RecordedCard({required this.onRetest});
+  const _RecordedCard({required this.message, required this.onRetest});
 
+  final String message;
   final VoidCallback onRetest;
 
   @override
@@ -396,7 +556,7 @@ class _RecordedCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            StringConstants.ledObservationRecorded,
+            message,
             textAlign: TextAlign.center,
             style: StyleConstants.textGray14w400Style,
           ),
@@ -462,4 +622,118 @@ class _CardShell extends StatelessWidget {
       child: child,
     );
   }
+}
+
+class _BuzzerRunningCard extends StatelessWidget {
+  const _BuzzerRunningCard({required this.elapsed});
+
+  final Duration elapsed;
+
+  @override
+  Widget build(BuildContext context) {
+    final double progress =
+        (elapsed.inMilliseconds / _WindowsComponentTestsViewState._buzzerDuration.inMilliseconds)
+            .clamp(0.0, 1.0);
+    return _CardShell(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.volume_up_outlined, color: ColorConstants.primary),
+              const SizedBox(width: 8),
+              Text(
+                StringConstants.buzzerTesting,
+                style: StyleConstants.black16w700Style,
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            StringConstants.buzzerSounding,
+            style: StyleConstants.textGray14w400Style,
+          ),
+          const SizedBox(height: 16),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 8,
+              color: ColorConstants.primary,
+              backgroundColor: ColorConstants.surfaceMuted,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(_clock(elapsed), style: StyleConstants.textGray14w400Style),
+              Text(
+                _clock(_WindowsComponentTestsViewState._buzzerDuration),
+                style: StyleConstants.textGray14w400Style,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _clock(Duration value) {
+    final int seconds = value.inSeconds.clamp(0, 5);
+    return '00:${seconds.toString().padLeft(2, '0')}';
+  }
+}
+
+class _BuzzerMark extends StatelessWidget {
+  const _BuzzerMark();
+
+  @override
+  Widget build(BuildContext context) {
+    return const SizedBox(
+      width: 220,
+      height: 180,
+      child: CustomPaint(
+        painter: _BuzzerWavePainter(),
+        child: Center(
+          child: Icon(Icons.volume_up, size: 88, color: Color(0xFF3A3A3A)),
+        ),
+      ),
+    );
+  }
+}
+
+class _BuzzerWavePainter extends CustomPainter {
+  const _BuzzerWavePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final Paint paint =
+        Paint()
+          ..color = const Color(0xFFB9B9B9)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3
+          ..strokeCap = StrokeCap.round;
+    final Offset center = Offset(size.width / 2, size.height / 2);
+    for (var i = 1; i <= 3; i++) {
+      final double radius = 28.0 + i * 18;
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        -pi / 3,
+        pi / 2.2,
+        false,
+        paint,
+      );
+      canvas.drawArc(
+        Rect.fromCircle(center: center, radius: radius),
+        pi + pi / 6,
+        pi / 2.2,
+        false,
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

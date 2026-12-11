@@ -269,15 +269,25 @@ class _EngineeringMajorCommand {
   final int eraseEventLogs = 0x00;
 }
 
-/// Second engineering-mode payload byte for test mode. Categories that are not declared yet stay 0.
+/// Second engineering-mode payload byte for test mode.
 class _EngineeringTestCommand {
   const _EngineeringTestCommand();
 
   final int led = 0x01;
-  final int keypad = 0x00;
-  final int buzzer = 0x00;
-  final int relay = 0x00;
-  final int sounder = 0x00;
+  final int keypad = 0x02;
+  final int buzzer = 0x03;
+  final int relay = 0x04;
+  final int sounder = 0x05;
+
+  /// Log label for the test that was sent. The control reply does not echo it.
+  String logName(int category) {
+    if (category == led) return 'led-test';
+    if (category == keypad) return 'keypad-test';
+    if (category == buzzer) return 'buzzer-test';
+    if (category == relay) return 'relay-test';
+    if (category == sounder) return 'sounder-test';
+    return 'engineering-test';
+  }
 }
 
 class _AccessKeyLevel {
