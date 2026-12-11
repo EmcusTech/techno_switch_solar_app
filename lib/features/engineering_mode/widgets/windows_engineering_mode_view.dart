@@ -21,7 +21,8 @@ class WindowsEngineeringModeView extends StatefulWidget {
       _WindowsEngineeringModeViewState();
 }
 
-class _WindowsEngineeringModeViewState extends State<WindowsEngineeringModeView> {
+class _WindowsEngineeringModeViewState
+    extends State<WindowsEngineeringModeView> {
   bool _showTests = false;
 
   @override
@@ -99,11 +100,7 @@ class _EngineeringHeader extends StatelessWidget {
         color: const Color(0xFFF8F8FA),
         child: Stack(
           children: [
-            const Positioned(
-              right: -20,
-              top: -48,
-              child: _HeaderWash(),
-            ),
+            const Positioned(right: -20, top: -48, child: _HeaderWash()),
             Padding(
               padding: const EdgeInsets.fromLTRB(8, 16, 24, 16),
               child: Row(
@@ -277,8 +274,8 @@ class _PanelDetails extends StatelessWidget {
 
   String _panelTitle(String selectedName, String reportedName) {
     final reported = reportedName.trim();
-    final panelId = controller.bleController.bleProcess.receivedPanelId.value
-        .trim();
+    final panelId =
+        controller.bleController.bleProcess.receivedPanelId.value.trim();
     final usbIdentity = controller.usbPortName != null && panelId.isNotEmpty;
     if (selectedName != 'Panel 1') return selectedName;
     if (usbIdentity && reported.isNotEmpty) return reported;
@@ -291,9 +288,10 @@ class _PanelDetails extends StatelessWidget {
   }
 
   String _versionLabel(String firmware) {
-    final raw = firmware.trim().isNotEmpty
-        ? firmware.trim()
-        : (DemoBle.enabled ? DemoBle.firmwareVersion : '');
+    final raw =
+        firmware.trim().isNotEmpty
+            ? firmware.trim()
+            : (DemoBle.enabled ? DemoBle.firmwareVersion : '');
     if (raw.isEmpty) return '-';
     final parts = raw.split('.');
     if (parts.length >= 2 && parts[0].isNotEmpty && parts[1].isNotEmpty) {
@@ -357,15 +355,6 @@ class _ActionRow extends StatelessWidget {
         const SizedBox(width: 16),
         Expanded(
           child: _ActionCard(
-            icon: Icons.refresh,
-            title: StringConstants.restartPanel,
-            subtitle: StringConstants.restartPanelSubtitle,
-            onTap: onRestart,
-          ),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: _ActionCard(
             icon: Icons.home_outlined,
             title: StringConstants.defaultAll,
             subtitle: StringConstants.defaultAllSubtitle,
@@ -379,6 +368,15 @@ class _ActionRow extends StatelessWidget {
             title: StringConstants.clearEvents,
             subtitle: StringConstants.clearEventsSubtitle,
             onTap: onClearEvents,
+          ),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: _ActionCard(
+            icon: Icons.refresh,
+            title: StringConstants.restartPanel,
+            subtitle: StringConstants.restartPanelSubtitle,
+            onTap: onRestart,
           ),
         ),
       ],
@@ -419,10 +417,7 @@ class _ActionCard extends StatelessWidget {
                   children: [
                     Text(title, style: StyleConstants.black16w600Style),
                     const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      style: StyleConstants.textGray14w400Style,
-                    ),
+                    Text(subtitle, style: StyleConstants.textGray14w400Style),
                   ],
                 ),
               ),
