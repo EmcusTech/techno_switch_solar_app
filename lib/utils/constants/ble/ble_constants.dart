@@ -260,6 +260,7 @@ class _AccessKeyLevel {
   final int wrong = 0;
   final int level2 = 2;
   final int level3 = 3;
+  final int level4 = 4;
 }
 
 class _BleFirmware {

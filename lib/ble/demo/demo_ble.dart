@@ -15,6 +15,9 @@ abstract final class DemoBle {
   /// Access code accepted by the demo validator.
   static const String accessCode = '1974';
 
+  /// Demo engineering password. Grants access level 4.
+  static const String engineeringAccessCode = '060619740';
+
   /// Firmware version reported by a demo panel that has not been upgraded yet.
   static const String firmwareVersion = '1.0.0';
 

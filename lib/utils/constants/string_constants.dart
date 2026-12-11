@@ -372,6 +372,20 @@ abstract final class StringConstants {
   static const String panelConfigMismatch =
       "Panel config does not match. Please update.";
   static const String fullScreen = "Full Screen";
+  static const String engineeringMode = "Engineering Mode";
+  static const String engineeringModeSubtitle =
+      "Run diagnostics and verify all panel components for proper operation.";
+  static const String panelDetails = "Panel Details";
+  static const String versionPrefix = "version : ";
+  static const String engineeringTest = "Test";
+  static const String engineeringTestSubtitle = "Verify Panel Components";
+  static const String restartPanel = "Restart Panel";
+  static const String restartPanelSubtitle = "Reboot the panel safely";
+  static const String defaultAll = "Default All";
+  static const String defaultAllSubtitle = "Restore Factory Configuration";
+  static const String clearEvents = "Clear Events";
+  static const String clearEventsSubtitle =
+      "Clear the stored event logs from the panel.";
   static const String exitFullScreen = "Exit Full Screen";
   static const String downloadCompare = "Download & compare";
   static const String downloadPanelConfiguration =

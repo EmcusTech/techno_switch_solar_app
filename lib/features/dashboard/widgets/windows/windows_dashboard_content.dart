@@ -6,6 +6,7 @@ import 'package:Technoswitch/features/dashboard/widgets/windows/windows_peripher
 import 'package:flutter/material.dart';
 import 'package:Technoswitch/features/dashboard/controllers/project_dashboard_controller.dart';
 import 'package:Technoswitch/features/dashboard/controllers/project_dashboard_tile_actions.dart';
+import 'package:Technoswitch/utils/constants/ble/ble_constants.dart';
 import 'package:Technoswitch/utils/constants/color_constants.dart';
 import 'package:Technoswitch/utils/constants/string_constants.dart';
 import 'package:Technoswitch/utils/constants/style_constants.dart';
@@ -257,6 +258,15 @@ class _WindowsDashboardDetailPaneState
               return WindowsDashboardAccessCodePane(
                 controller: widget.controller,
               );
+            }
+            if (widget
+                    .controller
+                    .bleController
+                    .bleProcess
+                    .sessionAccessLevel
+                    .value ==
+                BleConstants.accessKeyLevel.level4) {
+              return const SizedBox.shrink();
             }
             _scheduleDefaultRelay();
             return _detailNavigator();

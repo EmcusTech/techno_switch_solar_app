@@ -133,7 +133,7 @@ class _CommonNumericKeypadWidgetState extends State<CommonNumericKeypadWidget> {
       setState(() {});
       return;
     }
-    if (_controller.text.length >= 8) return;
+    if (_controller.text.length >= 9) return;
 
     final newText = _controller.text + (value ?? '');
     _controller.value = TextEditingValue(
@@ -351,7 +351,7 @@ class _CommonNumericKeypadWidgetState extends State<CommonNumericKeypadWidget> {
                                         readOnly: true,
                                         keyboardType: TextInputType.number,
                                         obscureText: true,
-                                        maxLength: 8,
+                                        maxLength: 9,
                                         textAlign: TextAlign.center,
                                         style:
                                             StyleConstants.textDark24w600Style,

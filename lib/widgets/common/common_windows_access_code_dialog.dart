@@ -47,7 +47,7 @@ class _CommonWindowsAccessCodeDialogState
   final FocusNode _focusNode = FocusNode();
   bool _closing = false;
 
-  static const int _maxLength = 8;
+  static const int _maxLength = 9;
 
   @override
   void dispose() {

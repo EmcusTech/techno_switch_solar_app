@@ -259,7 +259,7 @@ class BleProcess {
 
   final ValueNotifier<bool> sessionAccessCodeReady = ValueNotifier<bool>(false);
 
-  /// Panel access level from the last accepted code. `0` until a reply says 2 or 3.
+  /// Panel access level from the last accepted code. `0` until a reply says 2, 3, or 4.
   final ValueNotifier<int> sessionAccessLevel = ValueNotifier<int>(0);
 
   bool isSessionAccessCodeValidationOnly = false;
@@ -3161,7 +3161,8 @@ class BleProcess {
   bool _accessKeyGranted(int status, int level) {
     return status == BleConstants.ctrlStatus.validAccess &&
         (level == BleConstants.accessKeyLevel.level2 ||
-            level == BleConstants.accessKeyLevel.level3);
+            level == BleConstants.accessKeyLevel.level3 ||
+            level == BleConstants.accessKeyLevel.level4);
   }
 
   /// `null` means the reply is not a final failure. Level is read only after

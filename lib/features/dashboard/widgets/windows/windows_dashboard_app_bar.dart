@@ -15,11 +15,15 @@ class WindowsDashboardAppBar extends StatefulWidget {
     required this.controller,
     required this.onBack,
     required this.onExport,
+    this.engineeringMode = false,
   });
 
   final ProjectDashboardController controller;
   final VoidCallback onBack;
   final VoidCallback onExport;
+
+  /// Breadcrumb reads "Engineering Mode" and hides upload and download.
+  final bool engineeringMode;
 
   @override
   State<WindowsDashboardAppBar> createState() => _WindowsDashboardAppBarState();
@@ -109,78 +113,83 @@ class _WindowsDashboardAppBarState extends State<WindowsDashboardAppBar>
               SvgPicture.asset(AssetConstants.winRightArrowIcon),
               const SizedBox(width: 7),
               Text(
-                _siteName,
+                widget.engineeringMode
+                    ? StringConstants.engineeringMode
+                    : _siteName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: StyleConstants.black14w400Style,
               ),
               Spacer(),
-              ValueListenableBuilder<bool>(
-                valueListenable: widget.controller.systemConfigCrcMismatch,
-                builder: (context, mismatch, _) {
-                  if (!mismatch) return const SizedBox.shrink();
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 24),
-                    child: Text(
-                      StringConstants.panelConfigMismatch,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: StyleConstants.black14w400Style.copyWith(
-                        color: ColorConstants.primary,
+              if (!widget.engineeringMode)
+                ValueListenableBuilder<bool>(
+                  valueListenable: widget.controller.systemConfigCrcMismatch,
+                  builder: (context, mismatch, _) {
+                    if (!mismatch) return const SizedBox.shrink();
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 24),
+                      child: Text(
+                        StringConstants.panelConfigMismatch,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: StyleConstants.black14w400Style.copyWith(
+                          color: ColorConstants.primary,
+                        ),
                       ),
-                    ),
-                  );
-                },
-              ),
-              InkWell(
-                onTap: () {
-                  widget.controller.guardBootloaderOr(() {
-                    widget.controller.uiDelegate?.runSystemConfigApply();
-                  });
-                },
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      StringConstants.upload,
-                      style: StyleConstants.black14w400Style,
-                    ),
-                    const SizedBox(width: 12),
-                    SvgPicture.asset(
-                      AssetConstants.winUploadIcon,
-                      width: 20,
-                      height: 20,
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 40),
-              InkWell(
-                onTap: () {
-                  widget.controller.guardBootloaderOr(() {
-                    widget.controller.uiDelegate?.runSystemConfigDownload(
-                      onDownloadComplete:
-                          widget.controller.saveAllPeripheralCachesFromBle,
                     );
-                  });
-                },
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      StringConstants.download,
-                      style: StyleConstants.black14w400Style,
-                    ),
-                    const SizedBox(width: 12),
-                    SvgPicture.asset(
-                      AssetConstants.winDownloadIcon,
-                      width: 20,
-                      height: 20,
-                    ),
-                  ],
+                  },
                 ),
-              ),
-              const SizedBox(width: 40),
+              if (!widget.engineeringMode) ...[
+                InkWell(
+                  onTap: () {
+                    widget.controller.guardBootloaderOr(() {
+                      widget.controller.uiDelegate?.runSystemConfigApply();
+                    });
+                  },
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        StringConstants.upload,
+                        style: StyleConstants.black14w400Style,
+                      ),
+                      const SizedBox(width: 12),
+                      SvgPicture.asset(
+                        AssetConstants.winUploadIcon,
+                        width: 20,
+                        height: 20,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 40),
+                InkWell(
+                  onTap: () {
+                    widget.controller.guardBootloaderOr(() {
+                      widget.controller.uiDelegate?.runSystemConfigDownload(
+                        onDownloadComplete:
+                            widget.controller.saveAllPeripheralCachesFromBle,
+                      );
+                    });
+                  },
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        StringConstants.download,
+                        style: StyleConstants.black14w400Style,
+                      ),
+                      const SizedBox(width: 12),
+                      SvgPicture.asset(
+                        AssetConstants.winDownloadIcon,
+                        width: 20,
+                        height: 20,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 40),
+              ],
               InkWell(
                 onTap: _toggleFullScreen,
                 child: Row(

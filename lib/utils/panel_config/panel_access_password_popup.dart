@@ -538,7 +538,7 @@ Future<void> showPanelAccessPasswordPopup({
                                               keyboardType:
                                                   TextInputType.number,
                                               obscureText: true,
-                                              maxLength: 8,
+                                              maxLength: 9,
                                               textAlign: TextAlign.center,
                                               style:
                                                   StyleConstants
