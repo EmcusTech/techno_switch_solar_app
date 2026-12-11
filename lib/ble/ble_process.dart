@@ -1007,8 +1007,7 @@ class BleProcess {
       return;
     }
 
-    if (!_isBulkTransferCommand(rx.payload) ||
-        _isInstructionCtrlStartReply()) {
+    if (!_isBulkTransferCommand(rx.payload) || _isInstructionCtrlStartReply()) {
       final String? ctrlMessage = _ctrlStatusError(rx.payload);
       if (ctrlMessage != null) {
         InputSetupPayloadDebug.logBleFrame(
@@ -1621,6 +1620,9 @@ class BleProcess {
           );
         }
 
+        if (isAdcSetupFetchCommandActive.value) {
+          await Future.delayed(const Duration(seconds: 2));
+        }
         if (!isAdcSetupFetchCommandActive.value) {
           bleManager.otaProcessState = OtaProcessState.notInUse;
           cancelOperationDeadline();
@@ -5349,10 +5351,7 @@ class BleProcess {
     ready?.call(List<LogModel>.from(newEventLogsReceived));
   }
 
-  void _publishNewEventLogProgress({
-    required bool done,
-    bool parsing = false,
-  }) {
+  void _publishNewEventLogProgress({required bool done, bool parsing = false}) {
     final int total = newEventLogCount;
     final int received =
         total <= 0 ? 0 : (total - _newEventLogRemaining).clamp(0, total);
