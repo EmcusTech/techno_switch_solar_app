@@ -62,48 +62,72 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
   String? _error;
   int _run = 0;
   int _selected = 0;
-  int _relay = 0;
+  int _index = 0;
   Duration _buzzerElapsed = Duration.zero;
   Timer? _buzzerTimer;
   bool _waitingAck = false;
 
   static const Duration _buzzerDuration = Duration(seconds: 5);
 
-  static final List<_RelayChoice> _relays = [
-    _RelayChoice(
+  static final List<_IndexedChoice> _relays = [
+    _IndexedChoice(
       BleConstants.engineeringRelay.fire,
       StringConstants.startFireRelay,
       StringConstants.fireRelayObservation,
     ),
-    _RelayChoice(
+    _IndexedChoice(
       BleConstants.engineeringRelay.fault,
       StringConstants.startFaultRelay,
       StringConstants.faultRelayObservation,
     ),
-    _RelayChoice(
+    _IndexedChoice(
       BleConstants.engineeringRelay.relay1,
       StringConstants.startRelay1,
       StringConstants.relay1Observation,
     ),
-    _RelayChoice(
+    _IndexedChoice(
       BleConstants.engineeringRelay.relay2,
       StringConstants.startRelay2,
       StringConstants.relay2Observation,
     ),
-    _RelayChoice(
+    _IndexedChoice(
       BleConstants.engineeringRelay.relay3,
       StringConstants.startRelay3,
       StringConstants.relay3Observation,
     ),
   ];
 
-  _EngineeringTestChoice get _test => _tests[_selected];
+  static final List<_IndexedChoice> _sounders = [
+    _IndexedChoice(
+      BleConstants.engineeringSounder.sounder1,
+      StringConstants.startSounder1,
+      StringConstants.sounder1Observation,
+    ),
+    _IndexedChoice(
+      BleConstants.engineeringSounder.sounder2,
+      StringConstants.startSounder2,
+      StringConstants.sounder2Observation,
+    ),
+    _IndexedChoice(
+      BleConstants.engineeringSounder.sounder3,
+      StringConstants.startSounder3,
+      StringConstants.sounder3Observation,
+    ),
+  ];
 
-  _RelayChoice get _relayChoice => _relays[_relay];
+  _EngineeringTestChoice get _test => _tests[_selected];
 
   bool get _isBuzzer => _test.category == BleConstants.engineeringTest.buzzer;
 
   bool get _isRelay => _test.category == BleConstants.engineeringTest.relay;
+
+  bool get _isSounder => _test.category == BleConstants.engineeringTest.sounder;
+
+  bool get _isIndexed => _isRelay || _isSounder;
+
+  List<_IndexedChoice> get _choices => _isSounder ? _sounders : _relays;
+
+  _IndexedChoice get _choice => _choices[_index];
 
   BleProcess get _process => widget.controller.bleController.bleProcess;
 
@@ -126,14 +150,14 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
     if (_waitingAck) return;
     final int run = ++_run;
     final bool buzzer = _isBuzzer;
-    final bool relay = _isRelay;
-    final int target = relay ? _relayChoice.index : 0;
+    final bool indexed = _isIndexed;
+    final int target = indexed ? _choice.index : 0;
     _stopBuzzerTimer();
     _waitingAck = true;
     setState(() {
       _error = null;
       _buzzerElapsed = Duration.zero;
-      if (!buzzer && !relay) _step = _LedStep.running;
+      if (!buzzer && !indexed) _step = _LedStep.running;
     });
     try {
       if (DemoBle.enabled) {
@@ -184,9 +208,9 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
   }
 
   void _record() {
-    if (_isRelay && _relay < _relays.length - 1) {
+    if (_isIndexed && _index < _choices.length - 1) {
       setState(() {
-        _relay++;
+        _index++;
         _step = _LedStep.ready;
         _error = null;
       });
@@ -208,7 +232,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       _error = null;
       _waitingAck = false;
       _buzzerElapsed = Duration.zero;
-      _relay = 0;
+      _index = 0;
     });
   }
 
@@ -216,7 +240,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
     setState(() {
       _step = _LedStep.ready;
       _error = null;
-      _relay = 0;
+      _index = 0;
     });
   }
 
@@ -290,12 +314,14 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
   String get _subtitle {
     if (_isBuzzer) return StringConstants.buzzerTestSubtitle;
     if (_isRelay) return StringConstants.relayTestSubtitle;
+    if (_isSounder) return StringConstants.sounderTestSubtitle;
     return StringConstants.ledTestSubtitle;
   }
 
   Widget get _centerGraphic {
     if (_isBuzzer) return const _BuzzerMark();
     if (_isRelay) return const _RelayMark();
+    if (_isSounder) return const _SounderMark();
     return Image.asset(
       AssetConstants.panelIconImage,
       height: 220,
@@ -304,25 +330,26 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
   }
 
   Widget _statusCard() {
-    if (_isRelay) {
+    if (_isIndexed) {
+      final String hint =
+          _isSounder
+              ? StringConstants.sounderStartHint
+              : StringConstants.relayStartHint;
+      final String warning =
+          _isSounder
+              ? StringConstants.sounderFactoryOnly
+              : StringConstants.relayFactoryOnly;
       return switch (_step) {
-        _LedStep.ready => _ReadyCard(
+        _LedStep.ready || _LedStep.running => _ReadyCard(
           error: _error,
-          startLabel: _relayChoice.startLabel,
-          hint: StringConstants.relayStartHint,
-          warning: StringConstants.relayFactoryOnly,
-          onStart: _waitingAck ? null : _start,
-        ),
-        _LedStep.running => _ReadyCard(
-          error: _error,
-          startLabel: _relayChoice.startLabel,
-          hint: StringConstants.relayStartHint,
-          warning: StringConstants.relayFactoryOnly,
-          onStart: null,
+          startLabel: _choice.startLabel,
+          hint: hint,
+          warning: warning,
+          onStart: _waitingAck || _step == _LedStep.running ? null : _start,
         ),
         _LedStep.observation => _ObservationCard(
-          icon: _test.icon,
-          title: _relayChoice.observationTitle,
+          icon: _isSounder ? Icons.volume_up_outlined : _test.icon,
+          title: _choice.observationTitle,
           onAnswer: _record,
         ),
         _LedStep.recorded => _RecordedCard(
@@ -476,8 +503,8 @@ class _EngineeringTestChoice {
   final int category;
 }
 
-class _RelayChoice {
-  const _RelayChoice(this.index, this.startLabel, this.observationTitle);
+class _IndexedChoice {
+  const _IndexedChoice(this.index, this.startLabel, this.observationTitle);
 
   final int index;
   final String startLabel;
@@ -891,4 +918,34 @@ class _RelaySwitchPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class _SounderMark extends StatelessWidget {
+  const _SounderMark();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Image.asset(
+          AssetConstants.panelIconImage,
+          height: 150,
+          fit: BoxFit.contain,
+        ),
+        Container(width: 56, height: 3, color: ColorConstants.primary),
+        Container(
+          width: 72,
+          height: 72,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: ColorConstants.white,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: ColorConstants.primary, width: 2),
+          ),
+          child: const Icon(Icons.volume_up, size: 32, color: Color(0xFF2B2B2B)),
+        ),
+      ],
+    );
+  }
 }

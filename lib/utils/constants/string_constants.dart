@@ -411,6 +411,16 @@ abstract final class StringConstants {
   static const String relay1Observation = "Relay -1 Test Observation";
   static const String relay2Observation = "Relay -2 Test Observation";
   static const String relay3Observation = "Relay -3 Test Observation";
+  static const String sounderTestSubtitle =
+      "Verify that the supervised output and its connected devices are functioning correctly by running the output test.";
+  static const String sounderStartHint = "Click Start to activate the Sounder Test.";
+  static const String sounderFactoryOnly = "Use only in factory !";
+  static const String startSounder1 = "Start Sounder 1";
+  static const String startSounder2 = "Start Sounder 2";
+  static const String startSounder3 = "Start Sounder 3";
+  static const String sounder1Observation = "Sounder 1 Test Observation";
+  static const String sounder2Observation = "Sounder 2 Test Observation";
+  static const String sounder3Observation = "Sounder 3 Test Observation";
   static const String readyToStart = "Ready to start";
   static const String startLedTestHint =
       "Start the test to activate the panel indicator LEDs.";

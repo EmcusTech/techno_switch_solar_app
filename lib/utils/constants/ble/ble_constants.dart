@@ -35,6 +35,7 @@ abstract final class BleConstants {
   static const engineeringMajor = _EngineeringMajorCommand();
   static const engineeringTest = _EngineeringTestCommand();
   static const engineeringRelay = _EngineeringRelayTarget();
+  static const engineeringSounder = _EngineeringSounderTarget();
   static const ctrlStatus = _CtrlMsgStatus();
   static const accessKeyLevel = _AccessKeyLevel();
   static const firmware = _BleFirmware();
@@ -281,13 +282,14 @@ class _EngineeringTestCommand {
   final int sounder = 0x05;
 
   /// Log label for the test that was sent. The control reply does not echo it.
-  /// [target] is the third payload byte. Relay tests use it to name the relay.
+  /// [target] is the third payload byte. Relay and sounder tests use it to
+  /// name which output was sent.
   String logName(int category, {int target = 0}) {
     if (category == led) return 'led-test';
     if (category == keypad) return 'keypad-test';
     if (category == buzzer) return 'buzzer-test';
     if (category == relay) return _relayLogName(target);
-    if (category == sounder) return 'sounder-test';
+    if (category == sounder) return _sounderLogName(target);
     return 'engineering-test';
   }
 
@@ -300,6 +302,14 @@ class _EngineeringTestCommand {
     if (target == relayTarget.relay3) return 'relay-3';
     return 'relay-test';
   }
+
+  String _sounderLogName(int target) {
+    final sounderTarget = BleConstants.engineeringSounder;
+    if (target == sounderTarget.sounder1) return 'sounder-1';
+    if (target == sounderTarget.sounder2) return 'sounder-2';
+    if (target == sounderTarget.sounder3) return 'sounder-3';
+    return 'sounder-test';
+  }
 }
 
 /// Third engineering-mode payload byte for a relay test. Index starts at 1.
@@ -311,6 +321,15 @@ class _EngineeringRelayTarget {
   final int relay1 = 0x03;
   final int relay2 = 0x04;
   final int relay3 = 0x05;
+}
+
+/// Third engineering-mode payload byte for a sounder test. Index starts at 1.
+class _EngineeringSounderTarget {
+  const _EngineeringSounderTarget();
+
+  final int sounder1 = 0x01;
+  final int sounder2 = 0x02;
+  final int sounder3 = 0x03;
 }
 
 class _AccessKeyLevel {
