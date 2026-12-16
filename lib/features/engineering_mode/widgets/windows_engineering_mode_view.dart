@@ -8,6 +8,7 @@ import 'package:Technoswitch/utils/constants/ble/ble_name_utils.dart';
 import 'package:Technoswitch/utils/constants/color_constants.dart';
 import 'package:Technoswitch/utils/constants/string_constants.dart';
 import 'package:Technoswitch/utils/constants/style_constants.dart';
+import 'package:flutter_svg/svg.dart';
 
 /// Engineering Mode body. Test opens the component tests. The other cards send
 /// their major command when tapped.
@@ -96,61 +97,59 @@ class _EngineeringHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
-      child: Container(
-        color: const Color(0xFFF8F8FA),
+      child: SizedBox(
+        height: 160,
         child: Stack(
           children: [
-            const Positioned(right: -20, top: -48, child: _HeaderWash()),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 16, 24, 16),
-              child: Row(
-                children: [
-                  const _GearBadge(),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          StringConstants.engineeringMode,
-                          style: StyleConstants.black20w700Style,
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          StringConstants.engineeringModeSubtitle,
-                          style: StyleConstants.textGray14w400Style,
-                        ),
-                      ],
+            Container(
+              height: 140,
+              color: const Color(0xFFF8F8FA),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 16, 0, 0),
+                child: Row(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: const _GearBadge(),
                     ),
-                  ),
-                  const SizedBox(width: 16),
-                  Image.asset(
-                    AssetConstants.panelIconImage,
-                    height: 112,
-                    fit: BoxFit.contain,
-                  ),
-                ],
+                    const SizedBox(width: 24),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            StringConstants.engineeringMode,
+                            style: StyleConstants.black20w700Style,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            StringConstants.engineeringModeSubtitle,
+                            style: StyleConstants.textGray14w400Style,
+                          ),
+                        ],
+                      ),
+                    ),
+                    Align(
+                      alignment: Alignment.bottomCenter,
+                      child: SvgPicture.asset(AssetConstants.engModeBgIcon),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Positioned(
+              right: 20,
+              bottom: 0,
+              child: Align(
+                alignment: Alignment.bottomRight,
+                child: SvgPicture.asset(
+                  AssetConstants.panelIcon,
+                  height: 140,
+                  fit: BoxFit.contain,
+                ),
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _HeaderWash extends StatelessWidget {
-  const _HeaderWash();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 340,
-      height: 220,
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [Color(0xFFFFE4E6), Color(0x00FFE4E6)],
         ),
       ),
     );
@@ -166,15 +165,11 @@ class _GearBadge extends StatelessWidget {
       width: 72,
       height: 72,
       alignment: Alignment.center,
-      decoration: const BoxDecoration(
-        color: Color(0xFFFDE8EA),
-        shape: BoxShape.circle,
-      ),
-      child: const Icon(
-        Icons.settings,
-        color: ColorConstants.primary,
-        size: 34,
-      ),
+      // decoration: const BoxDecoration(
+      //   color: Color(0xFFFDE8EA),
+      //   shape: BoxShape.circle,
+      // ),
+      child: SvgPicture.asset(AssetConstants.engModeIconSvg),
     );
   }
 }

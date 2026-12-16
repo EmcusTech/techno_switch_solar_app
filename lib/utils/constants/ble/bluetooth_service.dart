@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:Technoswitch/ble/blue_plus_adapter.dart';
+import 'package:win_ble/win_ble.dart';
 import 'package:get/get.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:Technoswitch/ble/ble_manager.dart';
@@ -42,6 +44,22 @@ class BluetoothService {
   Future<bool> ensurePoweredOn() async {
     final status = await _ble.statusStream.first;
     return status == BleStatus.ready;
+  }
+
+  /// Asks Windows to turn the Bluetooth radio on, then reads the radio state.
+  /// The helper does not return a reliable state, so the read is the result.
+  Future<bool> turnRadioOn() async {
+    if (!Platform.isWindows) return false;
+    try {
+      await WinBle.updateBluetoothState(true);
+    } catch (_) {}
+    for (var attempt = 0; attempt < 8; attempt++) {
+      try {
+        if (await WinBle.getBluetoothState() == BleState.On) return true;
+      } catch (_) {}
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
+    return false;
   }
 
   Future<void> startScanning({

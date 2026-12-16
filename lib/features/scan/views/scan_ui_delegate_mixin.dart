@@ -20,6 +20,7 @@ import 'package:Technoswitch/features/scan/controllers/scan_controller.dart';
 import 'package:Technoswitch/features/scan/controllers/scan_ui_delegate.dart';
 import 'package:Technoswitch/widgets/common/app_notice.dart';
 import 'package:Technoswitch/features/scan/models/scan_flow_args.dart';
+import 'package:Technoswitch/features/scan/models/scan_type.dart';
 import 'package:Technoswitch/features/scan/views/scanned_screen.dart';
 import 'package:Technoswitch/features/scan/views/scanning_screen.dart';
 import 'package:Technoswitch/features/sites/bindings/site_binding.dart';
@@ -72,77 +73,57 @@ mixin ScanUiDelegateMixin<T extends StatefulWidget> on State<T>
   @override
   void showBluetoothOffDialog() {
     if (!mounted) return;
-    showDialog(
+    if (Platform.isWindows) {
+      _showWindowsBluetoothOffDialog();
+      return;
+    }
+    showAppConfirmationDialog<bool>(
       context: uiContext,
-      barrierDismissible: false,
-      builder: (dialogContext) {
-        return Dialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: ColorConstants.white,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 64,
-                  height: 64,
-                  decoration: const BoxDecoration(
-                    color: ColorConstants.errorIconBackground,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Center(
-                    child: Icon(
-                      Icons.bluetooth_disabled,
-                      size: 32,
-                      color: ColorConstants.primary,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  StringConstants.turnOnBluetooth,
-                  style: StyleConstants.textDark20w700Style,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  StringConstants
-                      .bluetoothIsOffPleaseEnableBluetoothToContinueScanning,
-                  style: StyleConstants.textMuted14w400Style,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: ColorConstants.primary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24.5),
-                      ),
-                    ),
-                    onPressed: () {
-                      Navigator.of(dialogContext).pop();
-                      Navigator.of(uiContext).pop();
-                    },
-                    child: Text(
-                      StringConstants.ok,
-                      style: StyleConstants.white14w600Style,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
+      message:
+          StringConstants
+              .bluetoothIsOffPleaseEnableBluetoothToContinueScanning,
+      confirmLabel: StringConstants.ok,
+      confirmValue: true,
+      cancelValue: true,
+      icon: const Icon(
+        Icons.bluetooth_disabled,
+        color: ColorConstants.primary,
+        size: 48,
+      ),
+    ).then((confirmed) {
+      if (confirmed == true && mounted) {
+        Navigator.of(uiContext).pop();
+      }
+    });
+  }
+
+  void _showWindowsBluetoothOffDialog() {
+    showAppConfirmationDialog<bool>(
+      context: uiContext,
+      message: StringConstants.bluetoothIsOffTurnItOnToContinueScanning,
+      confirmLabel: StringConstants.turnOnBluetooth,
+      confirmValue: true,
+      cancelValue: false,
+      icon: const Icon(
+        Icons.bluetooth_disabled,
+        color: ColorConstants.primary,
+        size: 48,
+      ),
+    ).then((confirmed) async {
+      if (!mounted) return;
+      if (confirmed == false) {
+        Navigator.of(uiContext).pop();
+        return;
+      }
+      if (confirmed != true) return;
+      final turnedOn = await scanController.bluetoothService.turnRadioOn();
+      if (!mounted) return;
+      if (turnedOn) {
+        await scanController.startScanning(ScanType.bluetooth);
+        return;
+      }
+      _showWindowsBluetoothOffDialog();
+    });
   }
 
   @override

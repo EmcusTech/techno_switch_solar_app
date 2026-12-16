@@ -248,6 +248,8 @@ abstract final class StringConstants {
   static const String bluetoothIsNotEnabled = "Bluetooth is not enabled";
   static const String bluetoothIsOffPleaseEnableBluetoothToContinueScanning =
       "Bluetooth is off. Please enable Bluetooth to continue scanning.";
+  static const String bluetoothIsOffTurnItOnToContinueScanning =
+      "Bluetooth is off. Turn it on to continue scanning.";
   static const String bluetoothOperationTimedOut =
       "Bluetooth operation timed out";
   static const String boot = "Boot";
@@ -374,7 +376,7 @@ abstract final class StringConstants {
   static const String fullScreen = "Full Screen";
   static const String engineeringMode = "Engineering Mode";
   static const String engineeringModeSubtitle =
-      "Run diagnostics and verify all panel components for proper operation.";
+      "Run diagnostics and verify all panel components\nfor proper operation.";
   static const String panelDetails = "Panel Details";
   static const String versionPrefix = "version : ";
   static const String engineeringTest = "Test";
@@ -425,7 +427,8 @@ abstract final class StringConstants {
   static const String buzzerSounding = "Buzzer is sounding for 5 Seconds.";
   static const String relayTestSubtitle =
       "Verify the configured logic outputs by triggering the test and checking whether the connected devices respond as expected.";
-  static const String relayStartHint = "Click Start to activate the Relay Test.";
+  static const String relayStartHint =
+      "Click Start to activate the Relay Test.";
   static const String relayFactoryOnly = "Use only in factory !";
   static const String startFireRelay = "Start Fire relay";
   static const String startFaultRelay = "Start Fault relay";
@@ -439,7 +442,8 @@ abstract final class StringConstants {
   static const String relay3Observation = "Relay -3 Test Observation";
   static const String sounderTestSubtitle =
       "Verify that the supervised output and its connected devices are functioning correctly by running the output test.";
-  static const String sounderStartHint = "Click Start to activate the Sounder Test.";
+  static const String sounderStartHint =
+      "Click Start to activate the Sounder Test.";
   static const String sounderFactoryOnly = "Use only in factory !";
   static const String startSounder1 = "Start Sounder 1";
   static const String startSounder2 = "Start Sounder 2";

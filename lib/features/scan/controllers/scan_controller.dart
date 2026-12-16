@@ -145,7 +145,10 @@ class ScanController extends GetxController {
           await bluetoothService.startScanning();
         } catch (_) {}
       } else {
+        isScanning = false;
+        update();
         _ui?.showBluetoothOffDialog();
+        return;
       }
     }
 

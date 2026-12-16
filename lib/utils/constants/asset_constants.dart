@@ -38,11 +38,13 @@ class AssetConstants {
       '$_svgDir/snd_relay_pattern_icon.svg';
   static const String liveLogsIcon = '$_svgDir/live_logs_icon.svg';
   static const String dateTimeIconSvg = '$_svgDir/date_time_icon.svg';
+  static const String engModeIconSvg = '$_svgDir/eng_mode_icon.svg';
   static const String confirmDeleteIcon = '$_svgDir/confirm_delete_icon.svg';
   static const String splashscreenBackground1 =
       '$_svgDir/splashscreen_background_1.svg';
   static const String splashscreenBackground2 =
       '$_svgDir/splashscreen_background_2.svg';
+  static const String engModeBgIcon = '$_svgDir/eng_mode_bg_icon.svg';
   static const String logo = '$_svgDir/logo.svg';
   static const String zapIcon = '$_svgDir/zap_icon.svg';
   static const String bottomsheetLogo = '$_svgDir/bottomsheet_logo.svg';
