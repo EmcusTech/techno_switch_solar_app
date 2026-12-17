@@ -480,13 +480,29 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
   }
 
   Widget get _centerGraphic {
-    if (_isBuzzer) return const _BuzzerMark();
+    if (_isBuzzer) {
+      return SvgPicture.asset(
+        AssetConstants.engModeBuzzerTestMainIcon,
+        width: 500,
+        // height: 180,
+      );
+    }
     if (_isRelay) return const _RelayMark();
     if (_isSounder) return const _SounderMark();
+    if (_isKeypad) {
+      return Center(
+        child: Image.asset(
+          AssetConstants.engModeKeypadTestPanelIcon,
+          width: 500,
+          height: 500,
+          fit: BoxFit.contain,
+        ),
+      );
+    }
     return Image.asset(
       AssetConstants.engModeLedTestPanel,
-      width: 700,
-      height: 700,
+      width: 500,
+      height: 500,
     );
   }
 
@@ -1093,52 +1109,8 @@ class _BuzzerMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
-      width: 220,
-      height: 180,
-      child: CustomPaint(
-        painter: _BuzzerWavePainter(),
-        child: Center(
-          child: Icon(Icons.volume_up, size: 88, color: Color(0xFF3A3A3A)),
-        ),
-      ),
-    );
+    return SvgPicture.asset(AssetConstants.engModeBuzzerTestMainIcon);
   }
-}
-
-class _BuzzerWavePainter extends CustomPainter {
-  const _BuzzerWavePainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final Paint paint =
-        Paint()
-          ..color = const Color(0xFFB9B9B9)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3
-          ..strokeCap = StrokeCap.round;
-    final Offset center = Offset(size.width / 2, size.height / 2);
-    for (var i = 1; i <= 3; i++) {
-      final double radius = 28.0 + i * 18;
-      canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius),
-        -pi / 3,
-        pi / 2.2,
-        false,
-        paint,
-      );
-      canvas.drawArc(
-        Rect.fromCircle(center: center, radius: radius),
-        pi + pi / 6,
-        pi / 2.2,
-        false,
-        paint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _RelayMark extends StatelessWidget {
@@ -1243,6 +1215,8 @@ class _KeypadButton {
   final Color? iconColor;
 
   String get notWorking => working.replaceFirst(' Working', ' Not Working');
+
+  bool get keepIconColors => index == BleConstants.engineeringKeypad.extRelease;
 }
 
 class _KeypadPromptCard extends StatelessWidget {
@@ -1289,7 +1263,10 @@ class _KeypadPromptCard extends StatelessWidget {
             const SizedBox(height: 16),
             _KeypadChip(
               iconPath: button.iconPath,
-              iconColor: button.iconColor ?? ColorConstants.primary,
+              iconColor:
+                  button.keepIconColors
+                      ? null
+                      : button.iconColor ?? ColorConstants.primary,
               label: button.prompt,
               color: ColorConstants.primary,
               fill: const Color(0xFFFDE8EA),
@@ -1351,47 +1328,58 @@ class _KeypadResultCard extends StatelessWidget {
             ? ColorConstants.successBackgroundLight
             : const Color(0xFFFDE8EA);
     return _CardShell(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Row(
-            children: [
-              Icon(Icons.grid_view, color: ColorConstants.primary, size: 18),
-              SizedBox(width: 8),
-              Text(
-                StringConstants.keypadInProgress,
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            StringConstants.keypadPressHighlighted,
-            style: StyleConstants.textGray14w400Style,
-          ),
-          const SizedBox(height: 16),
-          _KeypadChip(
-            iconPath: button.iconPath,
-            iconColor: passed ? color : (button.iconColor ?? color),
-            label: passed ? button.working : button.notWorking,
-            color: color,
-            fill: fill,
-          ),
-          if (showNext) ...[
-            const SizedBox(height: 16),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.refresh, size: 16, color: ColorConstants.textGray),
-                const SizedBox(width: 6),
+                SvgPicture.asset(
+                  AssetConstants.engModeKeypadTestIcon,
+                  color: ColorConstants.primary,
+                ),
+                const SizedBox(width: 16),
                 Text(
-                  StringConstants.keypadMovingNext,
-                  style: StyleConstants.textGray14w400Style,
+                  StringConstants.keypadInProgress,
+                  style: StyleConstants.black16w600Style.copyWith(fontSize: 24),
                 ),
               ],
             ),
+            const SizedBox(height: 8),
+            Text(
+              StringConstants.keypadPressHighlighted,
+              style: StyleConstants.textGray14w400Style,
+            ),
+            const SizedBox(height: 16),
+            _KeypadChip(
+              iconPath: button.iconPath,
+              iconColor:
+                  button.keepIconColors
+                      ? null
+                      : passed
+                      ? color
+                      : (button.iconColor ?? color),
+              label: passed ? button.working : button.notWorking,
+              color: color,
+              fill: fill,
+            ),
+            if (showNext) ...[
+              const SizedBox(height: 16),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.refresh, size: 16, color: ColorConstants.textGray),
+                  const SizedBox(width: 6),
+                  Text(
+                    StringConstants.keypadMovingNext,
+                    style: StyleConstants.textGray14w400Style,
+                  ),
+                ],
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
@@ -1400,15 +1388,15 @@ class _KeypadResultCard extends StatelessWidget {
 class _KeypadChip extends StatelessWidget {
   const _KeypadChip({
     required this.iconPath,
-    required this.iconColor,
     required this.label,
     required this.color,
     required this.fill,
+    this.iconColor,
     this.onPressed,
   });
 
   final String iconPath;
-  final Color iconColor;
+  final Color? iconColor;
   final String label;
   final Color color;
   final Color fill;
@@ -1431,7 +1419,13 @@ class _KeypadChip extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              SvgPicture.asset(iconPath, color: iconColor),
+              SvgPicture.asset(
+                iconPath,
+                colorFilter:
+                    iconColor == null
+                        ? null
+                        : ColorFilter.mode(iconColor!, BlendMode.srcIn),
+              ),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
