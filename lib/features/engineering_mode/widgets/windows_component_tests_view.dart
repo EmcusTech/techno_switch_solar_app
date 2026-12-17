@@ -10,6 +10,7 @@ import 'package:Technoswitch/utils/constants/ble/ble_constants.dart';
 import 'package:Technoswitch/utils/constants/color_constants.dart';
 import 'package:Technoswitch/utils/constants/string_constants.dart';
 import 'package:Technoswitch/utils/constants/style_constants.dart';
+import 'package:flutter_svg/svg.dart';
 
 enum _LedStep { ready, running, observation, recorded }
 
@@ -35,27 +36,27 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
   static final List<_EngineeringTestChoice> _tests = [
     _EngineeringTestChoice(
       StringConstants.ledTest,
-      Icons.lightbulb_outline,
+      AssetConstants.engModeLedTestIcon,
       BleConstants.engineeringTest.led,
     ),
     _EngineeringTestChoice(
       StringConstants.keypadTest,
-      Icons.dialpad,
+      AssetConstants.engModeKeypadTestIcon,
       BleConstants.engineeringTest.keypad,
     ),
     _EngineeringTestChoice(
       StringConstants.buzzerTest,
-      Icons.volume_up_outlined,
+      AssetConstants.engModeBuzzerTestIcon,
       BleConstants.engineeringTest.buzzer,
     ),
     _EngineeringTestChoice(
       StringConstants.relayTest,
-      Icons.show_chart,
+      AssetConstants.engModeRelayTestIcon,
       BleConstants.engineeringTest.relay,
     ),
     _EngineeringTestChoice(
       StringConstants.sounderTest,
-      Icons.campaign_outlined,
+      AssetConstants.engModeSounderTestIcon,
       BleConstants.engineeringTest.sounder,
     ),
   ];
@@ -402,7 +403,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(
-          width: 280,
+          width: 320,
           child: _TestList(
             tests: _tests,
             selected: _selected,
@@ -423,7 +424,10 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
               children: [
                 Row(
                   children: [
-                    Icon(_test.icon, color: ColorConstants.primary, size: 22),
+                    SvgPicture.asset(
+                      _test.iconPath,
+                      color: ColorConstants.primary,
+                    ),
                     const SizedBox(width: 8),
                     Text(_test.label, style: StyleConstants.black18w700Style),
                   ],
@@ -488,7 +492,8 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
           onStart: _waitingAck || _step == _LedStep.running ? null : _start,
         ),
         _LedStep.observation => _ObservationCard(
-          icon: _isSounder ? Icons.volume_up_outlined : _test.icon,
+          iconPath:
+              _isSounder ? AssetConstants.engModeLedTestIcon : _test.iconPath,
           title: _choice.observationTitle,
           onAnswer: _record,
         ),
@@ -508,7 +513,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
         ),
         _LedStep.running => _BuzzerRunningCard(elapsed: _buzzerElapsed),
         _LedStep.observation => _ObservationCard(
-          icon: Icons.volume_up_outlined,
+          iconPath: AssetConstants.engModeLedTestIcon,
           title: '${_test.label} Observation',
           onAnswer: _record,
         ),
@@ -526,7 +531,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       ),
       _LedStep.running => _RunningCard(label: _test.label),
       _LedStep.observation => _ObservationCard(
-        icon: Icons.lightbulb_outline,
+        iconPath: AssetConstants.engModeLedTestIcon,
         title: '${_test.label} Observation',
         onAnswer: _record,
       ),
@@ -588,10 +593,10 @@ class _TestList extends StatelessWidget {
         children: [
           Row(
             children: [
-              IconButton(
-                onPressed: onBack,
-                icon: const Icon(Icons.arrow_back, size: 20),
-              ),
+              // IconButton(
+              //   onPressed: onBack,
+              //   icon: const Icon(Icons.arrow_back, size: 20),
+              // ),
               Expanded(
                 child: Text(
                   StringConstants.componentsTests,
@@ -600,10 +605,10 @@ class _TestList extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 18),
           for (var i = 0; i < tests.length; i++)
             _TestTile(
-              icon: tests[i].icon,
+              iconPath: tests[i].iconPath,
               label: tests[i].label,
               selected: i == selected,
               onTap: () => onSelect(i),
@@ -616,13 +621,13 @@ class _TestList extends StatelessWidget {
 
 class _TestTile extends StatelessWidget {
   const _TestTile({
-    required this.icon,
+    required this.iconPath,
     required this.label,
     required this.onTap,
     this.selected = false,
   });
 
-  final IconData icon;
+  final String iconPath;
   final String label;
   final VoidCallback onTap;
   final bool selected;
@@ -632,7 +637,7 @@ class _TestTile extends StatelessWidget {
     final Color color =
         selected ? ColorConstants.primary : ColorConstants.textDark;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.only(bottom: 18),
       child: Material(
         color: selected ? const Color(0xFFFDE8EA) : const Color(0xFFF4F4F5),
         borderRadius: BorderRadius.circular(10),
@@ -650,7 +655,7 @@ class _TestTile extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(icon, size: 20, color: color),
+                SvgPicture.asset(iconPath, color: color),
                 const SizedBox(width: 12),
                 Text(
                   label,
@@ -666,10 +671,10 @@ class _TestTile extends StatelessWidget {
 }
 
 class _EngineeringTestChoice {
-  const _EngineeringTestChoice(this.label, this.icon, this.category);
+  const _EngineeringTestChoice(this.label, this.iconPath, this.category);
 
   final String label;
-  final IconData icon;
+  final String iconPath;
   final int category;
 }
 
@@ -795,12 +800,12 @@ class _RunningCard extends StatelessWidget {
 
 class _ObservationCard extends StatelessWidget {
   const _ObservationCard({
-    required this.icon,
+    required this.iconPath,
     required this.title,
     required this.onAnswer,
   });
 
-  final IconData icon;
+  final String iconPath;
   final String title;
   final VoidCallback onAnswer;
 
@@ -812,7 +817,7 @@ class _ObservationCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(icon, color: ColorConstants.primary),
+              SvgPicture.asset(iconPath, color: ColorConstants.primary),
               const SizedBox(width: 8),
               Text(title, style: StyleConstants.black16w700Style),
             ],

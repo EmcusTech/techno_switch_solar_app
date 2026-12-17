@@ -50,6 +50,16 @@ class AssetConstants {
       '$_svgDir/eng_mode_clear_card_icon.svg';
   static const String engModeArrowCardIcon =
       '$_svgDir/eng_mode_arrow_card_icon.svg';
+  static const String engModeLedTestIcon =
+      '$_svgDir/eng_mode_led_test_icon.svg';
+  static const String engModeKeypadTestIcon =
+      '$_svgDir/eng_mode_keypad_test_icon.svg';
+  static const String engModeBuzzerTestIcon =
+      '$_svgDir/eng_mode_buzzer_test_icon.svg';
+  static const String engModeRelayTestIcon =
+      '$_svgDir/eng_mode_relay_test_icon.svg';
+  static const String engModeSounderTestIcon =
+      '$_svgDir/eng_mode_sounder_test_icon.svg';
   static const String splashscreenBackground1 =
       '$_svgDir/splashscreen_background_1.svg';
   static const String splashscreenBackground2 =
