@@ -67,6 +67,20 @@ class AssetConstants {
   static const String engModeLedTestTestingIcon =
       '$_svgDir/eng_mode_led_test_testing_icon.svg';
   static const String engModeRetestIcon = '$_svgDir/eng_mode_retest_icon.svg';
+  static const String engModeKeypadTestSilenceBuzzerIcon =
+      '$_svgDir/eng_mode_keypad_test_silence_buzzer_icon.svg';
+  static const String engModeKeypadTestSilenceAlarmIcon =
+      '$_svgDir/eng_mode_keypad_test_silence_alarm_icon.svg';
+  static const String engModeKeypadTestSoundAlarmIcon =
+      '$_svgDir/eng_mode_keypad_test_sound_alarm_icon.svg';
+  static const String engModeKeypadTestDisableIcon =
+      '$_svgDir/eng_mode_keypad_test_disable_icon.svg';
+  static const String engModeKeypadTestTestIcon =
+      '$_svgDir/eng_mode_keypad_test_test_icon.svg';
+  static const String engModeKeypadTestScrollIcon =
+      '$_svgDir/eng_mode_keypad_test_scroll_icon.svg';
+  static const String engModeKeypadTestExtOutIcon =
+      '$_svgDir/eng_mode_keypad_test_ext_out_icon.svg';
   static const String engModeLedTestPanel =
       '$_svgDir/eng_mode_led_test_panel.png';
   static const String splashscreenBackground1 =

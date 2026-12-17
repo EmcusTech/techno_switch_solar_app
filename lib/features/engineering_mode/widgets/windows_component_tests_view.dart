@@ -124,58 +124,57 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       BleConstants.engineeringKeypad.silenceBuzzer,
       StringConstants.pressSilenceBuzzer,
       StringConstants.silenceBuzzerWorking,
-      Icons.notifications_off_outlined,
+      AssetConstants.engModeKeypadTestSilenceBuzzerIcon,
       12,
     ),
     _KeypadButton(
       BleConstants.engineeringKeypad.silenceAlarm,
       StringConstants.pressSilenceAlarm,
       StringConstants.silenceAlarmWorking,
-      Icons.volume_off_outlined,
+      AssetConstants.engModeKeypadTestSilenceAlarmIcon,
       24,
     ),
     _KeypadButton(
       BleConstants.engineeringKeypad.soundAlarm,
       StringConstants.pressSoundAlarm,
       StringConstants.soundAlarmWorking,
-      Icons.volume_up_outlined,
+      AssetConstants.engModeKeypadTestSoundAlarmIcon,
       36,
     ),
     _KeypadButton(
       BleConstants.engineeringKeypad.reset,
       StringConstants.pressReset,
       StringConstants.resetWorking,
-      Icons.restart_alt,
+      AssetConstants.engModeRetestIcon,
       48,
     ),
     _KeypadButton(
       BleConstants.engineeringKeypad.disable,
       StringConstants.pressDisable,
       StringConstants.disableWorking,
-      Icons.disabled_by_default_outlined,
+      AssetConstants.engModeKeypadTestDisableIcon,
       60,
     ),
     _KeypadButton(
       BleConstants.engineeringKeypad.test,
       StringConstants.pressTest,
       StringConstants.testWorking,
-      Icons.battery_full,
+      AssetConstants.engModeKeypadTestTestIcon,
       72,
     ),
     _KeypadButton(
       BleConstants.engineeringKeypad.scroll,
       StringConstants.pressScroll,
       StringConstants.scrollWorking,
-      Icons.arrow_forward,
+      AssetConstants.engModeKeypadTestScrollIcon,
       84,
     ),
     _KeypadButton(
       BleConstants.engineeringKeypad.extRelease,
       StringConstants.pressExtRelease,
       StringConstants.extReleaseWorking,
-      Icons.crop_square,
+      AssetConstants.engModeKeypadTestExtOutIcon,
       100,
-      iconColor: Color(0xFFF5C518),
     ),
   ];
 
@@ -298,7 +297,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
     });
     try {
       if (DemoBle.enabled) {
-        await Future<void>.delayed(const Duration(minutes: 1));
+        await Future<void>.delayed(const Duration(seconds: 5));
       } else {
         await _process.startEngineeringTest(_test.category, target: target);
       }
@@ -725,7 +724,7 @@ class _ReadyCard extends StatelessWidget {
                       AssetConstants.engModeTestStartIcon,
                       color: ColorConstants.primary,
                     ),
-                    SizedBox(width: 16),
+                    const SizedBox(width: 16),
                     Text(
                       StringConstants.readyToStart,
                       style: StyleConstants.black16w600Style.copyWith(
@@ -1231,7 +1230,7 @@ class _KeypadButton {
     this.index,
     this.prompt,
     this.working,
-    this.icon,
+    this.iconPath,
     this.percent, {
     this.iconColor,
   });
@@ -1239,7 +1238,7 @@ class _KeypadButton {
   final int index;
   final String prompt;
   final String working;
-  final IconData icon;
+  final String iconPath;
   final int percent;
   final Color? iconColor;
 
@@ -1264,62 +1263,69 @@ class _KeypadPromptCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _CardShell(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Row(
-            children: [
-              Icon(Icons.grid_view, color: ColorConstants.primary, size: 18),
-              SizedBox(width: 8),
-              Text(
-                StringConstants.keypadInProgress,
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            StringConstants.keypadPressHighlighted,
-            style: StyleConstants.textGray14w400Style,
-          ),
-          const SizedBox(height: 16),
-          _KeypadChip(
-            icon: button.icon,
-            iconColor: button.iconColor ?? ColorConstants.primary,
-            label: button.prompt,
-            color: ColorConstants.primary,
-            fill: const Color(0xFFFDE8EA),
-            onPressed: onPress,
-          ),
-          if (error != null) ...[
-            const SizedBox(height: 8),
-            Text(error!, style: StyleConstants.primary14w500Style),
-          ],
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Text(
-                'Step $step of $total',
-                style: StyleConstants.black14w500Style,
-              ),
-              const Spacer(),
-              Text(
-                '${button.percent}%',
-                style: StyleConstants.textGray14w400Style,
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: button.percent / 100,
-              minHeight: 8,
-              color: ColorConstants.primary,
-              backgroundColor: ColorConstants.surfaceMuted,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                SvgPicture.asset(
+                  AssetConstants.engModeKeypadTestIcon,
+                  color: ColorConstants.primary,
+                ),
+                const SizedBox(width: 16),
+                Text(
+                  StringConstants.keypadInProgress,
+                  style: StyleConstants.black16w600Style.copyWith(fontSize: 24),
+                ),
+              ],
             ),
-          ),
-        ],
+            const SizedBox(height: 8),
+            Text(
+              StringConstants.keypadPressHighlighted,
+              style: StyleConstants.textGray14w400Style,
+            ),
+            const SizedBox(height: 16),
+            _KeypadChip(
+              iconPath: button.iconPath,
+              iconColor: button.iconColor ?? ColorConstants.primary,
+              label: button.prompt,
+              color: ColorConstants.primary,
+              fill: const Color(0xFFFDE8EA),
+              onPressed: onPress,
+            ),
+            if (error != null) ...[
+              const SizedBox(height: 8),
+              Text(error!, style: StyleConstants.primary14w500Style),
+            ],
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Text(
+                  'Step $step of $total',
+                  style: StyleConstants.black14w500Style,
+                ),
+                const Spacer(),
+                Text(
+                  '${button.percent}%',
+                  style: StyleConstants.textGray14w400Style,
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: button.percent / 100,
+                color: ColorConstants.primary,
+                backgroundColor: ColorConstants.surfaceMuted,
+                minHeight: 24,
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1365,7 +1371,7 @@ class _KeypadResultCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           _KeypadChip(
-            icon: button.icon,
+            iconPath: button.iconPath,
             iconColor: passed ? color : (button.iconColor ?? color),
             label: passed ? button.working : button.notWorking,
             color: color,
@@ -1393,7 +1399,7 @@ class _KeypadResultCard extends StatelessWidget {
 
 class _KeypadChip extends StatelessWidget {
   const _KeypadChip({
-    required this.icon,
+    required this.iconPath,
     required this.iconColor,
     required this.label,
     required this.color,
@@ -1401,7 +1407,7 @@ class _KeypadChip extends StatelessWidget {
     this.onPressed,
   });
 
-  final IconData icon;
+  final String iconPath;
   final Color iconColor;
   final String label;
   final Color color;
@@ -1425,7 +1431,7 @@ class _KeypadChip extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, color: iconColor, size: 20),
+              SvgPicture.asset(iconPath, color: iconColor),
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
