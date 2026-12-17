@@ -40,6 +40,16 @@ class AssetConstants {
   static const String dateTimeIconSvg = '$_svgDir/date_time_icon.svg';
   static const String engModeIconSvg = '$_svgDir/eng_mode_icon.svg';
   static const String confirmDeleteIcon = '$_svgDir/confirm_delete_icon.svg';
+  static const String engModeTestCardIcon =
+      '$_svgDir/eng_mode_test_card_icon.svg';
+  static const String engModeRestartCardIcon =
+      '$_svgDir/eng_mode_restart_card_icon.svg';
+  static const String engModeDefaultCardIcon =
+      '$_svgDir/eng_mode_default_card_icon.svg';
+  static const String engModeClearCardIcon =
+      '$_svgDir/eng_mode_clear_card_icon.svg';
+  static const String engModeArrowCardIcon =
+      '$_svgDir/eng_mode_arrow_card_icon.svg';
   static const String splashscreenBackground1 =
       '$_svgDir/splashscreen_background_1.svg';
   static const String splashscreenBackground2 =

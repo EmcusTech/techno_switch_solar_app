@@ -387,7 +387,7 @@ abstract final class StringConstants {
   static const String defaultAllSubtitle = "Restore Factory Configuration";
   static const String clearEvents = "Clear Events";
   static const String clearEventsSubtitle =
-      "Clear the stored event logs from the panel.";
+      "Clear the stored panel event logs.";
   static const String componentsTests = "Components Tests";
   static const String ledTest = "LED Test";
   static const String ledTestSubtitle =

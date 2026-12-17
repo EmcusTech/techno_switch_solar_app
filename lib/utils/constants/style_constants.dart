@@ -598,6 +598,11 @@ abstract final class StyleConstants {
     fontWeight: FontWeight.w700,
     color: ColorConstants.black,
   );
+  static TextStyle get black18w600Style => GoogleFonts.inter(
+    fontSize: 18.r,
+    fontWeight: FontWeight.w600,
+    color: ColorConstants.black,
+  );
   // 20px
   static TextStyle get textBodyDark20boldStyle => GoogleFonts.inter(
     fontSize: 20.r,

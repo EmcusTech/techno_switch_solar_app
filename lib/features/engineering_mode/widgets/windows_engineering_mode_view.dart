@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:Technoswitch/ble/demo/demo_ble.dart';
 import 'package:Technoswitch/features/dashboard/controllers/project_dashboard_controller.dart';
+import 'package:Technoswitch/features/dashboard/widgets/windows/windows_dashboard_panel_header.dart';
 import 'package:Technoswitch/features/engineering_mode/widgets/windows_component_tests_view.dart';
 import 'package:Technoswitch/utils/constants/asset_constants.dart';
 import 'package:Technoswitch/utils/constants/ble/ble_constants.dart';
-import 'package:Technoswitch/utils/constants/ble/ble_name_utils.dart';
 import 'package:Technoswitch/utils/constants/color_constants.dart';
 import 'package:Technoswitch/utils/constants/string_constants.dart';
 import 'package:Technoswitch/utils/constants/style_constants.dart';
@@ -55,9 +55,13 @@ class _WindowsEngineeringModeViewState
                         StringConstants.panelDetails,
                         style: StyleConstants.black16w700Style,
                       ),
-                      const SizedBox(height: 16),
-                      _PanelDetails(controller: widget.controller),
-                      const SizedBox(height: 28),
+                      const SizedBox(height: 8),
+                      WindowsDashboardPanelHeader(
+                        controller: widget.controller,
+                      ),
+                      const SizedBox(height: 24),
+                      Divider(color: ColorConstants.borderMedium, height: 1),
+                      const SizedBox(height: 24),
                       _ActionRow(
                         onTest: () => setState(() => _showTests = true),
                         onRestart:
@@ -174,153 +178,6 @@ class _GearBadge extends StatelessWidget {
   }
 }
 
-class _PanelDetails extends StatelessWidget {
-  const _PanelDetails({required this.controller});
-
-  final ProjectDashboardController controller;
-
-  @override
-  Widget build(BuildContext context) {
-    final process = controller.bleController.bleProcess;
-    return ValueListenableBuilder<String>(
-      valueListenable: controller.selectedDemoPanelName,
-      builder: (context, selectedName, _) {
-        return ValueListenableBuilder<String>(
-          valueListenable: process.receivedPanelName,
-          builder: (context, reportedName, _) {
-            return ValueListenableBuilder<String>(
-              valueListenable: process.receivedFirmwareVersion,
-              builder: (context, firmware, _) {
-                return ValueListenableBuilder<bool>(
-                  valueListenable: controller.ble.isConnectedNotifier,
-                  builder: (context, isConnected, _) {
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Image.asset(
-                          AssetConstants.panelIconImage,
-                          height: 52,
-                          fit: BoxFit.contain,
-                        ),
-                        const SizedBox(width: 14),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                _panelTitle(selectedName, reportedName),
-                                style: StyleConstants.black16w700Style,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${StringConstants.versionPrefix}${_versionLabel(firmware)}',
-                                style: StyleConstants.textGray14w400Style,
-                              ),
-                              const SizedBox(height: 6),
-                              Row(
-                                children: [
-                                  Text.rich(
-                                    TextSpan(
-                                      text: StringConstants.status4,
-                                      style: StyleConstants.textGray14w400Style,
-                                      children: [
-                                        TextSpan(
-                                          text:
-                                              isConnected
-                                                  ? StringConstants.connected
-                                                      .toLowerCase()
-                                                  : StringConstants.disconnected
-                                                      .toLowerCase(),
-                                          style:
-                                              isConnected
-                                                  ? StyleConstants
-                                                      .success14w500Style
-                                                  : StyleConstants
-                                                      .primary14w500Style,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  if (isConnected) ...[
-                                    const SizedBox(width: 14),
-                                    _DisconnectButton(
-                                      onPressed:
-                                          controller.confirmAndDisconnect,
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                );
-              },
-            );
-          },
-        );
-      },
-    );
-  }
-
-  String _panelTitle(String selectedName, String reportedName) {
-    final reported = reportedName.trim();
-    final panelId =
-        controller.bleController.bleProcess.receivedPanelId.value.trim();
-    final usbIdentity = controller.usbPortName != null && panelId.isNotEmpty;
-    if (selectedName != 'Panel 1') return selectedName;
-    if (usbIdentity && reported.isNotEmpty) return reported;
-    if (reported.isNotEmpty) return reported;
-    final prefix = BleNameUtils.getDisplayPrefixFromBleName(
-      controller.panelName,
-    );
-    if (prefix.trim().isNotEmpty) return prefix;
-    return controller.panelName;
-  }
-
-  String _versionLabel(String firmware) {
-    final raw =
-        firmware.trim().isNotEmpty
-            ? firmware.trim()
-            : (DemoBle.enabled ? DemoBle.firmwareVersion : '');
-    if (raw.isEmpty) return '-';
-    final parts = raw.split('.');
-    if (parts.length >= 2 && parts[0].isNotEmpty && parts[1].isNotEmpty) {
-      return '${parts[0]}.${parts[1]}';
-    }
-    return raw;
-  }
-}
-
-class _DisconnectButton extends StatelessWidget {
-  const _DisconnectButton({required this.onPressed});
-
-  final Future<bool> Function() onPressed;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: ColorConstants.primary,
-      borderRadius: BorderRadius.circular(6),
-      child: InkWell(
-        onTap: onPressed,
-        borderRadius: BorderRadius.circular(6),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          child: Text(
-            StringConstants.disconnect,
-            style: StyleConstants.white12w600Style,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _ActionRow extends StatelessWidget {
   const _ActionRow({
     required this.onTest,
@@ -341,34 +198,34 @@ class _ActionRow extends StatelessWidget {
       children: [
         Expanded(
           child: _ActionCard(
-            icon: Icons.chat_bubble_outline,
+            svgPath: AssetConstants.engModeTestCardIcon,
             title: StringConstants.engineeringTest,
             subtitle: StringConstants.engineeringTestSubtitle,
             onTap: onTest,
           ),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: 60),
         Expanded(
           child: _ActionCard(
-            icon: Icons.home_outlined,
+            svgPath: AssetConstants.engModeDefaultCardIcon,
             title: StringConstants.defaultAll,
             subtitle: StringConstants.defaultAllSubtitle,
             onTap: onDefault,
           ),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: 60),
         Expanded(
           child: _ActionCard(
-            icon: Icons.history,
+            svgPath: AssetConstants.engModeClearCardIcon,
             title: StringConstants.clearEvents,
             subtitle: StringConstants.clearEventsSubtitle,
             onTap: onClearEvents,
           ),
         ),
-        const SizedBox(width: 16),
+        const SizedBox(width: 60),
         Expanded(
           child: _ActionCard(
-            icon: Icons.refresh,
+            svgPath: AssetConstants.engModeRestartCardIcon,
             title: StringConstants.restartPanel,
             subtitle: StringConstants.restartPanelSubtitle,
             onTap: onRestart,
@@ -381,45 +238,48 @@ class _ActionRow extends StatelessWidget {
 
 class _ActionCard extends StatelessWidget {
   const _ActionCard({
-    required this.icon,
+    required this.svgPath,
     required this.title,
     required this.subtitle,
     this.onTap,
   });
 
-  final IconData icon;
+  final String svgPath;
   final String title;
   final String subtitle;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: const Color(0xFFF4F4F5),
-      borderRadius: BorderRadius.circular(12),
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFFF4F4F5),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: ColorConstants.borderMedium),
+      ),
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 18, 12, 18),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, color: ColorConstants.textGray, size: 26),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: StyleConstants.black16w600Style),
-                    const SizedBox(height: 4),
-                    Text(subtitle, style: StyleConstants.textGray14w400Style),
-                  ],
-                ),
+              Row(
+                children: [
+                  SvgPicture.asset(svgPath),
+                  Spacer(),
+                  SvgPicture.asset(AssetConstants.engModeArrowCardIcon),
+                ],
               ),
-              const Icon(
-                Icons.chevron_right,
-                color: ColorConstants.textDisabled,
-                size: 22,
+              SizedBox(height: 30),
+              Text(title, style: StyleConstants.black20w600Style),
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                style: StyleConstants.textGray16w400Style.copyWith(
+                  color: ColorConstants.textSecondary,
+                ),
               ),
             ],
           ),
