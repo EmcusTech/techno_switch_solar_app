@@ -11,6 +11,7 @@ import 'package:Technoswitch/utils/constants/color_constants.dart';
 import 'package:Technoswitch/utils/constants/string_constants.dart';
 import 'package:Technoswitch/utils/constants/style_constants.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:lottie/lottie.dart';
 
 enum _LedStep { ready, running, observation, recorded }
 
@@ -554,7 +555,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
         onAnswer: _record,
       ),
       _LedStep.recorded => _RecordedCard(
-        message: 'The ${_test.label} observation was recorded.',
+        message: 'All the LED indicators observation got recorded.',
         onRetest: _retest,
       ),
     };
@@ -808,19 +809,21 @@ class _RunningCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   StringConstants.testingIndicators,
-                  style: StyleConstants.black16w700Style,
+                  style: StyleConstants.black16w600Style.copyWith(fontSize: 24),
                 ),
               ],
             ),
             const SizedBox(height: 8),
             Text(
               'Running LED sequence on the panel....',
-              style: StyleConstants.textGray14w400Style,
+              style: StyleConstants.textGray16w400Style,
             ),
             const SizedBox(height: 24),
-            const LinearProgressIndicator(
+            LinearProgressIndicator(
               color: ColorConstants.primary,
               backgroundColor: ColorConstants.surfaceMuted,
+              minHeight: 24,
+              borderRadius: BorderRadius.circular(16),
             ),
           ],
         ),
@@ -843,31 +846,54 @@ class _ObservationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _CardShell(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              SvgPicture.asset(iconPath, color: ColorConstants.primary),
-              const SizedBox(width: 8),
-              Text(title, style: StyleConstants.black16w700Style),
-            ],
-          ),
-          const SizedBox(height: 16),
-          _AnswerButton(
-            label: StringConstants.ledWorking,
-            color: ColorConstants.successDark,
-            fill: ColorConstants.successBackgroundLight,
-            onPressed: onAnswer,
-          ),
-          const SizedBox(height: 10),
-          _AnswerButton(
-            label: StringConstants.ledNotWorking,
-            color: ColorConstants.primary,
-            fill: const Color(0xFFFDE8EA),
-            onPressed: onAnswer,
-          ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        child: Stack(
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    SvgPicture.asset(
+                      AssetConstants.engModeLedTestTestingIcon,
+                      color: ColorConstants.primary,
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      title,
+                      style: StyleConstants.black16w600Style.copyWith(
+                        fontSize: 24,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+            Align(
+              alignment: Alignment.center,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _AnswerButton(
+                    label: StringConstants.ledWorking,
+                    color: ColorConstants.success,
+                    fill: ColorConstants.accessLevel3Fill,
+                    onPressed: onAnswer,
+                  ),
+                  const SizedBox(height: 24),
+                  _AnswerButton(
+                    label: StringConstants.ledNotWorking,
+                    color: ColorConstants.primary,
+                    fill: const Color(0xFFFDE9EA),
+                    onPressed: onAnswer,
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -884,49 +910,62 @@ class _RecordedCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: const Color(0xFFF3FBF4),
+        color: const Color(0xFFEFFFEF),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFD7F0DC)),
+        border: Border.all(color: ColorConstants.success),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Icon(
-            Icons.check_circle,
-            color: ColorConstants.success,
-            size: 42,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            StringConstants.observationSaved,
-            textAlign: TextAlign.center,
-            style: StyleConstants.black16w700Style.copyWith(
-              color: ColorConstants.successDark,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Lottie.asset(
+              AssetConstants.firmwareUpgradeSuccessJson,
+              height: 180,
+              repeat: false,
+              fit: BoxFit.contain,
             ),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            message,
-            textAlign: TextAlign.center,
-            style: StyleConstants.textGray14w400Style,
-          ),
-          const SizedBox(height: 16),
-          FilledButton.icon(
-            onPressed: onRetest,
-            style: FilledButton.styleFrom(
-              backgroundColor: ColorConstants.primary,
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+            const SizedBox(height: 12),
+            Text(
+              StringConstants.observationSaved,
+              textAlign: TextAlign.center,
+              style: StyleConstants.black16w700Style.copyWith(
+                color: ColorConstants.success,
+                fontSize: 24,
+                fontWeight: FontWeight.w500,
               ),
             ),
-            icon: const Icon(Icons.refresh, color: ColorConstants.white),
-            label: Text(
-              StringConstants.retest,
-              style: StyleConstants.white14w600Style,
+            const SizedBox(height: 6),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: StyleConstants.textGray16w400Style.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
             ),
-          ),
-        ],
+            const Spacer(),
+            const Divider(color: ColorConstants.borderMedium, height: 1),
+            const SizedBox(height: 18),
+            FilledButton.icon(
+              onPressed: onRetest,
+              style: FilledButton.styleFrom(
+                backgroundColor: ColorConstants.primary,
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              icon: SvgPicture.asset(
+                AssetConstants.engModeRetestIcon,
+                color: ColorConstants.white,
+              ),
+              label: Text(
+                StringConstants.retest,
+                style: StyleConstants.white14w600Style.copyWith(fontSize: 24),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -952,13 +991,16 @@ class _AnswerButton extends StatelessWidget {
       style: OutlinedButton.styleFrom(
         backgroundColor: fill,
         foregroundColor: color,
-        side: BorderSide(color: color.withValues(alpha: 0.35)),
-        padding: const EdgeInsets.symmetric(vertical: 14),
+        side: BorderSide(color: color),
+        padding: const EdgeInsets.symmetric(vertical: 18),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
       child: Text(
         label,
-        style: StyleConstants.black16w600Style.copyWith(color: color),
+        style: StyleConstants.black16w600Style.copyWith(
+          color: color,
+          fontSize: 24,
+        ),
       ),
     );
   }

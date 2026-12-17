@@ -66,6 +66,7 @@ class AssetConstants {
       '$_svgDir/eng_mode_test_start_icon.svg';
   static const String engModeLedTestTestingIcon =
       '$_svgDir/eng_mode_led_test_testing_icon.svg';
+  static const String engModeRetestIcon = '$_svgDir/eng_mode_retest_icon.svg';
   static const String engModeLedTestPanel =
       '$_svgDir/eng_mode_led_test_panel.png';
   static const String splashscreenBackground1 =
