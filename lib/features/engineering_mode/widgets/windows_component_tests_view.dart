@@ -18,14 +18,9 @@ enum _KeypadPhase { ready, prompt, result, done }
 
 /// Component tests opened from Engineering Mode.
 class WindowsComponentTestsView extends StatefulWidget {
-  const WindowsComponentTestsView({
-    super.key,
-    required this.controller,
-    required this.onBack,
-  });
+  const WindowsComponentTestsView({super.key, required this.controller});
 
   final ProjectDashboardController controller;
-  final VoidCallback onBack;
 
   @override
   State<WindowsComponentTestsView> createState() =>
@@ -302,7 +297,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
     });
     try {
       if (DemoBle.enabled) {
-        await Future<void>.delayed(const Duration(milliseconds: 800));
+        await Future<void>.delayed(const Duration(minutes: 1));
       } else {
         await _process.startEngineeringTest(_test.category, target: target);
       }
@@ -407,7 +402,6 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
           child: _TestList(
             tests: _tests,
             selected: _selected,
-            onBack: widget.onBack,
             onSelect: _select,
           ),
         ),
@@ -424,16 +418,31 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
               children: [
                 Row(
                   children: [
-                    SvgPicture.asset(
-                      _test.iconPath,
-                      color: ColorConstants.primary,
+                    SizedBox(
+                      width: 50,
+                      height: 50,
+                      child: SvgPicture.asset(
+                        _test.iconPath,
+                        color: ColorConstants.primary,
+                      ),
                     ),
-                    const SizedBox(width: 8),
-                    Text(_test.label, style: StyleConstants.black18w700Style),
+                    const SizedBox(width: 18),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _test.label,
+                          style: StyleConstants.black18w700Style,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          _subtitle,
+                          style: StyleConstants.textGray14w400Style,
+                        ),
+                      ],
+                    ),
                   ],
                 ),
-                const SizedBox(height: 4),
-                Text(_subtitle, style: StyleConstants.textGray14w400Style),
                 const SizedBox(height: 28),
                 Expanded(
                   child: Row(
@@ -441,7 +450,16 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
                     children: [
                       Expanded(flex: 3, child: Center(child: _centerGraphic)),
                       const SizedBox(width: 24),
-                      Expanded(flex: 2, child: _statusCard()),
+                      Expanded(
+                        flex: 2,
+                        child: Align(
+                          alignment: Alignment.center,
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxHeight: 500),
+                            child: _statusCard(),
+                          ),
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -466,9 +484,9 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
     if (_isRelay) return const _RelayMark();
     if (_isSounder) return const _SounderMark();
     return Image.asset(
-      AssetConstants.panelIconImage,
-      height: 220,
-      fit: BoxFit.contain,
+      AssetConstants.engModeLedTestPanel,
+      width: 700,
+      height: 700,
     );
   }
 
@@ -575,13 +593,11 @@ class _TestList extends StatelessWidget {
   const _TestList({
     required this.tests,
     required this.selected,
-    required this.onBack,
     required this.onSelect,
   });
 
   final List<_EngineeringTestChoice> tests;
   final int selected;
-  final VoidCallback onBack;
   final ValueChanged<int> onSelect;
 
   @override
@@ -591,19 +607,9 @@ class _TestList extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              // IconButton(
-              //   onPressed: onBack,
-              //   icon: const Icon(Icons.arrow_back, size: 20),
-              // ),
-              Expanded(
-                child: Text(
-                  StringConstants.componentsTests,
-                  style: StyleConstants.black18w700Style,
-                ),
-              ),
-            ],
+          Text(
+            StringConstants.componentsTests,
+            style: StyleConstants.black18w700Style,
           ),
           const SizedBox(height: 18),
           for (var i = 0; i < tests.length; i++)
@@ -691,7 +697,7 @@ class _ReadyCard extends StatelessWidget {
     required this.error,
     required this.startLabel,
     required this.onStart,
-    this.hint = 'Start the test on the panel.',
+    this.hint = 'Start the test to activate the panel indicator LEDs.',
     this.warning,
   });
 
@@ -707,50 +713,72 @@ class _ReadyCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Row(
-            children: [
-              Icon(Icons.play_circle_outline, color: ColorConstants.primary),
-              SizedBox(width: 8),
-              Text(
-                StringConstants.readyToStart,
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-              ),
-            ],
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    SvgPicture.asset(
+                      AssetConstants.engModeTestStartIcon,
+                      color: ColorConstants.primary,
+                    ),
+                    SizedBox(width: 16),
+                    Text(
+                      StringConstants.readyToStart,
+                      style: StyleConstants.black16w600Style.copyWith(
+                        fontSize: 24,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(hint, style: StyleConstants.textGray16w400Style),
+                if (error != null) ...[
+                  const SizedBox(height: 8),
+                  Text(error!, style: StyleConstants.primary14w500Style),
+                ],
+                if (warning != null) ...[
+                  const SizedBox(height: 20),
+                  const Center(
+                    child: Icon(
+                      Icons.warning_amber_rounded,
+                      color: ColorConstants.warningAmber,
+                      size: 36,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    warning!,
+                    textAlign: TextAlign.center,
+                    style: StyleConstants.black16w600Style,
+                  ),
+                ],
+              ],
+            ),
           ),
-          const SizedBox(height: 8),
-          Text(hint, style: StyleConstants.textGray14w400Style),
-          if (error != null) ...[
-            const SizedBox(height: 8),
-            Text(error!, style: StyleConstants.primary14w500Style),
-          ],
-          if (warning != null) ...[
-            const SizedBox(height: 20),
-            const Center(
-              child: Icon(
-                Icons.warning_amber_rounded,
-                color: ColorConstants.warningAmber,
-                size: 36,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              warning!,
-              textAlign: TextAlign.center,
-              style: StyleConstants.black16w600Style,
-            ),
-          ],
-          const SizedBox(height: 20),
+          Spacer(),
+          const Divider(color: ColorConstants.borderMedium, height: 1),
+          const SizedBox(height: 24),
           FilledButton.icon(
             onPressed: onStart,
             style: FilledButton.styleFrom(
               backgroundColor: ColorConstants.primary,
-              padding: const EdgeInsets.symmetric(vertical: 14),
+              padding: const EdgeInsets.symmetric(vertical: 24),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
             ),
-            icon: const Icon(Icons.play_arrow, color: ColorConstants.white),
-            label: Text(startLabel, style: StyleConstants.white14w600Style),
+            icon: const Icon(
+              Icons.play_arrow,
+              color: ColorConstants.white,
+              size: 36,
+            ),
+            label: Text(
+              startLabel,
+              style: StyleConstants.white14w600Style.copyWith(fontSize: 24),
+            ),
           ),
         ],
       ),
@@ -766,33 +794,36 @@ class _RunningCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _CardShell(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.lightbulb_outline,
-                color: ColorConstants.primary,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                StringConstants.testingIndicators,
-                style: StyleConstants.black16w700Style,
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'Running $label on the panel....',
-            style: StyleConstants.textGray14w400Style,
-          ),
-          const SizedBox(height: 16),
-          const LinearProgressIndicator(
-            color: ColorConstants.primary,
-            backgroundColor: ColorConstants.surfaceMuted,
-          ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                SvgPicture.asset(
+                  AssetConstants.engModeLedTestTestingIcon,
+                  color: ColorConstants.primary,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  StringConstants.testingIndicators,
+                  style: StyleConstants.black16w700Style,
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Running LED sequence on the panel....',
+              style: StyleConstants.textGray14w400Style,
+            ),
+            const SizedBox(height: 24),
+            const LinearProgressIndicator(
+              color: ColorConstants.primary,
+              backgroundColor: ColorConstants.surfaceMuted,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -945,6 +976,7 @@ class _CardShell extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFF7F7F8),
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: ColorConstants.borderMedium),
       ),
       child: child,
     );

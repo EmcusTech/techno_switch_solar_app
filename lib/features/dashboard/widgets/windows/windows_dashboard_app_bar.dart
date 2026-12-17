@@ -16,6 +16,7 @@ class WindowsDashboardAppBar extends StatefulWidget {
     required this.onBack,
     required this.onExport,
     this.engineeringMode = false,
+    this.onEngineeringCrumb,
   });
 
   final ProjectDashboardController controller;
@@ -24,6 +25,9 @@ class WindowsDashboardAppBar extends StatefulWidget {
 
   /// Breadcrumb reads "Engineering Mode" and hides upload and download.
   final bool engineeringMode;
+
+  /// Leaves Component Tests and returns to the engineering cards.
+  final VoidCallback? onEngineeringCrumb;
 
   @override
   State<WindowsDashboardAppBar> createState() => _WindowsDashboardAppBarState();
@@ -112,13 +116,12 @@ class _WindowsDashboardAppBarState extends State<WindowsDashboardAppBar>
               const SizedBox(width: 7),
               SvgPicture.asset(AssetConstants.winRightArrowIcon),
               const SizedBox(width: 7),
-              Text(
-                widget.engineeringMode
-                    ? StringConstants.engineeringMode
-                    : _siteName,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: StyleConstants.black14w400Style,
+              _BreadcrumbLabel(
+                label:
+                    widget.engineeringMode
+                        ? StringConstants.engineeringMode
+                        : _siteName,
+                onTap: widget.onEngineeringCrumb,
               ),
               Spacer(),
               if (!widget.engineeringMode)
@@ -225,6 +228,28 @@ class _WindowsDashboardAppBarState extends State<WindowsDashboardAppBar>
           ),
         ),
       ),
+    );
+  }
+}
+
+class _BreadcrumbLabel extends StatelessWidget {
+  const _BreadcrumbLabel({required this.label, this.onTap});
+
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Text(
+      label,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: StyleConstants.black14w400Style,
+    );
+    if (onTap == null) return text;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(onTap: onTap, child: text),
     );
   }
 }

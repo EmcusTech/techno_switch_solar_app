@@ -6,7 +6,7 @@ import 'package:Technoswitch/features/dashboard/controllers/project_dashboard_co
 import 'package:Technoswitch/features/dashboard/widgets/dashboard_shell.dart';
 import 'package:Technoswitch/utils/constants/ble/ble_constants.dart';
 
-class WindowsDashboardTab extends StatelessWidget {
+class WindowsDashboardTab extends StatefulWidget {
   const WindowsDashboardTab({
     super.key,
     required this.controller,
@@ -17,7 +17,15 @@ class WindowsDashboardTab extends StatelessWidget {
   final VoidCallback onExport;
 
   @override
+  State<WindowsDashboardTab> createState() => _WindowsDashboardTabState();
+}
+
+class _WindowsDashboardTabState extends State<WindowsDashboardTab> {
+  bool _componentTests = false;
+
+  @override
   Widget build(BuildContext context) {
+    final controller = widget.controller;
     final process = controller.bleController.bleProcess;
     return ValueListenableBuilder<bool>(
       valueListenable: process.sessionAccessCodeReady,
@@ -28,6 +36,13 @@ class WindowsDashboardTab extends StatelessWidget {
             final engineering =
                 sessionReady &&
                 level == BleConstants.accessKeyLevel.level4;
+            if (!engineering && _componentTests) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted && _componentTests) {
+                  setState(() => _componentTests = false);
+                }
+              });
+            }
             return DashboardShell(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -35,13 +50,20 @@ class WindowsDashboardTab extends StatelessWidget {
                   WindowsDashboardAppBar(
                     controller: controller,
                     onBack: controller.handleBackNavigation,
-                    onExport: onExport,
+                    onExport: widget.onExport,
                     engineeringMode: engineering,
+                    onEngineeringCrumb:
+                        engineering && _componentTests
+                            ? () => setState(() => _componentTests = false)
+                            : null,
                   ),
                   if (engineering)
                     Expanded(
                       child: WindowsEngineeringModeView(
                         controller: controller,
+                        showTests: _componentTests,
+                        onOpenTests:
+                            () => setState(() => _componentTests = true),
                       ),
                     )
                   else

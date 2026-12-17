@@ -60,6 +60,14 @@ class AssetConstants {
       '$_svgDir/eng_mode_relay_test_icon.svg';
   static const String engModeSounderTestIcon =
       '$_svgDir/eng_mode_sounder_test_icon.svg';
+  static const String engModeLedTestPanelIcon =
+      '$_svgDir/eng_mode_led_test_panel_icon.svg';
+  static const String engModeTestStartIcon =
+      '$_svgDir/eng_mode_test_start_icon.svg';
+  static const String engModeLedTestTestingIcon =
+      '$_svgDir/eng_mode_led_test_testing_icon.svg';
+  static const String engModeLedTestPanel =
+      '$_svgDir/eng_mode_led_test_panel.png';
   static const String splashscreenBackground1 =
       '$_svgDir/splashscreen_background_1.svg';
   static const String splashscreenBackground2 =

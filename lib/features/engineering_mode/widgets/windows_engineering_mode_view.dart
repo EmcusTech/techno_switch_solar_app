@@ -12,19 +12,17 @@ import 'package:flutter_svg/svg.dart';
 
 /// Engineering Mode body. Test opens the component tests. The other cards send
 /// their major command when tapped.
-class WindowsEngineeringModeView extends StatefulWidget {
-  const WindowsEngineeringModeView({super.key, required this.controller});
+class WindowsEngineeringModeView extends StatelessWidget {
+  const WindowsEngineeringModeView({
+    super.key,
+    required this.controller,
+    required this.showTests,
+    required this.onOpenTests,
+  });
 
   final ProjectDashboardController controller;
-
-  @override
-  State<WindowsEngineeringModeView> createState() =>
-      _WindowsEngineeringModeViewState();
-}
-
-class _WindowsEngineeringModeViewState
-    extends State<WindowsEngineeringModeView> {
-  bool _showTests = false;
+  final bool showTests;
+  final VoidCallback onOpenTests;
 
   @override
   Widget build(BuildContext context) {
@@ -39,11 +37,8 @@ class _WindowsEngineeringModeViewState
           borderRadius: BorderRadius.circular(16),
         ),
         child:
-            _showTests
-                ? WindowsComponentTestsView(
-                  controller: widget.controller,
-                  onBack: () => setState(() => _showTests = false),
-                )
+            showTests
+                ? WindowsComponentTestsView(controller: controller)
                 : SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(28, 24, 28, 28),
                   child: Column(
@@ -56,14 +51,12 @@ class _WindowsEngineeringModeViewState
                         style: StyleConstants.black16w700Style,
                       ),
                       const SizedBox(height: 8),
-                      WindowsDashboardPanelHeader(
-                        controller: widget.controller,
-                      ),
+                      WindowsDashboardPanelHeader(controller: controller),
                       const SizedBox(height: 24),
                       Divider(color: ColorConstants.borderMedium, height: 1),
                       const SizedBox(height: 24),
                       _ActionRow(
-                        onTest: () => setState(() => _showTests = true),
+                        onTest: onOpenTests,
                         onRestart:
                             () => _sendMajor(
                               BleConstants.engineeringMajor.restartPanel,
@@ -87,9 +80,7 @@ class _WindowsEngineeringModeViewState
   Future<void> _sendMajor(int major) async {
     if (DemoBle.enabled) return;
     try {
-      await widget.controller.bleController.bleProcess.sendEngineeringMajor(
-        major,
-      );
+      await controller.bleController.bleProcess.sendEngineeringMajor(major);
     } catch (_) {}
   }
 }
