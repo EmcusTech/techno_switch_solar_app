@@ -87,6 +87,9 @@ class AssetConstants {
       '$_svgDir/eng_mode_keypad_test_panel_icon.png';
   static const String engModeBuzzerTestMainIcon =
       '$_svgDir/eng_mode_buzzer_test_main_icon.svg';
+  static const String engModeRelayTestMainIcon =
+      '$_svgDir/eng_mode_relay_test_main_icon.svg';
+  static const String engModeWarningIcon = '$_svgDir/eng_mode_warning_icon.svg';
   static const String splashscreenBackground1 =
       '$_svgDir/splashscreen_background_1.svg';
   static const String splashscreenBackground2 =

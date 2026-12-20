@@ -756,19 +756,21 @@ class _ReadyCard extends StatelessWidget {
                   Text(error!, style: StyleConstants.primary14w500Style),
                 ],
                 if (warning != null) ...[
-                  const SizedBox(height: 20),
-                  const Center(
-                    child: Icon(
-                      Icons.warning_amber_rounded,
-                      color: ColorConstants.warningAmber,
-                      size: 36,
+                  const SizedBox(height: 40),
+                  Center(
+                    child: SvgPicture.asset(
+                      AssetConstants.engModeWarningIcon,
+                      width: 110,
+                      height: 110,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     warning!,
                     textAlign: TextAlign.center,
-                    style: StyleConstants.black16w600Style,
+                    style: StyleConstants.black16w600Style.copyWith(
+                      fontSize: 24,
+                    ),
                   ),
                 ],
               ],
@@ -1118,6 +1120,11 @@ class _RelayMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return SvgPicture.asset(
+      AssetConstants.engModeRelayTestMainIcon,
+      width: 280,
+      height: 280,
+    );
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
