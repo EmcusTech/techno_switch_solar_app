@@ -104,6 +104,12 @@ class AssetConstants {
       '$_svgDir/eng_mode_sounder_test_observation_icon.svg';
   static const String engModeDefaultAllBaseIcon =
       '$_svgDir/eng_mode_default_all_base_icon.svg';
+  static const String engModeClearEventsBaseIcon =
+      '$_svgDir/eng_mode_clear_events_base_icon.svg';
+  static const String engModeClearEventsFailedIcon =
+      '$_svgDir/eng_mode_clear_events_failed_icon.svg';
+  static const String engModeClearEventsSuccessIcon =
+      '$_svgDir/eng_mode_clear_events_success_icon.svg';
   static const String engModeCheckIcon = '$_svgDir/eng_mode_check_icon.svg';
   static const String splashscreenBackground1 =
       '$_svgDir/splashscreen_background_1.svg';

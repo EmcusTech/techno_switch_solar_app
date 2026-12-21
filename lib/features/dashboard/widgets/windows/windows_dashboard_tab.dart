@@ -23,6 +23,7 @@ class WindowsDashboardTab extends StatefulWidget {
 class _WindowsDashboardTabState extends State<WindowsDashboardTab> {
   bool _componentTests = false;
   bool _defaultAll = false;
+  bool _clearEvents = false;
 
   @override
   Widget build(BuildContext context) {
@@ -37,12 +38,15 @@ class _WindowsDashboardTabState extends State<WindowsDashboardTab> {
             final engineering =
                 sessionReady &&
                 level == BleConstants.accessKeyLevel.level4;
-            if (!engineering && (_componentTests || _defaultAll)) {
+            if (!engineering &&
+                (_componentTests || _defaultAll || _clearEvents)) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted && (_componentTests || _defaultAll)) {
+                if (mounted &&
+                    (_componentTests || _defaultAll || _clearEvents)) {
                   setState(() {
                     _componentTests = false;
                     _defaultAll = false;
+                    _clearEvents = false;
                   });
                 }
               });
@@ -57,10 +61,14 @@ class _WindowsDashboardTabState extends State<WindowsDashboardTab> {
                     onExport: widget.onExport,
                     engineeringMode: engineering,
                     onEngineeringCrumb:
-                        engineering && (_componentTests || _defaultAll)
+                        engineering &&
+                                (_componentTests ||
+                                    _defaultAll ||
+                                    _clearEvents)
                             ? () => setState(() {
                               _componentTests = false;
                               _defaultAll = false;
+                              _clearEvents = false;
                             })
                             : null,
                   ),
@@ -70,9 +78,12 @@ class _WindowsDashboardTabState extends State<WindowsDashboardTab> {
                         controller: controller,
                         showTests: _componentTests,
                         showDefaultAll: _defaultAll,
+                        showClearEvents: _clearEvents,
                         onOpenTests:
                             () => setState(() => _componentTests = true),
                         onOpenDefault: () => setState(() => _defaultAll = true),
+                        onOpenClearEvents:
+                            () => setState(() => _clearEvents = true),
                       ),
                     )
                   else

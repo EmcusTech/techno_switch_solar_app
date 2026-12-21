@@ -403,6 +403,17 @@ abstract final class StringConstants {
   static const String clearEvents = "Clear Events";
   static const String clearEventsSubtitle =
       "Clear the stored panel event logs.";
+  static const String clearEventLogs = "Clear Event Logs?";
+  static const String clearEventLogsHint =
+      "This will permanently delete the stored panel event logs.";
+  static const String allStoredEventLogsRemoved =
+      "All stored event logs will be removed";
+  static const String startClearEvents = "Start Clear Events";
+  static const String eventLogsClearedSuccessfully =
+      "Event Logs Cleared Successfully";
+  static const String allStoredEventLogsCleared =
+      "All stored event logs have been cleared";
+  static const String clearEventsFailed = "Clear Events Failed";
   static const String componentsTests = "Components Tests";
   static const String ledTest = "LED Test";
   static const String ledTestSubtitle =
