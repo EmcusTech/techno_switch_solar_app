@@ -194,6 +194,7 @@ class BleProcess {
   bool _acceptInvalidKey = false;
   int? _engineeringMajorPending;
   Timer? _engineeringMajorTimer;
+  Completer<int>? _engineeringMajorCompleter;
 
   DateTime? logStartingTime;
   DateTime? logEndTime;
@@ -4637,21 +4638,58 @@ class BleProcess {
     if (!bleManager.isConnected) {
       return Future<void>.error(Exception(StringConstants.deviceNotConnected));
     }
-    _engineeringMajorPending = major & BleConstants.base;
-    _engineeringMajorTimer?.cancel();
-    _engineeringMajorTimer = Timer(const Duration(minutes: 5), () {
-      _engineeringMajorPending = null;
-      _engineeringMajorTimer = null;
-    });
+    _armEngineeringMajor(major, waitForReply: false);
     return bleManager.sendEngineeringMajorPkt(major);
+  }
+
+  /// Sends a major engineering command and completes with the control status.
+  /// Ack is `0x02`. Any other control failure, send error, or timeout fails.
+  Future<int> sendEngineeringMajorAndWait(
+    int major, {
+    Duration timeout = const Duration(seconds: 15),
+  }) {
+    if (!bleManager.isConnected) {
+      return Future<int>.error(Exception(StringConstants.deviceNotConnected));
+    }
+    final Completer<int> completer = Completer<int>();
+    _armEngineeringMajor(
+      major,
+      waitForReply: true,
+      completer: completer,
+      timeout: timeout,
+    );
+    unawaited(_sendEngineeringMajor(completer, major));
+    return completer.future;
+  }
+
+  void _armEngineeringMajor(
+    int major, {
+    required bool waitForReply,
+    Completer<int>? completer,
+    Duration timeout = const Duration(minutes: 5),
+  }) {
+    _finishEngineeringMajor(error: StringConstants.deviceNotResponding);
+    _engineeringMajorPending = major & BleConstants.base;
+    _engineeringMajorCompleter = waitForReply ? completer : null;
+    _engineeringMajorTimer?.cancel();
+    _engineeringMajorTimer = Timer(timeout, () {
+      _finishEngineeringMajor(error: StringConstants.deviceNotResponding);
+    });
+  }
+
+  Future<void> _sendEngineeringMajor(Completer<int> completer, int major) async {
+    try {
+      await bleManager.sendEngineeringMajorPkt(major);
+    } catch (error) {
+      if (identical(_engineeringMajorCompleter, completer)) {
+        _finishEngineeringMajor(error: '$error');
+      }
+    }
   }
 
   bool _takeEngineeringMajorResponse(BleRxFrame rx) {
     final int? major = _engineeringMajorPending;
     if (major == null || !_isLedTestCtrlReply(rx.payload)) return false;
-    _engineeringMajorTimer?.cancel();
-    _engineeringMajorTimer = null;
-    _engineeringMajorPending = null;
     InputSetupPayloadDebug.logBleFrame(
       'RECEIVE',
       BleConstants.engineeringMajor.logName(major),
@@ -4660,7 +4698,27 @@ class BleProcess {
     if (rx.payload.length > 4) {
       bleManager.u8RxPktCnt = rx.payload[4];
     }
+    _finishEngineeringMajor(error: _ctrlStatusError(rx.payload));
     return true;
+  }
+
+  /// Drops a Default All reply wait. A later reply is ignored.
+  void cancelEngineeringMajorWait() {
+    _finishEngineeringMajor(error: StringConstants.deviceNotResponding);
+  }
+
+  void _finishEngineeringMajor({String? error}) {
+    _engineeringMajorTimer?.cancel();
+    _engineeringMajorTimer = null;
+    _engineeringMajorPending = null;
+    final Completer<int>? pending = _engineeringMajorCompleter;
+    _engineeringMajorCompleter = null;
+    if (pending == null || pending.isCompleted) return;
+    if (error == null) {
+      pending.complete(BleConstants.ctrlStatus.ack);
+    } else {
+      pending.completeError(Exception(error));
+    }
   }
 
   /// Drops an engineering-test wait. A later reply is ignored.

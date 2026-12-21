@@ -393,6 +393,13 @@ abstract final class StringConstants {
   static const String allCustomSettingsRemoved =
       "All custom settings will be removed";
   static const String startDefaultAll = "Start Default All";
+  static const String allDefaultsRestoredSuccessfully =
+      "All Defaults Restored Successfully";
+  static const String allDefaultSettingsRestored =
+      "All default settings have been restored";
+  static const String panelDefaultFailed = "Panel Default Failed";
+  static const String panelDefaultFailedReason =
+      "Reason will be updated in development";
   static const String clearEvents = "Clear Events";
   static const String clearEventsSubtitle =
       "Clear the stored panel event logs.";

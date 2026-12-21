@@ -20,20 +20,56 @@ class WindowsDefaultAllView extends StatefulWidget {
 
 class _WindowsDefaultAllViewState extends State<WindowsDefaultAllView> {
   bool _sending = false;
+  bool? _succeeded;
+  int _run = 0;
+
+  @override
+  void dispose() {
+    widget.controller.bleController.bleProcess.cancelEngineeringMajorWait();
+    super.dispose();
+  }
 
   Future<void> _startDefaultAll() async {
     if (_sending) return;
-    setState(() => _sending = true);
+    final int run = ++_run;
+    setState(() {
+      _sending = true;
+      _succeeded = null;
+    });
     try {
-      if (!DemoBle.enabled) {
-        await widget.controller.bleController.bleProcess.sendEngineeringMajor(
-          BleConstants.engineeringMajor.defaultConfig,
-        );
+      if (DemoBle.enabled) {
+        await Future<void>.delayed(const Duration(seconds: 5));
+      } else {
+        await widget.controller.bleController.bleProcess
+            .sendEngineeringMajorAndWait(
+              BleConstants.engineeringMajor.defaultConfig,
+            );
       }
+      if (!mounted || run != _run) return;
+      setState(() {
+        _sending = false;
+        _succeeded = true;
+      });
     } catch (_) {
-    } finally {
-      if (mounted) setState(() => _sending = false);
+      if (!mounted || run != _run) return;
+      setState(() {
+        _sending = false;
+        _succeeded = false;
+      });
     }
+  }
+
+  void _retest() {
+    setState(() {
+      _succeeded = null;
+      _sending = false;
+    });
+  }
+
+  String get _graphicPath {
+    if (_succeeded == true) return AssetConstants.engModeDefaultAllSuccessIcon;
+    if (_succeeded == false) return AssetConstants.engModeDefaultAllFailedIcon;
+    return AssetConstants.engModeDefaultAllBaseIcon;
   }
 
   @override
@@ -80,7 +116,7 @@ class _WindowsDefaultAllViewState extends State<WindowsDefaultAllView> {
                   child: Align(
                     alignment: Alignment.centerRight,
                     child: SvgPicture.asset(
-                      AssetConstants.engModeDefaultAllBaseIcon,
+                      _graphicPath,
                       width: 380,
                       height: 380,
                     ),
@@ -93,9 +129,15 @@ class _WindowsDefaultAllViewState extends State<WindowsDefaultAllView> {
                     alignment: Alignment.centerLeft,
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 760),
-                      child: _RestoreCard(
-                        onStart: _sending ? null : _startDefaultAll,
-                      ),
+                      child:
+                          _succeeded == null
+                              ? _RestoreCard(
+                                onStart: _sending ? null : _startDefaultAll,
+                              )
+                              : _ResultCard(
+                                succeeded: _succeeded!,
+                                onRetest: _retest,
+                              ),
                     ),
                   ),
                 ),
@@ -153,7 +195,6 @@ class _RestoreCard extends StatelessWidget {
               ),
             ],
           ),
-
           const SizedBox(height: 20),
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -186,7 +227,7 @@ class _RestoreCard extends StatelessWidget {
                 disabledBackgroundColor: ColorConstants.primary.withValues(
                   alpha: 0.5,
                 ),
-                padding: const EdgeInsets.symmetric(vertical: 18),
+                padding: const EdgeInsets.symmetric(vertical: 24),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),
                 ),
@@ -194,15 +235,114 @@ class _RestoreCard extends StatelessWidget {
               icon: const Icon(
                 Icons.play_arrow,
                 color: ColorConstants.white,
-                size: 28,
+                size: 32,
               ),
               label: Text(
                 StringConstants.startDefaultAll,
-                style: StyleConstants.white14w600Style.copyWith(fontSize: 18),
+                style: StyleConstants.white14w600Style.copyWith(fontSize: 24),
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _ResultCard extends StatelessWidget {
+  const _ResultCard({required this.succeeded, required this.onRetest});
+
+  final bool succeeded;
+  final VoidCallback onRetest;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color accent =
+        succeeded ? ColorConstants.success : ColorConstants.primary;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: succeeded ? const Color(0xFFEFFFEF) : const Color(0xFFFDE9EA),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: accent),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Container(
+                width: 96,
+                height: 96,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.16),
+                  shape: BoxShape.circle,
+                ),
+                child: Container(
+                  width: 64,
+                  height: 64,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: accent,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    succeeded ? Icons.check : Icons.close,
+                    color: ColorConstants.white,
+                    size: 36,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              succeeded
+                  ? StringConstants.allDefaultsRestoredSuccessfully
+                  : StringConstants.panelDefaultFailed,
+              textAlign: TextAlign.center,
+              style: StyleConstants.black16w700Style.copyWith(
+                color: accent,
+                fontSize: 24,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              succeeded
+                  ? StringConstants.allDefaultSettingsRestored
+                  : StringConstants.panelDefaultFailedReason,
+              textAlign: TextAlign.center,
+              style: StyleConstants.textGray16w400Style.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 28),
+            const Divider(color: ColorConstants.borderMedium, height: 1),
+            const SizedBox(height: 18),
+            FilledButton.icon(
+              onPressed: onRetest,
+              style: FilledButton.styleFrom(
+                backgroundColor: ColorConstants.primary,
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              icon: SvgPicture.asset(
+                AssetConstants.engModeRetestIcon,
+                color: ColorConstants.white,
+              ),
+              label: Text(
+                StringConstants.retest,
+                style: StyleConstants.white14w600Style.copyWith(fontSize: 24),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
