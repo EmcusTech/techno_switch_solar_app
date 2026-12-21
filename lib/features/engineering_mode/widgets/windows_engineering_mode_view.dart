@@ -3,6 +3,7 @@ import 'package:Technoswitch/ble/demo/demo_ble.dart';
 import 'package:Technoswitch/features/dashboard/controllers/project_dashboard_controller.dart';
 import 'package:Technoswitch/features/dashboard/widgets/windows/windows_dashboard_panel_header.dart';
 import 'package:Technoswitch/features/engineering_mode/widgets/windows_component_tests_view.dart';
+import 'package:Technoswitch/features/engineering_mode/widgets/windows_default_all_view.dart';
 import 'package:Technoswitch/utils/constants/asset_constants.dart';
 import 'package:Technoswitch/utils/constants/ble/ble_constants.dart';
 import 'package:Technoswitch/utils/constants/color_constants.dart';
@@ -10,19 +11,23 @@ import 'package:Technoswitch/utils/constants/string_constants.dart';
 import 'package:Technoswitch/utils/constants/style_constants.dart';
 import 'package:flutter_svg/svg.dart';
 
-/// Engineering Mode body. Test opens the component tests. The other cards send
-/// their major command when tapped.
+/// Engineering Mode body. Test and Default All open their own screens.
+/// Restart and Clear Events send their major command when tapped.
 class WindowsEngineeringModeView extends StatelessWidget {
   const WindowsEngineeringModeView({
     super.key,
     required this.controller,
     required this.showTests,
+    required this.showDefaultAll,
     required this.onOpenTests,
+    required this.onOpenDefault,
   });
 
   final ProjectDashboardController controller;
   final bool showTests;
+  final bool showDefaultAll;
   final VoidCallback onOpenTests;
+  final VoidCallback onOpenDefault;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +44,8 @@ class WindowsEngineeringModeView extends StatelessWidget {
         child:
             showTests
                 ? WindowsComponentTestsView(controller: controller)
+                : showDefaultAll
+                ? WindowsDefaultAllView(controller: controller)
                 : SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(28, 24, 28, 28),
                   child: Column(
@@ -61,10 +68,7 @@ class WindowsEngineeringModeView extends StatelessWidget {
                             () => _sendMajor(
                               BleConstants.engineeringMajor.restartPanel,
                             ),
-                        onDefault:
-                            () => _sendMajor(
-                              BleConstants.engineeringMajor.defaultConfig,
-                            ),
+                        onDefault: onOpenDefault,
                         onClearEvents:
                             () => _sendMajor(
                               BleConstants.engineeringMajor.eraseEventLogs,

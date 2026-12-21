@@ -385,6 +385,14 @@ abstract final class StringConstants {
   static const String restartPanelSubtitle = "Reboot the panel safely";
   static const String defaultAll = "Default All";
   static const String defaultAllSubtitle = "Restore Factory Configuration";
+  static const String defaultAllScreenSubtitle =
+      "Restore the panel to factory default settings.";
+  static const String restoreFactoryDefaults = "Restore Factory Defaults?";
+  static const String restoreFactoryDefaultsHint =
+      "This will reset all configuration, tests, network and settings to default.";
+  static const String allCustomSettingsRemoved =
+      "All custom settings will be removed";
+  static const String startDefaultAll = "Start Default All";
   static const String clearEvents = "Clear Events";
   static const String clearEventsSubtitle =
       "Clear the stored panel event logs.";

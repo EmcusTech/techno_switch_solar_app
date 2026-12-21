@@ -46,6 +46,14 @@ class AssetConstants {
       '$_svgDir/eng_mode_restart_card_icon.svg';
   static const String engModeDefaultCardIcon =
       '$_svgDir/eng_mode_default_card_icon.svg';
+  static const String engModeDefaultMainIcon =
+      '$_svgDir/eng_mode_default_main_icon.svg';
+  static const String engModeDefaultAllWarningIcon =
+      '$_svgDir/eng_mode_default_all_warning_icon.svg';
+  static const String engModeDefaultAllFailedIcon =
+      '$_svgDir/eng_mode_default_all_failed_icon.svg';
+  static const String engModeDefaultAllSuccessIcon =
+      '$_svgDir/eng_mode_default_all_success_icon.svg';
   static const String engModeClearCardIcon =
       '$_svgDir/eng_mode_clear_card_icon.svg';
   static const String engModeArrowCardIcon =
@@ -94,6 +102,9 @@ class AssetConstants {
       '$_svgDir/eng_mode_sounder_test_main_icon.svg';
   static const String engModeSounderTestObservationIcon =
       '$_svgDir/eng_mode_sounder_test_observation_icon.svg';
+  static const String engModeDefaultAllBaseIcon =
+      '$_svgDir/eng_mode_default_all_base_icon.svg';
+  static const String engModeCheckIcon = '$_svgDir/eng_mode_check_icon.svg';
   static const String splashscreenBackground1 =
       '$_svgDir/splashscreen_background_1.svg';
   static const String splashscreenBackground2 =

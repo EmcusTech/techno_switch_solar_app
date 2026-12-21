@@ -22,6 +22,7 @@ class WindowsDashboardTab extends StatefulWidget {
 
 class _WindowsDashboardTabState extends State<WindowsDashboardTab> {
   bool _componentTests = false;
+  bool _defaultAll = false;
 
   @override
   Widget build(BuildContext context) {
@@ -36,10 +37,13 @@ class _WindowsDashboardTabState extends State<WindowsDashboardTab> {
             final engineering =
                 sessionReady &&
                 level == BleConstants.accessKeyLevel.level4;
-            if (!engineering && _componentTests) {
+            if (!engineering && (_componentTests || _defaultAll)) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted && _componentTests) {
-                  setState(() => _componentTests = false);
+                if (mounted && (_componentTests || _defaultAll)) {
+                  setState(() {
+                    _componentTests = false;
+                    _defaultAll = false;
+                  });
                 }
               });
             }
@@ -53,8 +57,11 @@ class _WindowsDashboardTabState extends State<WindowsDashboardTab> {
                     onExport: widget.onExport,
                     engineeringMode: engineering,
                     onEngineeringCrumb:
-                        engineering && _componentTests
-                            ? () => setState(() => _componentTests = false)
+                        engineering && (_componentTests || _defaultAll)
+                            ? () => setState(() {
+                              _componentTests = false;
+                              _defaultAll = false;
+                            })
                             : null,
                   ),
                   if (engineering)
@@ -62,8 +69,10 @@ class _WindowsDashboardTabState extends State<WindowsDashboardTab> {
                       child: WindowsEngineeringModeView(
                         controller: controller,
                         showTests: _componentTests,
+                        showDefaultAll: _defaultAll,
                         onOpenTests:
                             () => setState(() => _componentTests = true),
+                        onOpenDefault: () => setState(() => _defaultAll = true),
                       ),
                     )
                   else
