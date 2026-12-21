@@ -527,7 +527,9 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
         ),
         _LedStep.observation => _ObservationCard(
           iconPath:
-              _isSounder ? AssetConstants.engModeLedTestIcon : _test.iconPath,
+              _isSounder
+                  ? AssetConstants.engModeSounderTestObservationIcon
+                  : _test.iconPath,
           title: _choice.observationTitle,
           onAnswer: _record,
         ),
@@ -547,7 +549,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
         ),
         _LedStep.running => _BuzzerRunningCard(elapsed: _buzzerElapsed),
         _LedStep.observation => _ObservationCard(
-          iconPath: AssetConstants.engModeLedTestIcon,
+          iconPath: AssetConstants.engModeBuzzerTestIcon,
           title: '${_test.label} Observation',
           onAnswer: _record,
         ),
@@ -565,7 +567,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       ),
       _LedStep.running => _RunningCard(label: _test.label),
       _LedStep.observation => _ObservationCard(
-        iconPath: AssetConstants.engModeLedTestIcon,
+        iconPath: AssetConstants.engModeLedTestTestingIcon,
         title: '${_test.label} Observation',
         onAnswer: _record,
       ),
@@ -873,10 +875,12 @@ class _ObservationCard extends StatelessWidget {
                 Row(
                   children: [
                     SvgPicture.asset(
-                      AssetConstants.engModeLedTestTestingIcon,
+                      iconPath,
+                      width: 32,
+                      height: 32,
                       color: ColorConstants.primary,
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(width: 16),
                     Text(
                       title,
                       style: StyleConstants.black16w600Style.copyWith(
@@ -1053,49 +1057,57 @@ class _BuzzerRunningCard extends StatelessWidget {
             _WindowsComponentTestsViewState._buzzerDuration.inMilliseconds)
         .clamp(0.0, 1.0);
     return _CardShell(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              const Icon(
-                Icons.volume_up_outlined,
-                color: ColorConstants.primary,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                StringConstants.buzzerTesting,
-                style: StyleConstants.black16w700Style,
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            StringConstants.buzzerSounding,
-            style: StyleConstants.textGray14w400Style,
-          ),
-          const SizedBox(height: 16),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 8,
-              color: ColorConstants.primary,
-              backgroundColor: ColorConstants.surfaceMuted,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                SvgPicture.asset(
+                  AssetConstants.engModeBuzzerTestIcon,
+                  width: 32,
+                  height: 32,
+                  color: ColorConstants.primary,
+                ),
+                const SizedBox(width: 16),
+                Text(
+                  StringConstants.buzzerTesting,
+                  style: StyleConstants.black16w600Style.copyWith(fontSize: 24),
+                ),
+              ],
             ),
-          ),
-          const SizedBox(height: 8),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(_clock(elapsed), style: StyleConstants.textGray14w400Style),
-              Text(
-                _clock(_WindowsComponentTestsViewState._buzzerDuration),
-                style: StyleConstants.textGray14w400Style,
+            const SizedBox(height: 8),
+            Text(
+              StringConstants.buzzerSounding,
+              style: StyleConstants.textGray14w400Style,
+            ),
+            const SizedBox(height: 16),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 8,
+                color: ColorConstants.primary,
+                backgroundColor: ColorConstants.surfaceMuted,
               ),
-            ],
-          ),
-        ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  _clock(elapsed),
+                  style: StyleConstants.textGray14w400Style,
+                ),
+                Text(
+                  _clock(_WindowsComponentTestsViewState._buzzerDuration),
+                  style: StyleConstants.textGray14w400Style,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1175,6 +1187,11 @@ class _SounderMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return SvgPicture.asset(
+      AssetConstants.engModeSounderTestMainIcon,
+      width: 280,
+      height: 280,
+    );
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

@@ -90,6 +90,10 @@ class AssetConstants {
   static const String engModeRelayTestMainIcon =
       '$_svgDir/eng_mode_relay_test_main_icon.svg';
   static const String engModeWarningIcon = '$_svgDir/eng_mode_warning_icon.svg';
+  static const String engModeSounderTestMainIcon =
+      '$_svgDir/eng_mode_sounder_test_main_icon.svg';
+  static const String engModeSounderTestObservationIcon =
+      '$_svgDir/eng_mode_sounder_test_observation_icon.svg';
   static const String splashscreenBackground1 =
       '$_svgDir/splashscreen_background_1.svg';
   static const String splashscreenBackground2 =
