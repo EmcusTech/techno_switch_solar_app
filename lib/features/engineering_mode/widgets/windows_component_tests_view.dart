@@ -67,6 +67,8 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
   Duration _buzzerElapsed = Duration.zero;
   Timer? _buzzerTimer;
   Timer? _keypadTimer;
+  Timer? _ledBlinkTimer;
+  bool _ledLit = false;
   bool _waitingAck = false;
 
   static const Duration _buzzerDuration = Duration(seconds: 5);
@@ -199,10 +201,24 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
   BleProcess get _process => widget.controller.bleController.bleProcess;
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    precacheImage(
+      const AssetImage(AssetConstants.engModeLedTestPanelInactive),
+      context,
+    );
+    precacheImage(
+      const AssetImage(AssetConstants.engModeLedTestPanelActive),
+      context,
+    );
+  }
+
+  @override
   void dispose() {
     _run++;
     _stopBuzzerTimer();
     _stopKeypadTimer();
+    _stopLedBlink();
     if (!DemoBle.enabled) {
       _process.cancelEngineeringTest();
     }
@@ -217,6 +233,20 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
   void _stopKeypadTimer() {
     _keypadTimer?.cancel();
     _keypadTimer = null;
+  }
+
+  void _startLedBlink() {
+    _stopLedBlink();
+    _ledBlinkTimer = Timer.periodic(const Duration(milliseconds: 500), (_) {
+      if (!mounted) return;
+      setState(() => _ledLit = !_ledLit);
+    });
+  }
+
+  void _stopLedBlink() {
+    _ledBlinkTimer?.cancel();
+    _ledBlinkTimer = null;
+    _ledLit = false;
   }
 
   Future<void> _sendKeypadStep() async {
@@ -289,12 +319,14 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
     final bool indexed = _isIndexed;
     final int target = indexed ? _choice.index : 0;
     _stopBuzzerTimer();
+    _stopLedBlink();
     _waitingAck = true;
     setState(() {
       _error = null;
       _buzzerElapsed = Duration.zero;
       if (!buzzer && !indexed) _step = _LedStep.running;
     });
+    if (!buzzer && !indexed) _startLedBlink();
     try {
       if (DemoBle.enabled) {
         await Future<void>.delayed(const Duration(seconds: 5));
@@ -307,9 +339,11 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
         _soundBuzzer(run);
         return;
       }
+      _stopLedBlink();
       setState(() => _step = _LedStep.observation);
     } catch (error) {
       if (!mounted || run != _run) return;
+      _stopLedBlink();
       setState(() {
         _waitingAck = false;
         _step = _LedStep.ready;
@@ -360,6 +394,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
     _run++;
     _stopBuzzerTimer();
     _stopKeypadTimer();
+    _stopLedBlink();
     if (!DemoBle.enabled) {
       _process.cancelEngineeringTest();
     }
@@ -376,6 +411,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
   }
 
   void _retest() {
+    _stopLedBlink();
     setState(() {
       _step = _LedStep.ready;
       _error = null;
@@ -398,7 +434,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         SizedBox(
-          width: 320,
+          width: 420,
           child: _TestList(
             tests: _tests,
             selected: _selected,
@@ -500,9 +536,11 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       );
     }
     return Image.asset(
-      AssetConstants.engModeLedTestPanel,
-      width: 500,
-      height: 500,
+      _step == _LedStep.running && _ledLit
+          ? AssetConstants.engModeLedTestPanelActive
+          : AssetConstants.engModeLedTestPanelInactive,
+      width: 700,
+      height: 700,
     );
   }
 
