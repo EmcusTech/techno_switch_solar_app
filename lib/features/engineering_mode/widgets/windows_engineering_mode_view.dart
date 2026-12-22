@@ -230,7 +230,7 @@ class _ActionRow extends StatelessWidget {
   }
 }
 
-class _ActionCard extends StatelessWidget {
+class _ActionCard extends StatefulWidget {
   const _ActionCard({
     required this.svgPath,
     required this.title,
@@ -244,38 +244,60 @@ class _ActionCard extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
+  State<_ActionCard> createState() => _ActionCardState();
+}
+
+class _ActionCardState extends State<_ActionCard> {
+  bool _hovered = false;
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFFF4F4F5),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: ColorConstants.borderMedium),
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 18, 12, 18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  SvgPicture.asset(svgPath),
-                  Spacer(),
-                  SvgPicture.asset(AssetConstants.engModeArrowCardIcon),
-                ],
-              ),
-              SizedBox(height: 30),
-              Text(title, style: StyleConstants.black20w600Style),
-              const SizedBox(height: 4),
-              Text(
-                subtitle,
-                style: StyleConstants.textGray16w400Style.copyWith(
-                  color: ColorConstants.textSecondary,
+    final Color accent = ColorConstants.primary;
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: Container(
+        decoration: BoxDecoration(
+          color: _hovered ? const Color(0xFFFDE9EA) : const Color(0xFFF4F4F5),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: _hovered ? accent : ColorConstants.borderMedium,
+          ),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: widget.onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 18, 12, 18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    SvgPicture.asset(
+                      widget.svgPath,
+                      color: _hovered ? accent : null,
+                    ),
+                    Spacer(),
+                    SvgPicture.asset(AssetConstants.engModeArrowCardIcon),
+                  ],
                 ),
-              ),
-            ],
+                SizedBox(height: 30),
+                Text(
+                  widget.title,
+                  style: StyleConstants.black20w600Style.copyWith(
+                    color: _hovered ? accent : null,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  widget.subtitle,
+                  style: StyleConstants.textGray16w400Style.copyWith(
+                    color: ColorConstants.textSecondary,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
