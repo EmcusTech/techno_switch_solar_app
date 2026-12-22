@@ -70,10 +70,56 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
   Timer? _ledBlinkTimer;
   bool _ledLit = false;
   bool _waitingAck = false;
+  bool _pickingLedFaults = false;
+  int _ledFaultPage = 0;
+  final Set<int> _ledFaults = <int>{};
 
   static const Duration _buzzerDuration = Duration(seconds: 5);
   static const Duration _keypadReplyTimeout = Duration(seconds: 15);
   static const Duration _keypadResultPause = Duration(milliseconds: 1500);
+  static const int _ledFaultPageSize = 7;
+  static const List<String> _ledNames = <String>[
+    'General Fire',
+    'General Fault',
+    'General Disable',
+    'Test',
+    'Supply Fault',
+    'System Fault',
+    'Sounder Fault / Disabled',
+    'Controls Enabled',
+    'Power On',
+    'Zone Fire 1',
+    'Zone Fire 2',
+    'Zone Fire 3',
+    'Zone Fault In Test / Disabled 1',
+    'Zone Fault In Test / Disabled 2',
+    'Zone Fault In Test / Disabled 3',
+    'Silence Buzzer',
+    'Silence Alarm',
+    'Sound Alarm',
+    '1st Stage Active',
+    'Release Initiated',
+    'Extinguishant Released',
+    'Extinguishant Fault',
+    'Release Disabled',
+    'Hold Active',
+    'Release Mode Manual Only',
+    'Release Mode Automatic & Manual',
+    'BLE',
+    'Ac Fault',
+    'Battery Fault',
+    'Charger Fault',
+    'Earth Fault',
+    'Aux 24v DC Fault',
+    'SNDR 1 Fault',
+    'SNDR 2 Fault',
+    'SNDR 3 Fault',
+    'PROG IN 1',
+    'Hold Fault',
+    'TEC-NET Fault',
+    'L-Bus Fault',
+    'Service',
+  ];
 
   static final List<_IndexedChoice> _relays = [
     _IndexedChoice(
@@ -191,6 +237,9 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
   bool get _isKeypad => _test.category == BleConstants.engineeringTest.keypad;
 
   bool get _isIndexed => _isRelay || _isSounder;
+
+  int get _ledFaultPageCount =>
+      (_ledNames.length + _ledFaultPageSize - 1) ~/ _ledFaultPageSize;
 
   List<_IndexedChoice> get _choices => _isSounder ? _sounders : _relays;
 
@@ -386,7 +435,44 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       });
       return;
     }
-    setState(() => _step = _LedStep.recorded);
+    setState(() {
+      _pickingLedFaults = false;
+      _step = _LedStep.recorded;
+    });
+  }
+
+  void _openLedFaults() {
+    setState(() {
+      _pickingLedFaults = true;
+      _ledFaultPage = 0;
+    });
+  }
+
+  void _toggleLedFault(int index) {
+    setState(() {
+      if (!_ledFaults.add(index)) {
+        _ledFaults.remove(index);
+      }
+    });
+  }
+
+  void _ledFaultBack() {
+    if (_ledFaultPage == 0) return;
+    setState(() => _ledFaultPage--);
+  }
+
+  void _ledFaultNext() {
+    if (_ledFaultPage >= _ledFaultPageCount - 1) {
+      _record();
+      return;
+    }
+    setState(() => _ledFaultPage++);
+  }
+
+  void _resetLedFaults() {
+    _pickingLedFaults = false;
+    _ledFaultPage = 0;
+    _ledFaults.clear();
   }
 
   void _select(int index) {
@@ -407,6 +493,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       _index = 0;
       _keypadPhase = _KeypadPhase.ready;
       _keypadPassed = false;
+      _resetLedFaults();
     });
   }
 
@@ -418,6 +505,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       _index = 0;
       _keypadPhase = _KeypadPhase.ready;
       _keypadPassed = false;
+      _resetLedFaults();
     });
   }
 
@@ -604,11 +692,24 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
         onStart: _start,
       ),
       _LedStep.running => _RunningCard(label: _test.label),
-      _LedStep.observation => _ObservationCard(
-        iconPath: AssetConstants.engModeLedTestTestingIcon,
-        title: '${_test.label} Observation',
-        onAnswer: _record,
-      ),
+      _LedStep.observation =>
+        _pickingLedFaults
+            ? _LedFaultCard(
+              names: _ledNames,
+              faults: _ledFaults,
+              page: _ledFaultPage,
+              pageSize: _ledFaultPageSize,
+              pageCount: _ledFaultPageCount,
+              onToggle: _toggleLedFault,
+              onBack: _ledFaultBack,
+              onNext: _ledFaultNext,
+            )
+            : _ObservationCard(
+              iconPath: AssetConstants.engModeLedTestTestingIcon,
+              title: StringConstants.ledTestObservation,
+              onAnswer: _record,
+              onNotWorking: _openLedFaults,
+            ),
       _LedStep.recorded => _RecordedCard(
         message: 'All the LED indicators observation got recorded.',
         onRetest: _retest,
@@ -894,11 +995,13 @@ class _ObservationCard extends StatelessWidget {
     required this.iconPath,
     required this.title,
     required this.onAnswer,
+    this.onNotWorking,
   });
 
   final String iconPath;
   final String title;
   final VoidCallback onAnswer;
+  final VoidCallback? onNotWorking;
 
   @override
   Widget build(BuildContext context) {
@@ -946,13 +1049,277 @@ class _ObservationCard extends StatelessWidget {
                     label: StringConstants.ledNotWorking,
                     color: ColorConstants.primary,
                     fill: const Color(0xFFFDE9EA),
-                    onPressed: onAnswer,
+                    onPressed: onNotWorking ?? onAnswer,
                   ),
                 ],
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _LedFaultCard extends StatelessWidget {
+  const _LedFaultCard({
+    required this.names,
+    required this.faults,
+    required this.page,
+    required this.pageSize,
+    required this.pageCount,
+    required this.onToggle,
+    required this.onBack,
+    required this.onNext,
+  });
+
+  final List<String> names;
+  final Set<int> faults;
+  final int page;
+  final int pageSize;
+  final int pageCount;
+  final ValueChanged<int> onToggle;
+  final VoidCallback onBack;
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    final int start = page * pageSize;
+    final int end = (start + pageSize).clamp(0, names.length);
+    final bool lastPage = page >= pageCount - 1;
+    return SizedBox(
+      height: 500,
+      child: _CardShell(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SvgPicture.asset(
+                    AssetConstants.engModeLedTestTestingIcon,
+                    width: 32,
+                    height: 32,
+                    color: ColorConstants.primary,
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          StringConstants.ledTestObservation,
+                          style: StyleConstants.black16w600Style.copyWith(
+                            fontSize: 24,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          StringConstants.ledObservationHint,
+                          style: StyleConstants.textGray14w400Style,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              const Divider(color: ColorConstants.borderMedium, height: 1),
+              const SizedBox(height: 8),
+              Expanded(
+                child: Stack(
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                StringConstants.ledComponents,
+                                style: StyleConstants.textGray14w400Style,
+                              ),
+                            ),
+                            SizedBox(
+                              width: _LedFaultRow.notWorkingWidth,
+                              child: Text(
+                                StringConstants.ledNotWorkingColumn,
+                                textAlign: TextAlign.center,
+                                style: StyleConstants.textGray14w400Style,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 4),
+                        Expanded(
+                          child: ListView.builder(
+                            itemCount: end - start,
+                            itemBuilder: (BuildContext context, int offset) {
+                              final int index = start + offset;
+                              return _LedFaultRow(
+                                label: names[index],
+                                selected: faults.contains(index),
+                                onTap: () => onToggle(index),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Positioned(
+                      top: 0,
+                      bottom: 0,
+                      right: _LedFaultRow.notWorkingWidth,
+                      child: Padding(
+                        padding: EdgeInsets.only(right: 16),
+                        child: VerticalDivider(
+                          width: 1,
+                          thickness: 1,
+                          color: ColorConstants.borderMedium,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  if (page > 0)
+                    _LedFaultNavButton(
+                      label: StringConstants.back,
+                      icon: Icons.arrow_back,
+                      iconAfter: false,
+                      onPressed: onBack,
+                    ),
+                  const Spacer(),
+                  if (lastPage)
+                    FilledButton(
+                      onPressed: onNext,
+                      style: FilledButton.styleFrom(
+                        backgroundColor: ColorConstants.primary,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 28,
+                          vertical: 12,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      ),
+                      child: Text(
+                        StringConstants.ok2,
+                        style: StyleConstants.white14w600Style.copyWith(
+                          fontSize: 16,
+                        ),
+                      ),
+                    )
+                  else
+                    _LedFaultNavButton(
+                      label: StringConstants.next,
+                      icon: Icons.arrow_forward,
+                      iconAfter: true,
+                      onPressed: onNext,
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _LedFaultRow extends StatelessWidget {
+  const _LedFaultRow({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  static const double notWorkingWidth = 104;
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                label.toUpperCase(),
+                style: StyleConstants.black16w700Style.copyWith(fontSize: 14),
+              ),
+            ),
+            SizedBox(
+              width: notWorkingWidth,
+              child: Center(
+                child: Checkbox(
+                  value: selected,
+                  onChanged: (_) => onTap(),
+                  visualDensity: VisualDensity.compact,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  activeColor: ColorConstants.primary,
+                  side: const BorderSide(color: Color(0xFFBDBDBD), width: 1.4),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _LedFaultNavButton extends StatelessWidget {
+  const _LedFaultNavButton({
+    required this.label,
+    required this.icon,
+    required this.iconAfter,
+    required this.onPressed,
+  });
+
+  final String label;
+  final IconData icon;
+  final bool iconAfter;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget iconWidget = Icon(
+      icon,
+      size: 18,
+      color: ColorConstants.textDark,
+    );
+    final Widget labelWidget = Text(
+      label,
+      style: StyleConstants.black16w600Style.copyWith(fontSize: 16),
+    );
+    return OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        foregroundColor: ColorConstants.textDark,
+        side: const BorderSide(color: ColorConstants.textDark),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children:
+            iconAfter
+                ? <Widget>[labelWidget, const SizedBox(width: 8), iconWidget]
+                : <Widget>[iconWidget, const SizedBox(width: 8), labelWidget],
       ),
     );
   }

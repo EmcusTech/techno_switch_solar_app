@@ -494,6 +494,10 @@ abstract final class StringConstants {
   static const String runningLedSequence =
       "Running LED sequence on the panel....";
   static const String ledTestObservation = "LED Test Observation";
+  static const String ledObservationHint =
+      "Record the observed status for each component.";
+  static const String ledComponents = "Components";
+  static const String ledNotWorkingColumn = "Not working";
   static const String ledWorking = "Yes it's working";
   static const String ledNotWorking = "No it's not working";
   static const String observationSaved = "Observation Saved successfully";
