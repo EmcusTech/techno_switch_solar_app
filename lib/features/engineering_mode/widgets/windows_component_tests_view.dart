@@ -73,6 +73,8 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
   bool _pickingLedFaults = false;
   int _ledFaultPage = 0;
   final Set<int> _ledFaults = <int>{};
+  bool _showingIndexedSummary = false;
+  final List<bool> _indexedWorking = <bool>[];
 
   static const Duration _buzzerDuration = Duration(seconds: 5);
   static const Duration _keypadReplyTimeout = Duration(seconds: 15);
@@ -427,7 +429,21 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
   }
 
   void _record() {
-    if (_isIndexed && _index < _choices.length - 1) {
+    setState(() {
+      _pickingLedFaults = false;
+      _showingIndexedSummary = false;
+      _step = _LedStep.recorded;
+    });
+  }
+
+  void _recordIndexed(bool working) {
+    if (_indexedWorking.length != _choices.length) {
+      _indexedWorking
+        ..clear()
+        ..addAll(List<bool>.filled(_choices.length, false));
+    }
+    _indexedWorking[_index] = working;
+    if (_index < _choices.length - 1) {
       setState(() {
         _index++;
         _step = _LedStep.ready;
@@ -435,10 +451,12 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       });
       return;
     }
-    setState(() {
-      _pickingLedFaults = false;
-      _step = _LedStep.recorded;
-    });
+    setState(() => _showingIndexedSummary = true);
+  }
+
+  void _resetIndexedSummary() {
+    _showingIndexedSummary = false;
+    _indexedWorking.clear();
   }
 
   void _openLedFaults() {
@@ -494,6 +512,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       _keypadPhase = _KeypadPhase.ready;
       _keypadPassed = false;
       _resetLedFaults();
+      _resetIndexedSummary();
     });
   }
 
@@ -506,6 +525,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       _keypadPhase = _KeypadPhase.ready;
       _keypadPassed = false;
       _resetLedFaults();
+      _resetIndexedSummary();
     });
   }
 
@@ -651,14 +671,39 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
           warning: warning,
           onStart: _waitingAck || _step == _LedStep.running ? null : _start,
         ),
-        _LedStep.observation => _ObservationCard(
-          iconPath:
-              _isSounder
-                  ? AssetConstants.engModeSounderTestObservationIcon
-                  : _test.iconPath,
-          title: _choice.observationTitle,
-          onAnswer: _record,
-        ),
+        _LedStep.observation =>
+          _showingIndexedSummary
+              ? _IndexedSummaryCard(
+                iconPath:
+                    _isSounder
+                        ? AssetConstants.engModeSounderTestObservationIcon
+                        : _test.iconPath,
+                title:
+                    _isSounder
+                        ? StringConstants.sounder3Observation
+                        : StringConstants.relayTestObservations,
+                names:
+                    _isSounder
+                        ? const <String>['SOUNDER 1', 'SOUNDER 2', 'SOUNDER 3']
+                        : const <String>[
+                          'FIRE RELAY',
+                          'FAULT RELAY',
+                          'RELAY 1',
+                          'RELAY 2',
+                          'RELAY 3',
+                        ],
+                working: _indexedWorking,
+                onOk: _record,
+              )
+              : _ObservationCard(
+                iconPath:
+                    _isSounder
+                        ? AssetConstants.engModeSounderTestObservationIcon
+                        : _test.iconPath,
+                title: _choice.observationTitle,
+                onAnswer: () => _recordIndexed(true),
+                onNotWorking: () => _recordIndexed(false),
+              ),
         _LedStep.recorded => _RecordedCard(
           message: 'The ${_test.label} observation was recorded.',
           onRetest: _retest,
@@ -1055,6 +1100,178 @@ class _ObservationCard extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _IndexedSummaryCard extends StatelessWidget {
+  const _IndexedSummaryCard({
+    required this.iconPath,
+    required this.title,
+    required this.names,
+    required this.working,
+    required this.onOk,
+  });
+
+  final String iconPath;
+  final String title;
+  final List<String> names;
+  final List<bool> working;
+  final VoidCallback onOk;
+
+  static const double _statusWidth = 110;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 500,
+      child: _CardShell(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SvgPicture.asset(
+                    iconPath,
+                    width: 32,
+                    height: 32,
+                    color: ColorConstants.primary,
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: StyleConstants.black16w600Style.copyWith(
+                            fontSize: 24,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          StringConstants.ledObservationHint,
+                          style: StyleConstants.textGray14w400Style,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            StringConstants.ledComponents,
+                            style: StyleConstants.textGray14w400Style,
+                          ),
+                        ),
+                        SizedBox(
+                          width: _statusWidth,
+                          child: Text(
+                            StringConstants.observationStatus,
+                            textAlign: TextAlign.right,
+                            style: StyleConstants.textGray14w400Style,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    const Divider(
+                      color: ColorConstants.borderMedium,
+                      height: 1,
+                    ),
+                    Expanded(
+                      child: ListView.separated(
+                        itemCount: names.length,
+                        separatorBuilder:
+                            (BuildContext context, int index) => const Divider(
+                              color: ColorConstants.borderMedium,
+                              height: 1,
+                            ),
+                        itemBuilder: (BuildContext context, int index) {
+                          final bool passed =
+                              index < working.length && working[index];
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    names[index],
+                                    style: StyleConstants.black16w700Style
+                                        .copyWith(fontSize: 14),
+                                  ),
+                                ),
+                                SizedBox(
+                                  width: _statusWidth,
+                                  child: Text(
+                                    passed
+                                        ? StringConstants.observationWorking
+                                        : StringConstants.observationNotWorking,
+                                    textAlign: TextAlign.right,
+                                    style: StyleConstants.black16w600Style
+                                        .copyWith(
+                                          fontSize: 14,
+                                          color:
+                                              passed
+                                                  ? ColorConstants.success
+                                                  : ColorConstants.primary,
+                                        ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  _LedFaultNavButton(
+                    label: StringConstants.back,
+                    icon: Icons.arrow_back,
+                    iconAfter: false,
+                    onPressed: () {},
+                  ),
+                  const Spacer(),
+                  FilledButton(
+                    onPressed: onOk,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: ColorConstants.primary,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 28,
+                        vertical: 12,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    child: Text(
+                      StringConstants.ok2,
+                      style: StyleConstants.white14w600Style.copyWith(
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

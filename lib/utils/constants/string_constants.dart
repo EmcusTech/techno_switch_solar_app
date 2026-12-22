@@ -486,6 +486,10 @@ abstract final class StringConstants {
   static const String sounder1Observation = "Sounder 1 Test Observation";
   static const String sounder2Observation = "Sounder 2 Test Observation";
   static const String sounder3Observation = "Sounder 3 Test Observation";
+  static const String relayTestObservations = "Relay Test Observations";
+  static const String observationStatus = "Status";
+  static const String observationWorking = "Working";
+  static const String observationNotWorking = "Not Working";
   static const String readyToStart = "Ready to start";
   static const String startLedTestHint =
       "Start the test to activate the panel indicator LEDs.";
