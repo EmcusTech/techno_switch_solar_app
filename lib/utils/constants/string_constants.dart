@@ -466,6 +466,8 @@ abstract final class StringConstants {
   static const String buzzerStartHint = "Click Start to activate the buzzer.";
   static const String buzzerTesting = "Testing in progress";
   static const String buzzerSounding = "Buzzer is sounding for 5 Seconds.";
+  static const String buzzerWorking = "Buzzer is working correctly.";
+  static const String buzzerNotWorking = "Buzzer is not working.";
   static const String relayTestSubtitle =
       "Verify the configured logic outputs by triggering the test and checking whether the connected devices respond as expected.";
   static const String relayStartHint =

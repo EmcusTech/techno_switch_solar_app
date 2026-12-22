@@ -91,6 +91,10 @@ class AssetConstants {
       '$_svgDir/eng_mode_keypad_test_ext_out_icon.svg';
   static const String engModeLedTestPanelInactive =
       '$_svgDir/eng_mode_led_test_panel_inactive.png';
+  static const String engModeBuzzerTestPassedIcon =
+      '$_svgDir/eng_mode_buzzer_test_passed_icon.svg';
+  static const String engModeBuzzerTestFailedIcon =
+      '$_svgDir/eng_mode_buzzer_test_failed_icon.svg';
   static const String engModeLedTestPanelActive =
       '$_svgDir/eng_mode_led_test_panel_active.png';
   static const String engModeKeypadTestPanelIcon =

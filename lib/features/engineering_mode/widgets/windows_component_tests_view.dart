@@ -66,6 +66,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
   bool _keypadPassed = false;
   bool _keypadAllPassed = true;
   Duration _buzzerElapsed = Duration.zero;
+  bool _buzzerPassed = true;
   Timer? _buzzerTimer;
   Timer? _keypadTimer;
   Timer? _ledBlinkTimer;
@@ -439,6 +440,13 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
     });
   }
 
+  void _recordBuzzer(bool passed) {
+    setState(() {
+      _buzzerPassed = passed;
+      _step = _LedStep.recorded;
+    });
+  }
+
   void _recordIndexed(bool working) {
     if (_indexedWorking.length != _choices.length) {
       _indexedWorking
@@ -511,6 +519,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       _error = null;
       _waitingAck = false;
       _buzzerElapsed = Duration.zero;
+      _buzzerPassed = true;
       _index = 0;
       _keypadPhase = _KeypadPhase.ready;
       _keypadPassed = false;
@@ -526,6 +535,8 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       _step = _LedStep.ready;
       _error = null;
       _index = 0;
+      _buzzerElapsed = Duration.zero;
+      _buzzerPassed = true;
       _keypadPhase = _KeypadPhase.ready;
       _keypadPassed = false;
       _keypadAllPassed = true;
@@ -630,20 +641,22 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
 
   Widget get _centerGraphic {
     if (_isBuzzer) {
-      return SvgPicture.asset(
-        AssetConstants.engModeBuzzerTestMainIcon,
-        width: 500,
-        // height: 180,
-      );
+      final String path =
+          _step == _LedStep.recorded
+              ? (_buzzerPassed
+                  ? AssetConstants.engModeBuzzerTestPassedIcon
+                  : AssetConstants.engModeBuzzerTestFailedIcon)
+              : AssetConstants.engModeBuzzerTestMainIcon;
+      return SvgPicture.asset(path, width: 500);
     }
     if (_isRelay) return const _RelayMark();
     if (_isSounder) return const _SounderMark();
     if (_isKeypad) {
       return Center(
         child: Image.asset(
-          AssetConstants.engModeKeypadTestPanelIcon,
-          width: 500,
-          height: 500,
+          AssetConstants.engModeLedTestPanelInactive,
+          width: 700,
+          height: 700,
           fit: BoxFit.contain,
         ),
       );
@@ -727,10 +740,13 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
         _LedStep.observation => _ObservationCard(
           iconPath: AssetConstants.engModeBuzzerTestIcon,
           title: '${_test.label} Observation',
-          onAnswer: _record,
+          onAnswer: () => _recordBuzzer(true),
+          onNotWorking: () => _recordBuzzer(false),
         ),
-        _LedStep.recorded => _RecordedCard(
-          message: 'The ${_test.label} observation was recorded.',
+        _LedStep.recorded => _KeypadOutcomeCard(
+          passed: _buzzerPassed,
+          passedMessage: StringConstants.buzzerWorking,
+          failedMessage: StringConstants.buzzerNotWorking,
           onRetest: _retest,
         ),
       };
@@ -790,6 +806,8 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       ),
       _KeypadPhase.done => _KeypadOutcomeCard(
         passed: _keypadAllPassed,
+        passedMessage: StringConstants.keypadAllButtonsWorking,
+        failedMessage: StringConstants.keypadSomeButtonsFailed,
         onRetest: _retest,
       ),
     };
@@ -1548,9 +1566,16 @@ class _LedFaultNavButton extends StatelessWidget {
 }
 
 class _KeypadOutcomeCard extends StatelessWidget {
-  const _KeypadOutcomeCard({required this.passed, required this.onRetest});
+  const _KeypadOutcomeCard({
+    required this.passed,
+    required this.passedMessage,
+    required this.failedMessage,
+    required this.onRetest,
+  });
 
   final bool passed;
+  final String passedMessage;
+  final String failedMessage;
   final VoidCallback onRetest;
 
   @override
@@ -1609,15 +1634,15 @@ class _KeypadOutcomeCard extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              passed
-                  ? StringConstants.keypadAllButtonsWorking
-                  : StringConstants.keypadSomeButtonsFailed,
+              passed ? passedMessage : failedMessage,
               textAlign: TextAlign.center,
               style: StyleConstants.textGray16w400Style.copyWith(
                 fontWeight: FontWeight.w500,
               ),
             ),
             const Spacer(),
+            const Divider(color: ColorConstants.borderMedium, height: 1),
+            const SizedBox(height: 18),
             FilledButton.icon(
               onPressed: onRetest,
               style: FilledButton.styleFrom(

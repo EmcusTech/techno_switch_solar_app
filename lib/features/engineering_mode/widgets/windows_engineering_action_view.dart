@@ -460,7 +460,7 @@ class _ResultCard extends StatelessWidget {
                 color: ColorConstants.white,
               ),
               label: Text(
-                StringConstants.retest,
+                StringConstants.reset,
                 style: StyleConstants.white14w600Style.copyWith(fontSize: 24),
               ),
             ),
