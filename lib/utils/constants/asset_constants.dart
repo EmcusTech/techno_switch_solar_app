@@ -100,6 +100,12 @@ class AssetConstants {
   static const String engModeWarningIcon = '$_svgDir/eng_mode_warning_icon.svg';
   static const String engModeSounderTestMainIcon =
       '$_svgDir/eng_mode_sounder_test_main_icon.svg';
+  static const String engModeRestartPanelBaseIcon =
+      '$_svgDir/eng_mode_restart_panel_base_icon.svg';
+  static const String engModeRestartPanelFailedIcon =
+      '$_svgDir/eng_mode_restart_panel_failed_icon.svg';
+  static const String engModeRestartPanelSuccessIcon =
+      '$_svgDir/eng_mode_restart_panel_success_icon.svg';
   static const String engModeSounderTestObservationIcon =
       '$_svgDir/eng_mode_sounder_test_observation_icon.svg';
   static const String engModeDefaultAllBaseIcon =

@@ -383,6 +383,15 @@ abstract final class StringConstants {
   static const String engineeringTestSubtitle = "Verify Panel Components";
   static const String restartPanel = "Restart Panel";
   static const String restartPanelSubtitle = "Reboot the panel safely";
+  static const String restartThePanel = "Restart the panel?";
+  static const String restartPanelHint =
+      "The panel will disconnect while it reboots.";
+  static const String restartPanelConnectionDrops =
+      "The connection will drop during the reboot";
+  static const String startRestartPanel = "Start Restart Panel";
+  static const String panelShouldReboot = "The panel should reboot";
+  static const String panelShouldRebootMessage =
+      "The connection will drop while it restarts.";
   static const String defaultAll = "Default All";
   static const String defaultAllSubtitle = "Restore Factory Configuration";
   static const String defaultAllScreenSubtitle =

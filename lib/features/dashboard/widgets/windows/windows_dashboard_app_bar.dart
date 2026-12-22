@@ -26,7 +26,7 @@ class WindowsDashboardAppBar extends StatefulWidget {
   /// Breadcrumb reads "Engineering Mode" and hides upload and download.
   final bool engineeringMode;
 
-  /// Leaves Component Tests, Default All, or Clear Events and returns to the engineering cards.
+  /// Leaves an Engineering Mode screen and returns to the engineering cards.
   final VoidCallback? onEngineeringCrumb;
 
   @override

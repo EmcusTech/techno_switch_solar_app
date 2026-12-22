@@ -24,6 +24,7 @@ class _WindowsDashboardTabState extends State<WindowsDashboardTab> {
   bool _componentTests = false;
   bool _defaultAll = false;
   bool _clearEvents = false;
+  bool _restartPanel = false;
 
   @override
   Widget build(BuildContext context) {
@@ -38,15 +39,20 @@ class _WindowsDashboardTabState extends State<WindowsDashboardTab> {
             final engineering =
                 sessionReady &&
                 level == BleConstants.accessKeyLevel.level4;
-            if (!engineering &&
-                (_componentTests || _defaultAll || _clearEvents)) {
+            final bool innerScreen =
+                _componentTests || _defaultAll || _clearEvents || _restartPanel;
+            if (!engineering && innerScreen) {
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (mounted &&
-                    (_componentTests || _defaultAll || _clearEvents)) {
+                    (_componentTests ||
+                        _defaultAll ||
+                        _clearEvents ||
+                        _restartPanel)) {
                   setState(() {
                     _componentTests = false;
                     _defaultAll = false;
                     _clearEvents = false;
+                    _restartPanel = false;
                   });
                 }
               });
@@ -64,11 +70,13 @@ class _WindowsDashboardTabState extends State<WindowsDashboardTab> {
                         engineering &&
                                 (_componentTests ||
                                     _defaultAll ||
-                                    _clearEvents)
+                                    _clearEvents ||
+                                    _restartPanel)
                             ? () => setState(() {
                               _componentTests = false;
                               _defaultAll = false;
                               _clearEvents = false;
+                              _restartPanel = false;
                             })
                             : null,
                   ),
@@ -79,11 +87,14 @@ class _WindowsDashboardTabState extends State<WindowsDashboardTab> {
                         showTests: _componentTests,
                         showDefaultAll: _defaultAll,
                         showClearEvents: _clearEvents,
+                        showRestart: _restartPanel,
                         onOpenTests:
                             () => setState(() => _componentTests = true),
                         onOpenDefault: () => setState(() => _defaultAll = true),
                         onOpenClearEvents:
                             () => setState(() => _clearEvents = true),
+                        onOpenRestart:
+                            () => setState(() => _restartPanel = true),
                       ),
                     )
                   else

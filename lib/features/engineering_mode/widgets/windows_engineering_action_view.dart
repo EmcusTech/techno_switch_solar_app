@@ -8,7 +8,8 @@ import 'package:Technoswitch/utils/constants/style_constants.dart';
 import 'package:flutter_svg/svg.dart';
 
 /// Shared Engineering Mode action screen for Default All, Clear Events,
-/// and later Restart Panel. Start sends [major] and waits for the reply.
+/// and Restart Panel. Start sends [major]. A waiting command shows the
+/// reply result. A command that does not wait shows [sentTitle] instead.
 class WindowsEngineeringActionView extends StatefulWidget {
   const WindowsEngineeringActionView({
     super.key,
@@ -18,17 +19,20 @@ class WindowsEngineeringActionView extends StatefulWidget {
     required this.title,
     required this.subtitle,
     required this.baseIcon,
-    required this.successIcon,
-    required this.failedIcon,
+    this.successIcon = '',
+    this.failedIcon = '',
     required this.warningIcon,
     required this.confirmTitle,
     required this.confirmHint,
     required this.confirmNote,
     required this.startLabel,
-    required this.successTitle,
-    required this.successMessage,
-    required this.failedTitle,
-    required this.failedMessage,
+    this.successTitle = '',
+    this.successMessage = '',
+    this.failedTitle = '',
+    this.failedMessage = '',
+    this.waitForReply = true,
+    this.sentTitle,
+    this.sentMessage,
   });
 
   final ProjectDashboardController controller;
@@ -48,6 +52,9 @@ class WindowsEngineeringActionView extends StatefulWidget {
   final String successMessage;
   final String failedTitle;
   final String failedMessage;
+  final bool waitForReply;
+  final String? sentTitle;
+  final String? sentMessage;
 
   @override
   State<WindowsEngineeringActionView> createState() =>
@@ -58,6 +65,7 @@ class _WindowsEngineeringActionViewState
     extends State<WindowsEngineeringActionView> {
   bool _sending = false;
   bool? _succeeded;
+  bool _sent = false;
   int _run = 0;
 
   @override
@@ -72,7 +80,23 @@ class _WindowsEngineeringActionViewState
     setState(() {
       _sending = true;
       _succeeded = null;
+      _sent = false;
     });
+    if (!widget.waitForReply) {
+      try {
+        if (!DemoBle.enabled) {
+          await widget.controller.bleController.bleProcess.sendEngineeringMajor(
+            widget.major,
+          );
+        }
+      } catch (_) {}
+      if (!mounted || run != _run) return;
+      setState(() {
+        _sending = false;
+        _sent = true;
+      });
+      return;
+    }
     try {
       if (DemoBle.enabled) {
         await Future<void>.delayed(const Duration(seconds: 5));
@@ -97,11 +121,13 @@ class _WindowsEngineeringActionViewState
   void _retest() {
     setState(() {
       _succeeded = null;
+      _sent = false;
       _sending = false;
     });
   }
 
   String get _graphicPath {
+    if (!widget.waitForReply) return widget.baseIcon;
     if (_succeeded == true) return widget.successIcon;
     if (_succeeded == false) return widget.failedIcon;
     return widget.baseIcon;
@@ -163,7 +189,13 @@ class _WindowsEngineeringActionViewState
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 760),
                       child:
-                          _succeeded == null
+                          _sent
+                              ? _SentCard(
+                                warningIcon: widget.warningIcon,
+                                title: widget.sentTitle ?? '',
+                                message: widget.sentMessage ?? '',
+                              )
+                              : _succeeded == null
                               ? _ConfirmCard(
                                 warningIcon: widget.warningIcon,
                                 title: widget.confirmTitle,
@@ -282,6 +314,51 @@ class _ConfirmCard extends StatelessWidget {
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SentCard extends StatelessWidget {
+  const _SentCard({
+    required this.warningIcon,
+    required this.title,
+    required this.message,
+  });
+
+  final String warningIcon;
+  final String title;
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(28, 32, 28, 28),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF7F7F8),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: ColorConstants.borderMedium),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              SvgPicture.asset(warningIcon, height: 22),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  title,
+                  style: StyleConstants.black16w600Style.copyWith(fontSize: 22),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(message, style: StyleConstants.textGray14w400Style),
         ],
       ),
     );
