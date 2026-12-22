@@ -438,6 +438,12 @@ abstract final class StringConstants {
       "Press the highlighted button on the panel.";
   static const String keypadMovingNext = "Moving to next button...";
   static const String keypadRetry = "Retry";
+  static const String keypadTestPassed = "Test Passed";
+  static const String keypadTestFailed = "Test Failed";
+  static const String keypadAllButtonsWorking =
+      "All Keypad Buttons are working correctly.";
+  static const String keypadSomeButtonsFailed =
+      "Some buttons are not responding. Refer to the panel image to identify the affected buttons, resolve the issue, and run the test again.";
   static const String pressSilenceBuzzer = "Press silence Buzzer";
   static const String silenceBuzzerWorking = "Silence Buzzer Working";
   static const String pressSilenceAlarm = "Press silence Alarm";

@@ -64,6 +64,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
   int _index = 0;
   _KeypadPhase _keypadPhase = _KeypadPhase.ready;
   bool _keypadPassed = false;
+  bool _keypadAllPassed = true;
   Duration _buzzerElapsed = Duration.zero;
   Timer? _buzzerTimer;
   Timer? _keypadTimer;
@@ -329,6 +330,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       final bool last = _index >= _keypadButtons.length - 1;
       setState(() {
         _keypadPassed = passed;
+        if (!passed) _keypadAllPassed = false;
         _keypadPhase = _KeypadPhase.result;
       });
       _keypadTimer = Timer(_keypadResultPause, () {
@@ -360,6 +362,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
         _error = null;
         _waitingAck = false;
         _keypadPassed = false;
+        _keypadAllPassed = true;
         _keypadPhase = _KeypadPhase.prompt;
       });
       return;
@@ -511,6 +514,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       _index = 0;
       _keypadPhase = _KeypadPhase.ready;
       _keypadPassed = false;
+      _keypadAllPassed = true;
       _resetLedFaults();
       _resetIndexedSummary();
     });
@@ -524,6 +528,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       _index = 0;
       _keypadPhase = _KeypadPhase.ready;
       _keypadPassed = false;
+      _keypadAllPassed = true;
       _resetLedFaults();
       _resetIndexedSummary();
     });
@@ -783,8 +788,8 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
         passed: _keypadPassed,
         showNext: _index < _keypadButtons.length - 1,
       ),
-      _KeypadPhase.done => _RecordedCard(
-        message: 'The ${_test.label} observation was recorded.',
+      _KeypadPhase.done => _KeypadOutcomeCard(
+        passed: _keypadAllPassed,
         onRetest: _retest,
       ),
     };
@@ -1537,6 +1542,102 @@ class _LedFaultNavButton extends StatelessWidget {
             iconAfter
                 ? <Widget>[labelWidget, const SizedBox(width: 8), iconWidget]
                 : <Widget>[iconWidget, const SizedBox(width: 8), labelWidget],
+      ),
+    );
+  }
+}
+
+class _KeypadOutcomeCard extends StatelessWidget {
+  const _KeypadOutcomeCard({required this.passed, required this.onRetest});
+
+  final bool passed;
+  final VoidCallback onRetest;
+
+  @override
+  Widget build(BuildContext context) {
+    final Color accent =
+        passed ? ColorConstants.success : ColorConstants.primary;
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: passed ? const Color(0xFFEFFFEF) : const Color(0xFFFDE9EA),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: accent),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const Spacer(),
+            Center(
+              child: Container(
+                width: 96,
+                height: 96,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.16),
+                  shape: BoxShape.circle,
+                ),
+                child: Container(
+                  width: 64,
+                  height: 64,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: accent,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    passed ? Icons.check : Icons.close,
+                    color: ColorConstants.white,
+                    size: 36,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              passed
+                  ? StringConstants.keypadTestPassed
+                  : StringConstants.keypadTestFailed,
+              textAlign: TextAlign.center,
+              style: StyleConstants.black16w700Style.copyWith(
+                color: accent,
+                fontSize: 24,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              passed
+                  ? StringConstants.keypadAllButtonsWorking
+                  : StringConstants.keypadSomeButtonsFailed,
+              textAlign: TextAlign.center,
+              style: StyleConstants.textGray16w400Style.copyWith(
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const Spacer(),
+            FilledButton.icon(
+              onPressed: onRetest,
+              style: FilledButton.styleFrom(
+                backgroundColor: ColorConstants.primary,
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              icon: SvgPicture.asset(
+                AssetConstants.engModeRetestIcon,
+                color: ColorConstants.white,
+              ),
+              label: Text(
+                StringConstants.retest,
+                style: StyleConstants.white14w600Style.copyWith(fontSize: 24),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
