@@ -65,6 +65,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
   _KeypadPhase _keypadPhase = _KeypadPhase.ready;
   bool _keypadPassed = false;
   bool _keypadAllPassed = true;
+  final List<bool?> _keypadResults = List<bool?>.filled(8, null);
   Duration _buzzerElapsed = Duration.zero;
   bool _buzzerPassed = true;
   Timer? _buzzerTimer;
@@ -331,6 +332,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       final bool last = _index >= _keypadButtons.length - 1;
       setState(() {
         _keypadPassed = passed;
+        _keypadResults[_index] = passed;
         if (!passed) _keypadAllPassed = false;
         _keypadPhase = _KeypadPhase.result;
       });
@@ -364,6 +366,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
         _waitingAck = false;
         _keypadPassed = false;
         _keypadAllPassed = true;
+        _resetKeypadResults();
         _keypadPhase = _KeypadPhase.prompt;
       });
       return;
@@ -524,6 +527,7 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       _keypadPhase = _KeypadPhase.ready;
       _keypadPassed = false;
       _keypadAllPassed = true;
+      _resetKeypadResults();
       _resetLedFaults();
       _resetIndexedSummary();
     });
@@ -540,9 +544,16 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
       _keypadPhase = _KeypadPhase.ready;
       _keypadPassed = false;
       _keypadAllPassed = true;
+      _resetKeypadResults();
       _resetLedFaults();
       _resetIndexedSummary();
     });
+  }
+
+  void _resetKeypadResults() {
+    for (var i = 0; i < _keypadResults.length; i++) {
+      _keypadResults[i] = null;
+    }
   }
 
   String _errorText(Object error) {
@@ -653,11 +664,10 @@ class _WindowsComponentTestsViewState extends State<WindowsComponentTestsView> {
     if (_isSounder) return const _SounderMark();
     if (_isKeypad) {
       return Center(
-        child: Image.asset(
-          AssetConstants.engModeLedTestPanelInactive,
-          width: 700,
-          height: 700,
-          fit: BoxFit.contain,
+        child: _KeypadPanelGraphic(
+          results: _keypadResults,
+          currentIndex: _index,
+          phase: _keypadPhase,
         ),
       );
     }
@@ -1965,6 +1975,93 @@ class _SounderMark extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _KeypadPanelGraphic extends StatelessWidget {
+  const _KeypadPanelGraphic({
+    required this.results,
+    required this.currentIndex,
+    required this.phase,
+  });
+
+  final List<bool?> results;
+  final int currentIndex;
+  final _KeypadPhase phase;
+
+  static const double _imageWidth = 2898;
+  static const double _imageHeight = 1764;
+
+  // Button boxes measured on eng_mode_led_test_panel_inactive.png.
+  static const List<Rect> _buttons = <Rect>[
+    Rect.fromLTWH(392, 540, 168, 166),
+    Rect.fromLTWH(755, 540, 168, 166),
+    Rect.fromLTWH(1101, 540, 168, 166),
+    Rect.fromLTWH(1367, 540, 168, 166),
+    Rect.fromLTWH(1633, 540, 168, 166),
+    Rect.fromLTWH(1900, 540, 168, 166),
+    Rect.fromLTWH(2164, 540, 166, 166),
+    Rect.fromLTWH(1294, 1120, 310, 182),
+  ];
+
+  Color? _markColor(int index) {
+    if (phase == _KeypadPhase.ready) return null;
+    final bool? result = index < results.length ? results[index] : null;
+    if (result == true) return ColorConstants.success;
+    if (result == false) return ColorConstants.primary;
+    final bool asking = phase == _KeypadPhase.prompt && index == currentIndex;
+    if (asking) return ColorConstants.primary;
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 700,
+      child: AspectRatio(
+        aspectRatio: _imageWidth / _imageHeight,
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset(
+                  AssetConstants.engModeLedTestPanelInactive,
+                  fit: BoxFit.fill,
+                ),
+                for (var i = 0; i < _buttons.length; i++)
+                  if (_markColor(i) != null)
+                    Positioned(
+                      left:
+                          _buttons[i].left / _imageWidth * constraints.maxWidth,
+                      top:
+                          _buttons[i].top /
+                          _imageHeight *
+                          constraints.maxHeight,
+                      width:
+                          _buttons[i].width /
+                          _imageWidth *
+                          constraints.maxWidth,
+                      height:
+                          _buttons[i].height /
+                          _imageHeight *
+                          constraints.maxHeight,
+                      child: IgnorePointer(
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: _markColor(i)!.withValues(alpha: 0.30),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: _markColor(i)!, width: 2),
+                          ),
+                        ),
+                      ),
+                    ),
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
 }
