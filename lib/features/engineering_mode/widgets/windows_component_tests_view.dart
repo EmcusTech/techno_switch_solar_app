@@ -1180,7 +1180,7 @@ class _IndexedSummaryCard extends StatelessWidget {
                           width: _statusWidth,
                           child: Text(
                             StringConstants.observationStatus,
-                            textAlign: TextAlign.right,
+                            textAlign: TextAlign.left,
                             style: StyleConstants.textGray14w400Style,
                           ),
                         ),
@@ -1219,7 +1219,7 @@ class _IndexedSummaryCard extends StatelessWidget {
                                     passed
                                         ? StringConstants.observationWorking
                                         : StringConstants.observationNotWorking,
-                                    textAlign: TextAlign.right,
+                                    textAlign: TextAlign.left,
                                     style: StyleConstants.black16w600Style
                                         .copyWith(
                                           fontSize: 14,
@@ -1255,7 +1255,7 @@ class _IndexedSummaryCard extends StatelessWidget {
                       backgroundColor: ColorConstants.primary,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 28,
-                        vertical: 12,
+                        vertical: 18,
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
@@ -1419,7 +1419,7 @@ class _LedFaultCard extends StatelessWidget {
                         backgroundColor: ColorConstants.primary,
                         padding: const EdgeInsets.symmetric(
                           horizontal: 28,
-                          vertical: 12,
+                          vertical: 18,
                         ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
@@ -1528,7 +1528,7 @@ class _LedFaultNavButton extends StatelessWidget {
       style: OutlinedButton.styleFrom(
         foregroundColor: ColorConstants.textDark,
         side: const BorderSide(color: ColorConstants.textDark),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       ),
       child: Row(
