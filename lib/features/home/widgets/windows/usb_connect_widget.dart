@@ -19,26 +19,30 @@ class UsbConnectWidget extends StatefulWidget {
 class _UsbConnectWidgetState extends State<UsbConnectWidget> {
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: Color(0xFFE4E4E7)),
-        borderRadius: BorderRadius.circular(context.r(15)),
-      ),
-      child: Padding(
-        padding: context
-            .edgeInsets(horizontal: 30, vertical: 18)
-            .add(EdgeInsets.symmetric(horizontal: widget.widthBonus / 2)),
-        child: Column(
-          children: [
-            _returnUsbConnectIcon(),
-            context.verticalSpace(12),
-            _returnUsbConnectText(),
-            context.verticalSpace(12),
-            _returnUsbConnectSubText(),
-            context.verticalSpace(20),
-            _returnUsbConnectButton(),
-          ],
+    return InkWell(
+      hoverColor: ColorConstants.transparent,
+      onTap: _connect,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: Color(0xFFE4E4E7)),
+          borderRadius: BorderRadius.circular(context.r(15)),
+        ),
+        child: Padding(
+          padding: context.edgeInsets(horizontal: 30, vertical: 20).add(
+            EdgeInsets.symmetric(horizontal: widget.widthBonus / 2),
+          ),
+          child: Column(
+            children: [
+              _returnUsbConnectIcon(),
+              context.verticalSpace(12),
+              _returnUsbConnectText(),
+              context.verticalSpace(12),
+              _returnUsbConnectSubText(),
+              context.verticalSpace(20),
+              _returnUsbConnectButton(),
+            ],
+          ),
         ),
       ),
     );
@@ -105,15 +109,12 @@ class _UsbConnectWidgetState extends State<UsbConnectWidget> {
   }
 
   Widget _returnUsbConnectButton() {
-    return TextButton(
-      onPressed: _connect,
-      child: Text(
-        'Connect',
-        style: GoogleFonts.inter(
-          fontSize: context.sp(14),
-          fontWeight: FontWeight.w500,
-          color: ColorConstants.primaryBlueColor,
-        ),
+    return Text(
+      'Connect',
+      style: GoogleFonts.inter(
+        fontSize: context.sp(14),
+        fontWeight: FontWeight.w500,
+        color: ColorConstants.primaryBlueColor,
       ),
     );
   }

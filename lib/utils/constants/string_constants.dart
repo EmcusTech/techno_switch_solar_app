@@ -8,7 +8,7 @@ import 'strings/panel_values.dart';
 import 'strings/ui_strings.dart';
 
 abstract final class StringConstants {
-  static const String appTitle = "Solar";
+  static const String appTitle = "Solar v1.0.2";
 
   //Errors and Validation
   static const String convError =
@@ -1129,7 +1129,7 @@ abstract final class StringConstants {
   static const String useSystemTime = "Use system time settings";
   static const String usemobiletime = "useMobileTime";
   static const String userManual = "User Manual";
-  static const String testingVersion = "v1.0.0 -- testing version";
+  static const String testingVersion = "v1.0.2 -- testing desktop version";
   static const String validating = "Validating";
   static const String validating2 = "Validating...";
   static const String verifyingAccess = "Verifying access";
