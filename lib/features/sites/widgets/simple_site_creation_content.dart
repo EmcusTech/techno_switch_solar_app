@@ -47,27 +47,34 @@ class SimpleSiteCreationActions extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: GestureDetector(
-              onTap: controller.isLoading ? null : controller.cancel,
-              child: Container(
-                height: 56,
-                decoration: BoxDecoration(
-                  color:
-                      controller.isLoading
-                          ? ColorConstants.buttonSecondaryBackground.withValues(
-                            alpha: 0.5,
-                          )
-                          : ColorConstants.buttonSecondaryBackground,
-                  borderRadius: BorderRadius.circular(28),
-                ),
-                child: Center(
-                  child: Text(
-                    StringConstants.cancel,
-                    style: StyleConstants.labelText14w700Style.copyWith(
-                      color:
-                          controller.isLoading
-                              ? ColorConstants.labelText.withValues(alpha: 0.5)
-                              : ColorConstants.labelText,
+            child: MouseRegion(
+              cursor:
+                  controller.isLoading
+                      ? SystemMouseCursors.basic
+                      : SystemMouseCursors.click,
+              child: GestureDetector(
+                onTap: controller.isLoading ? null : controller.cancel,
+                child: Container(
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color:
+                        controller.isLoading
+                            ? ColorConstants.buttonSecondaryBackground
+                                .withValues(alpha: 0.5)
+                            : ColorConstants.buttonSecondaryBackground,
+                    borderRadius: BorderRadius.circular(28),
+                  ),
+                  child: Center(
+                    child: Text(
+                      StringConstants.cancel,
+                      style: StyleConstants.labelText14w700Style.copyWith(
+                        color:
+                            controller.isLoading
+                                ? ColorConstants.labelText.withValues(
+                                  alpha: 0.5,
+                                )
+                                : ColorConstants.labelText,
+                      ),
                     ),
                   ),
                 ),
@@ -76,34 +83,40 @@ class SimpleSiteCreationActions extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: GestureDetector(
-              onTap: controller.isLoading ? null : controller.submit,
-              child: Container(
-                height: 56,
-                decoration: BoxDecoration(
-                  color:
-                      controller.isLoading
-                          ? ColorConstants.primary.withValues(alpha: 0.5)
-                          : ColorConstants.primary,
-                  borderRadius: BorderRadius.circular(28),
-                ),
-                child: Center(
-                  child:
-                      controller.isLoading
-                          ? const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              valueColor: AlwaysStoppedAnimation<Color>(
-                                ColorConstants.white,
+            child: MouseRegion(
+              cursor:
+                  controller.isLoading
+                      ? SystemMouseCursors.basic
+                      : SystemMouseCursors.click,
+              child: GestureDetector(
+                onTap: controller.isLoading ? null : controller.submit,
+                child: Container(
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color:
+                        controller.isLoading
+                            ? ColorConstants.primary.withValues(alpha: 0.5)
+                            : ColorConstants.primary,
+                    borderRadius: BorderRadius.circular(28),
+                  ),
+                  child: Center(
+                    child:
+                        controller.isLoading
+                            ? const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  ColorConstants.white,
+                                ),
                               ),
+                            )
+                            : Text(
+                              StringConstants.createSite,
+                              style: StyleConstants.white14w700Style,
                             ),
-                          )
-                          : Text(
-                            StringConstants.createSite,
-                            style: StyleConstants.white14w700Style,
-                          ),
+                  ),
                 ),
               ),
             ),
