@@ -7,6 +7,7 @@ import 'package:Technoswitch/features/dashboard/views/windows/windows_project_da
 import 'package:Technoswitch/features/sites/bindings/site_binding.dart';
 import 'package:Technoswitch/features/sites/models/site_args.dart';
 import 'package:Technoswitch/features/sites/views/simple_site_creation_screen.dart';
+import 'package:Technoswitch/features/sites/widgets/connect_site_dropdown.dart';
 import 'package:Technoswitch/models/site_model.dart';
 import 'package:Technoswitch/usb/usb_com_port.dart';
 import 'package:Technoswitch/utils/constants/color_constants.dart';
@@ -104,27 +105,10 @@ Future<int?> siteIdForUsbPanel(
             confirmValue: 'select',
             cancelValue: 'cancel',
             confirmEnabled: selected != null,
-            extra: DropdownButtonFormField<int>(
-              isExpanded: true,
-              value: selected?.id,
-              hint: const Text(StringConstants.selectASite),
-              items:
-                  allSites
-                      .where((site) => site.id != null)
-                      .map(
-                        (site) => DropdownMenuItem<int>(
-                          value: site.id,
-                          child: Text(site.siteName),
-                        ),
-                      )
-                      .toList(),
-              onChanged: (id) {
-                SiteModel? match;
-                for (final site in allSites) {
-                  if (site.id == id) match = site;
-                }
-                setState(() => selected = match);
-              },
+            extra: ConnectSiteDropdown(
+              sites: allSites,
+              selectedId: selected?.id,
+              onChanged: (site) => setState(() => selected = site),
             ),
             secondaryLabel: UiStrings.createButton,
             secondaryValue: 'create',
