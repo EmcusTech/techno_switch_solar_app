@@ -5,20 +5,12 @@ import 'package:Technoswitch/utils/constants/string_constants.dart';
 class UsbComPort {
   const UsbComPort({
     required this.name,
-    this.productName,
-    this.manufacturer,
-    this.serialNumber,
-    this.description,
     this.vendorId,
     this.productId,
     this.isUsbTransport = false,
   });
 
   final String name;
-  final String? productName;
-  final String? manufacturer;
-  final String? serialNumber;
-  final String? description;
   final int? vendorId;
   final int? productId;
   final bool isUsbTransport;
@@ -26,34 +18,26 @@ class UsbComPort {
   /// Panel id stored for this port. The `USB_` prefix marks the link type.
   String get panelId => '${StringConstants.usb}$name';
 
-  String get label {
-    final product = productName?.trim() ?? '';
-    if (product.isNotEmpty) return product;
-    final described = description?.trim() ?? '';
-    if (described.isNotEmpty) return described;
-    return name;
-  }
-
   String get subtitle {
     final vid = _hex(vendorId);
     final pid = _hex(productId);
-    return '$name   VID $vid   PID $pid';
+    return 'VID $vid   PID $pid';
   }
 
-  String get descriptorSummary => [
-    'port=$name',
-    'vendorId=${_hex(vendorId)}',
-    'productId=${_hex(productId)}',
-    'manufacturer=${manufacturer ?? 'unavailable'}',
-    'product=${productName ?? 'unavailable'}',
-    'serialNumber=${serialNumber ?? 'unavailable'}',
-    'description=${description ?? 'unavailable'}',
-  ].join(', ');
+  String get identitySummary => '$name   $subtitle';
+
+  static List<UsbComPort> deduplicateByName(Iterable<UsbComPort> ports) {
+    final unique = <String, UsbComPort>{};
+    for (final port in ports) {
+      unique.putIfAbsent(port.name.trim().toLowerCase(), () => port);
+    }
+    return unique.values.toList(growable: false);
+  }
 
   DiscoveredDevice toDiscoveredDevice() {
     return DiscoveredDevice(
       id: panelId,
-      name: label,
+      name: name,
       serviceData: const {},
       manufacturerData: const [],
       rssi: 0,

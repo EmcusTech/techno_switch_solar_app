@@ -38,10 +38,6 @@ class UsbCdcLink {
         listed.add(
           UsbComPort(
             name: name,
-            productName: _optionalString(() => port.productName),
-            manufacturer: _optionalString(() => port.manufacturer),
-            serialNumber: _optionalString(() => port.serialNumber),
-            description: _optionalString(() => port.description),
             vendorId: vendorId,
             productId: _optionalInt(() => port.productId),
             isUsbTransport:
@@ -55,7 +51,7 @@ class UsbCdcLink {
     }
 
     final usb = listed.where((port) => port.isUsbTransport).toList();
-    return usb.isNotEmpty ? usb : listed;
+    return UsbComPort.deduplicateByName(usb.isNotEmpty ? usb : listed);
   }
 
   static UsbComPort? findByName(String name) {
@@ -67,7 +63,7 @@ class UsbCdcLink {
 
   Future<void> open(UsbComPort port) async {
     await close();
-    debugPrint('USB device descriptors: ${port.descriptorSummary}');
+    debugPrint('USB port identity: ${port.identitySummary}');
 
     final serial = SerialPort(port.name);
     if (!serial.openReadWrite()) {
@@ -160,16 +156,6 @@ class UsbCdcLink {
     config.dtr = dtr;
     config.rts = rts;
     port.config = config;
-  }
-
-  static String? _optionalString(String? Function() read) {
-    try {
-      final value = read()?.trim();
-      if (value == null || value.isEmpty) return null;
-      return value;
-    } catch (_) {
-      return null;
-    }
   }
 
   static int? _optionalInt(int? Function() read) {

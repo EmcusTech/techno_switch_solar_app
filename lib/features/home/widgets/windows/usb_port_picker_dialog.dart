@@ -104,7 +104,7 @@ class _UsbPortPickerDialogState extends State<UsbPortPickerDialog> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        port.label,
+                                        port.name,
                                         style:
                                             StyleConstants.textDark14w700Style,
                                       ),
