@@ -116,8 +116,8 @@ class BleLogController extends GetxController {
     await bleManager.startPanelDateTimeApply();
   }
 
-  Future<void> startSystemConfigFetch() async {
-    await bleManager.startSystemConfigFetch();
+  Future<void> startSystemConfigFetch({bool previewOnly = false}) async {
+    await bleManager.startSystemConfigFetch(previewOnly: previewOnly);
   }
 
   Future<void> startSystemConfigApply() async {

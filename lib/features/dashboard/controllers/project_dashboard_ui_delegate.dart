@@ -111,9 +111,16 @@ abstract class ProjectDashboardUiDelegate {
     required Future<void> Function() onDownloadComplete,
   });
 
+  Future<void> runSystemConfigPreview({
+    required Future<void> Function() onPreviewComplete,
+    required Future<void> Function() onPreviewFailed,
+  });
+
   Future<void> runSystemConfigApply({
     Future<void> Function()? onAfterApplySuccess,
   });
+
+  void showSystemConfigDiffPane();
 
   Future<void> runPanelPropertiesDownload({
     required String successMessage,

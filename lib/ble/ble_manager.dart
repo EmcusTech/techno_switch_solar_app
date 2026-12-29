@@ -1641,10 +1641,11 @@ class BleManager extends GetxService {
     return tsBudget - TsFrame.overhead;
   }
 
-  Future<void> startSystemConfigFetch() async {
+  Future<void> startSystemConfigFetch({bool previewOnly = false}) async {
     if (DemoBle.enabled) {
       final infoFrame = buildSystemConfigInfoFrame(previewOnly: true);
       SystemConfigPayloadDebug.printFrame(infoFrame, 'system-config-info');
+      bleProcess.prepareSystemConfigTransfer(previewOnly: previewOnly);
       bleProcess.isSystemConfigFetchDone.value = false;
       bleProcess.isSystemConfigFetchCommandActive.value = true;
       await DemoBle.runSteppedCommand(
@@ -1652,6 +1653,12 @@ class BleManager extends GetxService {
         steps: [StringConstants.downloadingSystemConfig],
         done: bleProcess.isSystemConfigFetchDone,
       );
+      if (previewOnly) {
+        bleProcess.previewSystemConfigBytes =
+            bleProcess.retainedSystemConfigBytes ??
+            SystemConfigPayload.fromBleProcess(bleProcess).toBytes();
+        bleProcess.systemConfigPreviewOnly = false;
+      }
       bleProcess.isSystemConfigFetchCommandActive.value = false;
       return;
     }
@@ -1665,13 +1672,13 @@ class BleManager extends GetxService {
     }
 
     resetProtocolSystemConfigState();
-    bleProcess.prepareSystemConfigTransfer();
+    bleProcess.prepareSystemConfigTransfer(previewOnly: previewOnly);
 
     if (_notifySub == null) {
       throw Exception(StringConstants.bleHandshakeIncomplete);
     }
 
-    await bleProcess.beginSystemConfigDownload();
+    await bleProcess.beginSystemConfigDownload(previewOnly: previewOnly);
   }
 
   Future<void> startSystemConfigApply() async {

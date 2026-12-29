@@ -10,6 +10,7 @@ import 'package:Technoswitch/ble/demo/demo_ble.dart';
 import 'package:Technoswitch/ble/demo/demo_constants.dart';
 import 'package:Technoswitch/features/create_project/widgets/disconnect_device_dialog.dart';
 import 'package:Technoswitch/features/dashboard/controllers/project_dashboard_controller.dart';
+import 'package:Technoswitch/features/dashboard/widgets/windows/windows_system_config_diff_pane.dart';
 import 'package:Technoswitch/features/dashboard/controllers/project_dashboard_ui_delegate.dart';
 import 'package:Technoswitch/features/dashboard/widgets/show_dashboard_peripheral_sheet.dart';
 import 'package:Technoswitch/features/logs/bindings/log_binding.dart';
@@ -1175,6 +1176,28 @@ mixin ProjectDashboardUiDelegateMixin<T extends StatefulWidget> on State<T>
         dashboardController.systemConfigCrcMismatch.value = false;
       },
       showDownloadSuccess: showDownloadSuccessDialog,
+    );
+  }
+
+  @override
+  Future<void> runSystemConfigPreview({
+    required Future<void> Function() onPreviewComplete,
+    required Future<void> Function() onPreviewFailed,
+  }) {
+    return runSystemConfigPreviewFlow(
+      context: uiContext,
+      isMounted: () => mounted,
+      bleProcess: dashboardController.bleManager.bleProcess,
+      bleController: dashboardController.bleController,
+      onPreviewComplete: onPreviewComplete,
+      onPreviewFailed: onPreviewFailed,
+    );
+  }
+
+  @override
+  void showSystemConfigDiffPane() {
+    dashboardController.showWindowsDetail(
+      WindowsSystemConfigDiffPane(controller: dashboardController),
     );
   }
 

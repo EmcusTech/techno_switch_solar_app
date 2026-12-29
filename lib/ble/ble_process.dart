@@ -111,6 +111,8 @@ class BleProcess {
   Uint8List systemConfigAssembly = Uint8List(0);
   List<Uint8List> systemConfigPushChunks = <Uint8List>[];
   bool systemConfigApplyEndSent = false;
+  bool systemConfigPreviewOnly = false;
+  Uint8List? previewSystemConfigBytes;
   SystemConfigDef? retainedSystemConfig;
 
   /// Exact packed image last saved or downloaded. Partial transfers splice
@@ -2542,6 +2544,7 @@ class BleProcess {
     _cancelNewEventLogPacketTimeout();
     newEventLogPhase = NewEventLogPhase.idle;
     _newEventLogFetchOutstanding = false;
+    _newEventLogPacketRetries = 0;
     _liveEventStartTimer?.cancel();
     cancelRxTimeout();
     bleManager.currentOperationMode = BleOperationMode.liveEventsRetrieval;
@@ -2845,8 +2848,10 @@ class BleProcess {
     }
   }
 
-  void prepareSystemConfigTransfer() {
+  void prepareSystemConfigTransfer({bool previewOnly = false}) {
     resetProcessSounderSetupState();
+    systemConfigPreviewOnly = previewOnly;
+    if (previewOnly) previewSystemConfigBytes = null;
     checkForZoneSetupFetchRes = 0;
     checkForZoneSetupApplyRes = 0;
     checkForInputSetupApplyRes = 0;
@@ -2971,7 +2976,11 @@ class BleProcess {
         return;
       }
       final config = SystemConfigDef.fromBytes(systemConfigAssembly);
-      SystemConfigPayload.applyToBleProcess(config, this);
+      if (systemConfigPreviewOnly) {
+        previewSystemConfigBytes = Uint8List.fromList(systemConfigAssembly);
+      } else {
+        SystemConfigPayload.applyToBleProcess(config, this);
+      }
     } catch (_) {
       _failSystemConfigTransfer(StringConstants.systemConfigSizeMismatch);
       return;
@@ -2984,7 +2993,10 @@ class BleProcess {
     bleManager.otaProcessState = OtaProcessState.notInUse;
     processDesc.value = StringConstants.systemConfigFetchCompleted;
     isSystemConfigFetchDone.value = true;
-    _rememberSystemConfigImage(systemConfigAssembly);
+    if (!systemConfigPreviewOnly) {
+      _rememberSystemConfigImage(systemConfigAssembly);
+    }
+    systemConfigPreviewOnly = false;
   }
 
   Future<void> _onSystemConfigApplyAck() async {
@@ -4851,10 +4863,12 @@ class BleProcess {
     }
   }
 
-  Future<void> beginSystemConfigDownload() async {
+  Future<void> beginSystemConfigDownload({bool previewOnly = false}) async {
     _bulkTransferKind = BleConstants.command.transferSystemConfigDownload;
     _newEventLogTimer?.cancel();
-    prepareSystemConfigTransfer();
+    _cancelNewEventLogPacketTimeout();
+    _newEventLogPacketRetries = 0;
+    prepareSystemConfigTransfer(previewOnly: previewOnly);
     isSystemConfigFetchCommandActive.value = true;
     isSystemConfigFetchDone.value = false;
     processDesc.value = StringConstants.downloadingSystemConfig;
@@ -4945,11 +4959,13 @@ class BleProcess {
     }
     systemConfigExpectedChunkSize = size;
     _newEventLogFetchOutstanding = true;
+    _newEventLogPacketRetries = 0;
     newEventLogPhase = NewEventLogPhase.waitFetch;
     processDesc.value =
         '${StringConstants.downloadingSystemConfig} '
         '$systemConfigSequence/$systemConfigChunkCount';
     _armNewEventLogTimeout();
+    _armNewEventLogPacketTimeout();
     await bleManager.newEventLogFetchCmd(
       sequence: systemConfigSequence,
       logCount: size,
@@ -4963,6 +4979,8 @@ class BleProcess {
     final parsed = TsFrame.parse(rx.payload);
     if (!parsed.isValid) return;
     _newEventLogFetchOutstanding = false;
+    _cancelNewEventLogPacketTimeout();
+    _newEventLogPacketRetries = 0;
     InputSetupPayloadDebug.logBleFrame(
       'RECEIVE',
       'system-config-download seq=$systemConfigSequence '
@@ -5220,7 +5238,9 @@ class BleProcess {
 
   void _armNewEventLogTimeout({Duration timeout = const Duration(minutes: 2)}) {
     _newEventLogTimer?.cancel();
-    if (_bulkTransferKind != BleConstants.command.transferEventLog) {
+    if (_bulkTransferKind != BleConstants.command.transferEventLog &&
+        _bulkTransferKind !=
+            BleConstants.command.transferSystemConfigDownload) {
       _cancelNewEventLogPacketTimeout();
     }
     _newEventLogTimer = Timer(timeout, () {
@@ -5246,10 +5266,55 @@ class BleProcess {
 
   void _armNewEventLogPacketTimeout() {
     _cancelNewEventLogPacketTimeout();
-    if (_bulkTransferKind != BleConstants.command.transferEventLog) return;
-    _newEventLogPacketTimer = Timer(_eventLogFetchPacketTimeout, () {
-      unawaited(_retryNewEventLogFetchPacket());
-    });
+    if (_bulkTransferKind == BleConstants.command.transferEventLog) {
+      _newEventLogPacketTimer = Timer(_eventLogFetchPacketTimeout, () {
+        unawaited(_retryNewEventLogFetchPacket());
+      });
+      return;
+    }
+    if (_bulkTransferKind ==
+        BleConstants.command.transferSystemConfigDownload) {
+      _newEventLogPacketTimer = Timer(_eventLogFetchPacketTimeout, () {
+        unawaited(_retrySystemConfigDownloadPacket());
+      });
+    }
+  }
+
+  Future<void> _retrySystemConfigDownloadPacket() async {
+    if (!_newEventLogFetchOutstanding) return;
+    if (newEventLogPhase != NewEventLogPhase.waitFetch) return;
+    if (_bulkTransferKind !=
+        BleConstants.command.transferSystemConfigDownload) {
+      return;
+    }
+    if (_newEventLogPacketRetries >= _maxEventLogFetchPacketRetries) {
+      debugPrint(
+        'TX/RX: TIMEOUT: system-config-download '
+        'seq=$systemConfigSequence asked=$systemConfigExpectedChunkSize '
+        'retries=$_newEventLogPacketRetries',
+      );
+      _failSystemConfigTransfer(StringConstants.deviceNotResponding);
+      return;
+    }
+
+    _newEventLogPacketRetries += 1;
+    debugPrint(
+      'TX/RX: RETRY: system-config-download '
+      'seq=$systemConfigSequence asked=$systemConfigExpectedChunkSize '
+      'retry=$_newEventLogPacketRetries',
+    );
+    _armNewEventLogTimeout();
+    _armNewEventLogPacketTimeout();
+    try {
+      await bleManager.newEventLogFetchCmd(
+        sequence: systemConfigSequence,
+        logCount: systemConfigExpectedChunkSize,
+        label: 'system-config-download retry=$_newEventLogPacketRetries',
+        kind: BleConstants.command.transferSystemConfigDownload,
+      );
+    } catch (error) {
+      _failSystemConfigTransfer(error.toString());
+    }
   }
 
   Future<void> _retryNewEventLogFetchPacket() async {

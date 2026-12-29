@@ -11,8 +11,10 @@ import 'package:Technoswitch/ble/controller/ble_log_controller.dart';
 import 'package:Technoswitch/features/dashboard/controllers/project_dashboard_ui_delegate.dart';
 import 'package:Technoswitch/features/dashboard/models/project_dashboard_args.dart';
 import 'package:Technoswitch/config/ble/system_config_crc_store.dart';
+import 'package:Technoswitch/config/ble/system_config_payload.dart';
 import 'package:Technoswitch/utils/panel_config/panel_config_bulk_sync.dart';
 import 'package:Technoswitch/utils/panel_config/panel_config_cache_sync.dart';
+import 'package:Technoswitch/utils/panel_config/system_config_diff.dart';
 import 'package:Technoswitch/utils/constants/ble/ble_name_utils.dart';
 import 'package:Technoswitch/utils/constants/ble/ble_msd_utils.dart';
 import 'package:Technoswitch/utils/constants/ble/bluetooth_service.dart';
@@ -82,6 +84,9 @@ class ProjectDashboardController extends GetxController {
       ValueNotifier(null);
   final ValueNotifier<bool> configLogWorking = ValueNotifier(false);
   final ValueNotifier<bool> systemConfigCrcMismatch = ValueNotifier(false);
+  final ValueNotifier<SystemConfigDiffResult?> systemConfigDiff = ValueNotifier(
+    null,
+  );
   final ValueNotifier<int> logHistoryRefreshTrigger = ValueNotifier(0);
   final ValueNotifier<WindowsDashboardDetail?> windowsDetail = ValueNotifier(
     null,
@@ -205,6 +210,7 @@ class ProjectDashboardController extends GetxController {
     configLogCompareResult.dispose();
     configLogWorking.dispose();
     systemConfigCrcMismatch.dispose();
+    systemConfigDiff.dispose();
     navigatingToDeviceConnecting.dispose();
     relayRefreshTrigger.dispose();
     inputRefreshTrigger.dispose();
@@ -516,6 +522,86 @@ class ProjectDashboardController extends GetxController {
     await ui.runSystemConfigDownload(
       onDownloadComplete: saveAllPeripheralCachesFromBle,
     );
+  }
+
+  Future<void> onSystemConfigMismatchTap() async {
+    final ui = _ui;
+    if (ui == null ||
+        !ui.isMounted ||
+        systemConfigDiff.value?.isLoading == true) {
+      return;
+    }
+
+    systemConfigDiff.value = const SystemConfigDiffResult.loading();
+    ui.showSystemConfigDiffPane();
+    try {
+      final localImage =
+          await SystemConfigCrcStore.loadImage(
+            primaryDeviceId: selectedDevice.id,
+            bleName: panelName,
+            panelVersionNo: panelVersionNo,
+          ) ??
+          SystemConfigPayload.fromBleProcess(bleManager.bleProcess).toBytes();
+      await ui.runSystemConfigPreview(
+        onPreviewComplete: () async {
+          final panelImage = bleManager.bleProcess.previewSystemConfigBytes;
+          if (panelImage == null) {
+            systemConfigDiff.value = const SystemConfigDiffResult.error(
+              'The panel configuration download completed without configuration data.',
+            );
+            return;
+          }
+          try {
+            systemConfigDiff.value = SystemConfigDiffResult.ready(
+              SystemConfigDiff.compare(
+                SystemConfigDiff.parseImage(localImage),
+                SystemConfigDiff.parseImage(panelImage),
+              ),
+            );
+          } catch (error) {
+            systemConfigDiff.value = SystemConfigDiffResult.error(
+              'Could not compare configurations: $error',
+            );
+          }
+        },
+        onPreviewFailed: () async {
+          final message = bleManager.bleProcess.processDesc.value;
+          systemConfigDiff.value = SystemConfigDiffResult.error(
+            message.isEmpty
+                ? 'The panel configuration download did not complete.'
+                : 'Could not download panel configuration: $message',
+          );
+        },
+      );
+    } catch (error) {
+      systemConfigDiff.value = SystemConfigDiffResult.error(
+        'Could not load configuration differences: $error',
+      );
+    }
+  }
+
+  void closeSystemConfigDiff() {
+    systemConfigDiff.value = null;
+    clearWindowsDetail();
+  }
+
+  void uploadLocalConfigFromDiff() {
+    guardBootloaderOr(() {
+      _ui?.runSystemConfigApply(
+        onAfterApplySuccess: () async => closeSystemConfigDiff(),
+      );
+    });
+  }
+
+  void downloadPanelConfigFromDiff() {
+    guardBootloaderOr(() {
+      _ui?.runSystemConfigDownload(
+        onDownloadComplete: () async {
+          await saveAllPeripheralCachesFromBle();
+          closeSystemConfigDiff();
+        },
+      );
+    });
   }
 
   Future<void> saveAllPeripheralCachesFromBle() async {

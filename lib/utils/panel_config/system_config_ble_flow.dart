@@ -6,7 +6,26 @@ import 'package:Technoswitch/ble/controller/ble_log_controller.dart';
 import 'package:Technoswitch/utils/constants/string_constants.dart';
 import 'package:Technoswitch/utils/panel_config/panel_config_feedback_dialogs.dart';
 
-enum SystemConfigBleFlowMode { download, apply }
+enum SystemConfigBleFlowMode { download, preview, apply }
+
+Future<void> runSystemConfigPreviewFlow({
+  required BuildContext context,
+  required bool Function() isMounted,
+  required BleProcess bleProcess,
+  required BleLogController bleController,
+  required Future<void> Function() onPreviewComplete,
+  required Future<void> Function() onPreviewFailed,
+}) {
+  return _runSystemConfigBleFlow(
+    context: context,
+    isMounted: isMounted,
+    bleProcess: bleProcess,
+    bleController: bleController,
+    mode: SystemConfigBleFlowMode.preview,
+    onDownloadComplete: onPreviewComplete,
+    onFailure: onPreviewFailed,
+  );
+}
 
 Future<void> runSystemConfigDownloadFlow({
   required BuildContext context,
@@ -56,13 +75,23 @@ Future<void> _runSystemConfigBleFlow({
   void Function(String message)? showDownloadSuccess,
   Future<void> Function()? onApplyComplete,
   void Function(String message)? showApplySuccess,
+  Future<void> Function()? onFailure,
 }) async {
   bleProcess.maxOtherPacketsRetriesReached.value = false;
 
-  if (mode == SystemConfigBleFlowMode.download) {
+  if (mode != SystemConfigBleFlowMode.apply) {
     bleProcess.isSystemConfigFetchDone.value = false;
     bleProcess.isSystemConfigFetchCommandActive.value = true;
-    unawaited(bleController.startSystemConfigFetch());
+    unawaited(
+      bleController
+          .startSystemConfigFetch(
+            previewOnly: mode == SystemConfigBleFlowMode.preview,
+          )
+          .catchError((Object error) {
+            bleProcess.processDesc.value = error.toString();
+            bleProcess.maxOtherPacketsRetriesReached.value = true;
+          }),
+    );
   } else {
     bleProcess.isSystemConfigApplyDone.value = false;
     bleProcess.isSystemConfigApplyCommandActive.value = true;
@@ -81,9 +110,9 @@ Future<void> _runSystemConfigBleFlow({
           Navigator.of(dialogContext, rootNavigator: true).pop();
           if (!isMounted()) return;
 
-          if (mode == SystemConfigBleFlowMode.download) {
+          if (mode != SystemConfigBleFlowMode.apply) {
             await onDownloadComplete?.call();
-            if (isMounted()) {
+            if (mode == SystemConfigBleFlowMode.download && isMounted()) {
               showDownloadSuccess?.call(StringConstants.configuration);
             }
           } else {
@@ -100,6 +129,8 @@ Future<void> _runSystemConfigBleFlow({
             isHostMounted: isMounted,
             bleProcess: bleProcess,
           );
+          final failure = onFailure;
+          if (failure != null) unawaited(failure());
         },
       );
     },
@@ -150,7 +181,7 @@ class _SystemConfigBleProgressDialogState
   }
 
   void _onFetchDone() {
-    if (_finished || widget.mode != SystemConfigBleFlowMode.download) return;
+    if (_finished || widget.mode == SystemConfigBleFlowMode.apply) return;
     if (!widget.bleProcess.isSystemConfigFetchDone.value) return;
     _finishSucceeded();
   }
@@ -165,7 +196,8 @@ class _SystemConfigBleProgressDialogState
     if (!mounted || _finished) return;
     if (!widget.bleProcess.maxOtherPacketsRetriesReached.value) return;
     final String message = widget.bleProcess.processDesc.value;
-    if (message == StringConstants.ctrlAccessDenied ||
+    if (widget.mode == SystemConfigBleFlowMode.preview ||
+        message == StringConstants.ctrlAccessDenied ||
         isOtherLinkTransferMessage(message)) {
       _finished = true;
       widget.onFailed();
@@ -182,7 +214,7 @@ class _SystemConfigBleProgressDialogState
 
   String _statusText(String processDesc) {
     if (processDesc.isNotEmpty) return processDesc;
-    return widget.mode == SystemConfigBleFlowMode.download
+    return widget.mode != SystemConfigBleFlowMode.apply
         ? StringConstants.downloadingSystemConfig
         : StringConstants.applyingSystemConfig;
   }

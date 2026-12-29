@@ -131,12 +131,19 @@ class _WindowsDashboardAppBarState extends State<WindowsDashboardAppBar>
                     if (!mismatch) return const SizedBox.shrink();
                     return Padding(
                       padding: const EdgeInsets.only(right: 24),
-                      child: Text(
-                        StringConstants.panelConfigMismatch,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: StyleConstants.black14w400Style.copyWith(
-                          color: ColorConstants.primary,
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: InkWell(
+                          onTap: widget.controller.onSystemConfigMismatchTap,
+                          child: Text(
+                            StringConstants.panelConfigMismatch,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: StyleConstants.black14w400Style.copyWith(
+                              color: ColorConstants.primary,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
                         ),
                       ),
                     );
