@@ -40,6 +40,16 @@ class UsbComPort {
     return '$name   VID $vid   PID $pid';
   }
 
+  String get descriptorSummary => [
+    'port=$name',
+    'vendorId=${_hex(vendorId)}',
+    'productId=${_hex(productId)}',
+    'manufacturer=${manufacturer ?? 'unavailable'}',
+    'product=${productName ?? 'unavailable'}',
+    'serialNumber=${serialNumber ?? 'unavailable'}',
+    'description=${description ?? 'unavailable'}',
+  ].join(', ');
+
   DiscoveredDevice toDiscoveredDevice() {
     return DiscoveredDevice(
       id: panelId,

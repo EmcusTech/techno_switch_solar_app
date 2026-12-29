@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_libserialport/flutter_libserialport.dart';
 import 'package:Technoswitch/ble/ts_frame.dart';
 import 'package:Technoswitch/usb/usb_com_port.dart';
@@ -67,6 +67,7 @@ class UsbCdcLink {
 
   Future<void> open(UsbComPort port) async {
     await close();
+    debugPrint('USB device descriptors: ${port.descriptorSummary}');
 
     final serial = SerialPort(port.name);
     if (!serial.openReadWrite()) {

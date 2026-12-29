@@ -133,6 +133,8 @@ class EventLogTexts {
     0x402B: 'GAS HOLD SHORT CKT',
     0x402C: 'BATTERY VOLT CRITICAL',
     0x402D: 'AUX 24V FAULT',
+    0x402E: 'EXTERNAL FAULT',
+    0x402F: 'EXTERNAL SUPPLY FAULT',
 
     //Extout/Gas Events
     0x5000: 'ZONE IN EVACUATION',
