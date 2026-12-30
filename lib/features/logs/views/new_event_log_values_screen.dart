@@ -903,17 +903,25 @@ class _LiveEventLogsDialogState extends State<LiveEventLogsDialog> {
   int _classFilter = 0;
   final Set<int> _componentFilters = <int>{};
 
-  static const List<({String label, String icon})> _components =
-      <({String label, String icon})>[
-        (label: 'Relay(1/2)', icon: AssetConstants.peripheralRelayIcon),
-        (label: 'Input(2/2)', icon: AssetConstants.peripheralInputIcon),
-        (label: 'Zones(3/3)', icon: AssetConstants.peripheralZonesIcon),
-        (label: 'Sounder(3/3)', icon: AssetConstants.peripheralSounderIcon),
-        (label: 'Prog/Hold(2/2)', icon: AssetConstants.peripheralProgHoldIcon),
-        (label: 'Aux(2/2)', icon: AssetConstants.peripheralAuxIcon),
-        (label: 'L-Bus(2/2)', icon: AssetConstants.peripheralLBusIcon),
-        (label: 'Ext Out(1/1)', icon: AssetConstants.peripheralExtOutIcon),
-      ];
+  static const List<({String label, String icon, double iconSize})>
+  _components = <({String label, String icon, double iconSize})>[
+    (label: 'Relay', icon: AssetConstants.peripheralRelayIcon, iconSize: 34),
+    (label: 'Input', icon: AssetConstants.peripheralInputIcon, iconSize: 28),
+    (label: 'Zones', icon: AssetConstants.peripheralZonesIcon, iconSize: 22),
+    (
+      label: 'Sounder',
+      icon: AssetConstants.peripheralSounderIcon,
+      iconSize: 22,
+    ),
+    (
+      label: 'Prog/Hold',
+      icon: AssetConstants.peripheralProgHoldIcon,
+      iconSize: 24,
+    ),
+    (label: 'Aux', icon: AssetConstants.peripheralAuxIcon, iconSize: 32),
+    (label: 'L-Bus', icon: AssetConstants.peripheralLBusIcon, iconSize: 22),
+    (label: 'Ext Out', icon: AssetConstants.peripheralExtOutIcon, iconSize: 32),
+  ];
 
   static const List<Set<int>> _componentEventIds = <Set<int>>[
     <int>{0x2010, 0x2011},
@@ -1256,9 +1264,8 @@ class _LiveEventLogsDialogState extends State<LiveEventLogsDialog> {
 
   Widget _componentTile(int index) {
     final bool selected = _componentFilters.contains(index);
-    final ({String label, String icon}) item = _components[index];
-    final Color foreground =
-        selected ? ColorConstants.white : ColorConstants.primary;
+    final ({String label, String icon, double iconSize}) item =
+        _components[index];
     return Column(
       children: [
         Expanded(
@@ -1274,7 +1281,7 @@ class _LiveEventLogsDialogState extends State<LiveEventLogsDialog> {
               decoration: BoxDecoration(
                 color:
                     selected
-                        ? ColorConstants.primary
+                        ? ColorConstants.primary.withValues(alpha: 0.1)
                         : ColorConstants.backgroundSubtle,
                 border: Border.all(
                   color:
@@ -1288,7 +1295,12 @@ class _LiveEventLogsDialogState extends State<LiveEventLogsDialog> {
               child: Center(
                 child: SvgPicture.asset(
                   item.icon,
-                  colorFilter: ColorFilter.mode(foreground, BlendMode.srcIn),
+                  colorFilter: const ColorFilter.mode(
+                    ColorConstants.primary,
+                    BlendMode.srcIn,
+                  ),
+                  height: item.iconSize.r,
+                  width: item.iconSize.r,
                 ),
               ),
             ),
@@ -1300,7 +1312,9 @@ class _LiveEventLogsDialogState extends State<LiveEventLogsDialog> {
           textAlign: TextAlign.center,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: StyleConstants.textSecondary10w500Style,
+          style: StyleConstants.textSecondary10w500Style.copyWith(
+            fontSize: 12.r,
+          ),
         ),
       ],
     );
