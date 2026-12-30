@@ -142,6 +142,14 @@ Future<void> showPanelAccessPasswordPopup({
     barrierDismissible: false,
     builder: (dialogContext) {
       return Dialog(
+        constraints:
+            isAdcSetup && mode == 'bottomsheet_download'
+                ? const BoxConstraints(
+                  minWidth: PanelConfigDialogFrame.width,
+                  maxWidth: PanelConfigDialogFrame.width,
+                  minHeight: PanelConfigDialogFrame.height,
+                )
+                : null,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         child: Container(
           padding: const EdgeInsets.all(24),
@@ -219,7 +227,9 @@ Future<void> showPanelAccessPasswordPopup({
                     bleProcess.setSessionAccessCode(bleProcess.accessKey.value);
                     WidgetsBinding.instance.addPostFrameCallback((_) async {
                       if (!isMounted()) return;
-                      await Future.delayed(const Duration(seconds: 1));
+                      if (!(isAdcSetup && mode == 'bottomsheet_download')) {
+                        await Future.delayed(const Duration(seconds: 1));
+                      }
                       if (!isMounted()) return;
 
                       Future<void> afterAccessDialogPopped() async {

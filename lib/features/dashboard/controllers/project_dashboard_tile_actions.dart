@@ -448,6 +448,7 @@ abstract final class ProjectDashboardTileActions {
                 c.bleController.startAdcSetupFetch();
               },
               mode: 'bottomsheet_download',
+              isAdcSetup: true,
               onDownloadComplete: c.saveModuleCacheAndNotifyRefresh,
               downloadSuccessMessage:
                   StringConstants

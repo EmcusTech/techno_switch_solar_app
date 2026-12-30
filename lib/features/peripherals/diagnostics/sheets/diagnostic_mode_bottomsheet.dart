@@ -97,7 +97,6 @@ class DiagnosticInfoBottomSheet extends StatefulWidget {
 }
 
 class _DiagnosticInfoBottomSheetState extends State<DiagnosticInfoBottomSheet> {
-  static const Color _headerRed = ColorConstants.primary;
   final ScrollController scrollController = ScrollController();
   late final DiagnosticInfoController controller;
 
@@ -246,18 +245,13 @@ class _DiagnosticInfoBottomSheetState extends State<DiagnosticInfoBottomSheet> {
                           valueListenable: process.isAdcSetupFetchCommandActive,
                           builder: (context, isFetchActive, _) {
                             return SizedBox(
-                              height: 44,
+                              height: 48,
                               width: double.infinity,
-                              child: OutlinedButton(
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: ColorConstants.white,
-                                  backgroundColor: _headerRed,
-                                  side: const BorderSide(color: _headerRed),
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: ColorConstants.primary,
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(22),
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 16,
+                                    borderRadius: BorderRadius.circular(8),
                                   ),
                                 ),
                                 onPressed:
