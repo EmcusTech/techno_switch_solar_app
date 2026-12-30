@@ -868,6 +868,8 @@ class BleManager extends GetxService {
   }
 
   Future<void> startSessionAccessCodeValidation() async {
+    bleProcess.receivedSystemConfigCrc.value = null;
+    bleProcess.receivedPanelId.value = '';
     if (DemoBle.enabled) {
       await Future.delayed(DemoBle.stepDelay);
       final code = accessKey.value.trim();

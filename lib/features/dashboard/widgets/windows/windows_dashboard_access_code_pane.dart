@@ -24,7 +24,7 @@ class WindowsDashboardAccessCodePane extends StatelessWidget {
       }
       await PanelConfigCacheSync.restoreAllFromCacheToBle(
         controller.ble,
-        controller.selectedDevice.id,
+        controller.configCacheDeviceId,
         controller.panelRefreshNotifiers,
       );
       if (!context.mounted) return;

@@ -1425,7 +1425,7 @@ mixin ProjectDashboardUiDelegateMixin<T extends StatefulWidget> on State<T>
     _presentPeripheralSheet(
       builder:
           (_) => ConfigLogBottomSheet(
-            deviceId: dashboardController.selectedDevice.id,
+            deviceId: dashboardController.configCacheDeviceId,
             compareResult: dashboardController.configLogCompareResult,
             isWorking: dashboardController.configLogWorking,
             onDownloadAndCompare:
@@ -1519,7 +1519,7 @@ mixin ProjectDashboardUiDelegateMixin<T extends StatefulWidget> on State<T>
                     dashboardController.configLogCompareResult.value =
                         await PanelConfigBulkSync.buildConfigCompareResultFromCache(
                           dashboardController.bleManager,
-                          dashboardController.selectedDevice.id,
+                          dashboardController.configCacheDeviceId,
                         );
                     if (!mounted) return;
                     showApplySuccessDialog(
@@ -1568,7 +1568,7 @@ mixin ProjectDashboardUiDelegateMixin<T extends StatefulWidget> on State<T>
     _presentPeripheralSheet(
       builder:
           (_) => LBusBottomSheet(
-            deviceId: dashboardController.selectedDevice.id,
+            deviceId: dashboardController.configCacheDeviceId,
             onDownload: onDownload,
             onApply: onApply,
             refreshTrigger: refreshTrigger,
@@ -1585,7 +1585,7 @@ mixin ProjectDashboardUiDelegateMixin<T extends StatefulWidget> on State<T>
     _presentPeripheralSheet(
       builder:
           (_) => SounderModeBottomSheet(
-            deviceId: dashboardController.selectedDevice.id,
+            deviceId: dashboardController.configCacheDeviceId,
             onDownload: onDownload,
             onApply: onApply,
             refreshTrigger: refreshTrigger,
@@ -1600,7 +1600,7 @@ mixin ProjectDashboardUiDelegateMixin<T extends StatefulWidget> on State<T>
     _presentPeripheralSheet(
       builder:
           (_) => SounderAdvancedBottomSheet(
-            deviceId: dashboardController.selectedDevice.id,
+            deviceId: dashboardController.configCacheDeviceId,
             refreshTrigger: refreshTrigger,
           ),
     );
@@ -1615,7 +1615,7 @@ mixin ProjectDashboardUiDelegateMixin<T extends StatefulWidget> on State<T>
     _presentPeripheralSheet(
       builder:
           (_) => ServiceDueBottomSheet(
-            deviceId: dashboardController.selectedDevice.id,
+            deviceId: dashboardController.configCacheDeviceId,
             onDownload: onDownload,
             onApply: onApply,
             refreshTrigger: refreshTrigger,
@@ -1632,7 +1632,7 @@ mixin ProjectDashboardUiDelegateMixin<T extends StatefulWidget> on State<T>
     _presentPeripheralSheet(
       builder:
           (_) => AccessCodesBottomSheet(
-            deviceId: dashboardController.selectedDevice.id,
+            deviceId: dashboardController.configCacheDeviceId,
             onDownload: onDownload,
             onApply: onApply,
             refreshTrigger: refreshTrigger,
@@ -1648,7 +1648,7 @@ mixin ProjectDashboardUiDelegateMixin<T extends StatefulWidget> on State<T>
     _presentPeripheralSheet(
       builder:
           (_) => PanelDateTimeBottomSheet(
-            deviceId: dashboardController.selectedDevice.id,
+            deviceId: dashboardController.configCacheDeviceId,
             onApply: onApply,
             refreshTrigger: refreshTrigger,
           ),
@@ -1664,7 +1664,7 @@ mixin ProjectDashboardUiDelegateMixin<T extends StatefulWidget> on State<T>
     _presentPeripheralSheet(
       builder:
           (_) => PanelInfoBottomSheet(
-            deviceId: dashboardController.selectedDevice.id,
+            deviceId: dashboardController.configCacheDeviceId,
             onDownload: onDownload,
             onApply: onApply,
             refreshTrigger: refreshTrigger,
@@ -1681,7 +1681,7 @@ mixin ProjectDashboardUiDelegateMixin<T extends StatefulWidget> on State<T>
     _presentPeripheralSheet(
       builder:
           (_) => GeneralModuleBottomSheet(
-            deviceId: dashboardController.selectedDevice.id,
+            deviceId: dashboardController.configCacheDeviceId,
             onDownload: onDownload,
             onApply: onApply,
             refreshTrigger: refreshTrigger,
@@ -1697,7 +1697,7 @@ mixin ProjectDashboardUiDelegateMixin<T extends StatefulWidget> on State<T>
     _presentPeripheralSheet(
       builder:
           (_) => DiagnosticInfoBottomSheet(
-            deviceId: dashboardController.selectedDevice.id,
+            deviceId: dashboardController.configCacheDeviceId,
             onDownload: onDownload,
             onStop: onStop,
           ),
@@ -1714,7 +1714,7 @@ mixin ProjectDashboardUiDelegateMixin<T extends StatefulWidget> on State<T>
     _presentPeripheralSheet(
       builder:
           (_) => ModuleInfoBottomSheet(
-            deviceId: dashboardController.selectedDevice.id,
+            deviceId: dashboardController.configCacheDeviceId,
             onDownload: onDownload,
           ),
     );
@@ -1729,7 +1729,7 @@ mixin ProjectDashboardUiDelegateMixin<T extends StatefulWidget> on State<T>
     _presentPeripheralSheet(
       builder:
           (_) => ExtOutBottomSheet(
-            deviceId: dashboardController.selectedDevice.id,
+            deviceId: dashboardController.configCacheDeviceId,
             onDownload: onDownload,
             onApply: onApply,
             refreshTrigger: refreshTrigger,
@@ -1746,7 +1746,7 @@ mixin ProjectDashboardUiDelegateMixin<T extends StatefulWidget> on State<T>
     _presentPeripheralSheet(
       builder:
           (_) => InputModeBottomSheet(
-            deviceId: dashboardController.selectedDevice.id,
+            deviceId: dashboardController.configCacheDeviceId,
             onDownload: onDownload,
             onApply: onApply,
             refreshTrigger: refreshTrigger,
@@ -1763,7 +1763,7 @@ mixin ProjectDashboardUiDelegateMixin<T extends StatefulWidget> on State<T>
     _presentPeripheralSheet(
       builder:
           (_) => RelayModeBottomSheet(
-            deviceId: dashboardController.selectedDevice.id,
+            deviceId: dashboardController.configCacheDeviceId,
             onDownload: onDownload,
             onApply: onApply,
             refreshTrigger: refreshTrigger,
@@ -1780,7 +1780,7 @@ mixin ProjectDashboardUiDelegateMixin<T extends StatefulWidget> on State<T>
     _presentPeripheralSheet(
       builder:
           (_) => ZoneBottomSheet(
-            deviceId: dashboardController.selectedDevice.id,
+            deviceId: dashboardController.configCacheDeviceId,
             onDownload: onDownload,
             onApply: onApply,
             refreshTrigger: refreshTrigger,
@@ -1797,7 +1797,7 @@ mixin ProjectDashboardUiDelegateMixin<T extends StatefulWidget> on State<T>
     _presentPeripheralSheet(
       builder:
           (_) => WalkTestZoneBottomSheet(
-            deviceId: dashboardController.selectedDevice.id,
+            deviceId: dashboardController.configCacheDeviceId,
             onDownload: onDownload,
             onApply: onApply,
             refreshTrigger: refreshTrigger,
@@ -1815,7 +1815,7 @@ mixin ProjectDashboardUiDelegateMixin<T extends StatefulWidget> on State<T>
     _presentPeripheralSheet(
       builder:
           (_) => TestModeBottomSheet(
-            deviceId: dashboardController.selectedDevice.id,
+            deviceId: dashboardController.configCacheDeviceId,
             onDownload: onDownload,
             onApply: onApply,
             relayRefreshTrigger: relayRefreshTrigger,
@@ -1833,7 +1833,7 @@ mixin ProjectDashboardUiDelegateMixin<T extends StatefulWidget> on State<T>
     _presentPeripheralSheet(
       builder:
           (_) => RadioModeBottomSheet(
-            deviceId: dashboardController.selectedDevice.id,
+            deviceId: dashboardController.configCacheDeviceId,
             onDownload: onDownload,
             onApply: onApply,
             refreshTrigger: refreshTrigger,

@@ -22,6 +22,7 @@ abstract final class SystemConfigCrcStore {
   static Future<void> save({
     required int crc,
     required String primaryDeviceId,
+    String? canonicalPanelId,
     String? bleName,
     String? panelVersionNo,
     Uint8List? image,
@@ -29,6 +30,7 @@ abstract final class SystemConfigCrcStore {
     final value = crc & 0xFFFF;
     final ids = PeripheralSetupCacheResolver.cacheDeviceIdCandidates(
       primaryDeviceId: primaryDeviceId,
+      canonicalPanelId: canonicalPanelId,
       bleName: bleName,
       panelVersionNo: panelVersionNo,
     );
@@ -45,11 +47,13 @@ abstract final class SystemConfigCrcStore {
 
   static Future<Uint8List?> loadImage({
     required String primaryDeviceId,
+    String? canonicalPanelId,
     String? bleName,
     String? panelVersionNo,
   }) async {
     final ids = PeripheralSetupCacheResolver.cacheDeviceIdCandidates(
       primaryDeviceId: primaryDeviceId,
+      canonicalPanelId: canonicalPanelId,
       bleName: bleName,
       panelVersionNo: panelVersionNo,
     );
@@ -64,11 +68,13 @@ abstract final class SystemConfigCrcStore {
 
   static Future<int?> load({
     required String primaryDeviceId,
+    String? canonicalPanelId,
     String? bleName,
     String? panelVersionNo,
   }) {
     final ids = PeripheralSetupCacheResolver.cacheDeviceIdCandidates(
       primaryDeviceId: primaryDeviceId,
+      canonicalPanelId: canonicalPanelId,
       bleName: bleName,
       panelVersionNo: panelVersionNo,
     );
@@ -81,34 +87,38 @@ abstract final class SystemConfigCrcStore {
 
   static Future<SystemConfigCrcResult> check({
     required List<int> manufacturerData,
+    int? moduleIdCrc,
     required String primaryDeviceId,
+    String? canonicalPanelId,
     String? bleName,
     String? panelVersionNo,
   }) async {
-    final advertised = BleMsdUtils.advertisedConfigCrc(manufacturerData);
-    if (advertised == null) {
+    final remoteCrc =
+        moduleIdCrc ?? BleMsdUtils.advertisedConfigCrc(manufacturerData);
+    if (remoteCrc == null) {
       return const SystemConfigCrcResult(
         check: SystemConfigCrcCheck.noAdvertisedCrc,
       );
     }
     final stored = await load(
       primaryDeviceId: primaryDeviceId,
+      canonicalPanelId: canonicalPanelId,
       bleName: bleName,
       panelVersionNo: panelVersionNo,
     );
     if (stored == null) {
       return SystemConfigCrcResult(
         check: SystemConfigCrcCheck.missingLocal,
-        advertised: advertised,
+        advertised: remoteCrc,
       );
     }
     final storedCrc = stored & 0xFFFF;
     return SystemConfigCrcResult(
       check:
-          storedCrc == advertised
+          storedCrc == remoteCrc
               ? SystemConfigCrcCheck.match
               : SystemConfigCrcCheck.mismatch,
-      advertised: advertised,
+      advertised: remoteCrc,
       stored: storedCrc,
     );
   }

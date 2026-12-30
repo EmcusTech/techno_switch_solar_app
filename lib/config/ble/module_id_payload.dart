@@ -1,21 +1,31 @@
+import 'dart:typed_data';
+
 import 'package:Technoswitch/config/ble/config_setup_payload.dart';
 import 'package:Technoswitch/config/structs/module_id_data_def.dart';
 
 /// Module-id response data inside the legacy command layout.
 ///
-/// `st_module_id_data_def` (42 bytes) starts at [13].
+/// `st_module_id_data_def` starts at [13]; the CRC follows the 42-byte legacy
+/// structure and its panel-ID terminator.
 abstract final class ModuleIdPayload {
   static const int structOffset = ConfigSetupPayload.structOffset;
   static const int byteLength = ModuleIdDataDef.byteLength;
 
   static ModuleIdDataDef readFromPacket(List<int> payload) {
-    final bytes = ConfigSetupPayload.readStructBytes(payload, byteLength);
-    return ModuleIdDataDef.fromBytes(bytes);
+    return ModuleIdDataDef.fromBytes(
+      Uint8List.fromList(payload),
+      offset: structOffset,
+    );
   }
 
   static void logResponse(List<int> payload) {
     try {
       final config = readFromPacket(payload);
+      final crc = config.systemConfigCrc;
+      final crcText =
+          crc == null
+              ? 'unavailable'
+              : '0x${crc.toRadixString(16).padLeft(4, '0').toUpperCase()}';
       print(
         'MODULE_ID st_module_id_data_def: '
         'moduleTypeId=${config.moduleTypeId} '
@@ -29,7 +39,8 @@ abstract final class ModuleIdPayload {
         'swMonth=${config.swMonth} '
         'swDay=${config.swDay} '
         'protocol=${config.swProtocol} '
-        'panelId="${config.panelId}"',
+        'panelId="${config.panelId}" '
+        'systemConfigCrc=$crcText',
       );
     } catch (e) {
       print('MODULE_ID st_module_id_data_def: failed to read response: $e');

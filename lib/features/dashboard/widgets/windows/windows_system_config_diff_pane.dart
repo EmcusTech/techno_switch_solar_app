@@ -20,10 +20,9 @@ class _WindowsSystemConfigDiffPaneState
   static const double _minimumTableWidth = 720;
   static const Map<int, TableColumnWidth> _tableColumnWidths =
       <int, TableColumnWidth>{
-        0: FlexColumnWidth(1.2),
-        1: FlexColumnWidth(1.5),
-        2: FlexColumnWidth(1.6),
-        3: FlexColumnWidth(1.6),
+        0: FlexColumnWidth(1.5),
+        1: FlexColumnWidth(1.7),
+        2: FlexColumnWidth(1.7),
       };
 
   final ScrollController _horizontalTableScrollController = ScrollController();
@@ -90,11 +89,25 @@ class _WindowsSystemConfigDiffPaneState
                             style: StyleConstants.textSecondary14w400Style,
                           ),
                           const SizedBox(height: 12),
-                          _actionButton(
-                            label: 'Retry',
-                            filled: false,
-                            onPressed:
-                                widget.controller.onSystemConfigMismatchTap,
+                          SizedBox(
+                            height: 48,
+                            child: OutlinedButton(
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: ColorConstants.primary,
+                                side: const BorderSide(
+                                  color: ColorConstants.primary,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                              onPressed:
+                                  widget.controller.onSystemConfigMismatchTap,
+                              child: Text(
+                                'Retry',
+                                style: StyleConstants.primary16w600Style,
+                              ),
+                            ),
                           ),
                         ],
                       ),
@@ -113,28 +126,7 @@ class _WindowsSystemConfigDiffPaneState
               ),
             ),
             const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
-              children: [
-                _actionButton(
-                  label: 'Cancel',
-                  filled: false,
-                  onPressed: widget.controller.closeSystemConfigDiff,
-                ),
-                const SizedBox(width: 8),
-                _actionButton(
-                  label: 'Upload to panel',
-                  filled: false,
-                  onPressed: widget.controller.uploadLocalConfigFromDiff,
-                ),
-                const SizedBox(width: 8),
-                _actionButton(
-                  label: 'Download from panel',
-                  filled: true,
-                  onPressed: widget.controller.downloadPanelConfigFromDiff,
-                ),
-              ],
-            ),
+            _actionButtons(),
           ],
         ),
       ),
@@ -174,9 +166,52 @@ class _WindowsSystemConfigDiffPaneState
     );
   }
 
+  Widget _actionButtons() {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cancelButton = _outlinedActionButton(
+          label: 'Cancel',
+          onPressed: widget.controller.closeSystemConfigDiff,
+        );
+        final uploadButton = _filledActionButton(
+          label: 'Upload to panel',
+          onPressed: widget.controller.uploadLocalConfigFromDiff,
+        );
+        final downloadButton = _outlinedActionButton(
+          label: 'Download from panel',
+          onPressed: widget.controller.downloadPanelConfigFromDiff,
+        );
+
+        if (constraints.maxWidth < 700) {
+          return Column(
+            children: [
+              Row(
+                children: [
+                  Expanded(child: cancelButton),
+                  const SizedBox(width: 12),
+                  Expanded(child: uploadButton),
+                ],
+              ),
+              const SizedBox(height: 8),
+              SizedBox(width: double.infinity, child: downloadButton),
+            ],
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: cancelButton),
+            const SizedBox(width: 12),
+            Expanded(child: uploadButton),
+            const SizedBox(width: 12),
+            Expanded(child: downloadButton),
+          ],
+        );
+      },
+    );
+  }
+
   Widget _tableHeader() {
     const List<String> headings = <String>[
-      'Section',
       'Option',
       'Local config',
       'Panel config',
@@ -205,10 +240,31 @@ class _WindowsSystemConfigDiffPaneState
   }
 
   Widget _tableBody(List<SystemConfigDiffRow> rows) {
-    final List<List<String>> values = <List<String>>[
-      for (final row in rows)
-        <String>[row.section, row.option, row.localValue, row.panelValue],
-    ];
+    final groups = _groupRows(rows);
+    var rowOffset = 0;
+    final slivers = <Widget>[];
+    for (final group in groups) {
+      final groupOffset = rowOffset;
+      rowOffset += group.rows.length;
+      slivers.add(
+        SliverMainAxisGroup(
+          slivers: [
+            SliverPersistentHeader(
+              pinned: true,
+              delegate: _DiffCategoryHeaderDelegate(group.title),
+            ),
+            SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) =>
+                    _tableRow(group.rows[index], rowIndex: groupOffset + index),
+                childCount: group.rows.length,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return ScrollConfiguration(
       behavior: ScrollConfiguration.of(context).copyWith(
         dragDevices: const <PointerDeviceKind>{
@@ -221,41 +277,66 @@ class _WindowsSystemConfigDiffPaneState
       child: Scrollbar(
         controller: _verticalTableScrollController,
         thumbVisibility: true,
-        child: SingleChildScrollView(
+        child: CustomScrollView(
           controller: _verticalTableScrollController,
-          child: Table(
-            columnWidths: _tableColumnWidths,
-            children: <TableRow>[
-              for (var rowIndex = 0; rowIndex < values.length; rowIndex++)
-                TableRow(
-                  decoration: BoxDecoration(
-                    color:
-                        rowIndex.isEven
-                            ? ColorConstants.backgroundSubtle
-                            : ColorConstants.white,
-                  ),
-                  children: <Widget>[
-                    for (
-                      var columnIndex = 0;
-                      columnIndex < values[rowIndex].length;
-                      columnIndex++
-                    )
-                      _tableCell(
-                        index: columnIndex,
-                        height: 32,
-                        child: Text(
-                          values[rowIndex][columnIndex],
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: StyleConstants.textDark14w500Style,
-                        ),
-                      ),
-                  ],
-                ),
-            ],
-          ),
+          slivers: slivers,
         ),
       ),
+    );
+  }
+
+  List<_DiffCategoryGroup> _groupRows(List<SystemConfigDiffRow> rows) {
+    final groups = <_DiffCategoryGroup>[];
+    for (final row in rows) {
+      final category = _categoryForSection(row.section);
+      if (groups.isEmpty || groups.last.title != category) {
+        groups.add(_DiffCategoryGroup(category));
+      }
+      groups.last.rows.add(row);
+    }
+    return groups;
+  }
+
+  String _categoryForSection(String section) {
+    if (section.startsWith('Zone ')) return section;
+    if (section == 'Input') return 'Inputs';
+    if (section.startsWith('Relay ')) return section;
+    if (section.startsWith('Sounder ')) return section;
+    if (section.startsWith('Access level ')) return section;
+    return section;
+  }
+
+  Widget _tableRow(SystemConfigDiffRow row, {required int rowIndex}) {
+    final values = <String>[row.option, row.localValue, row.panelValue];
+    return Table(
+      columnWidths: _tableColumnWidths,
+      children: [
+        TableRow(
+          decoration: BoxDecoration(
+            color:
+                rowIndex.isEven
+                    ? ColorConstants.backgroundSubtle
+                    : ColorConstants.white,
+          ),
+          children: [
+            for (
+              var columnIndex = 0;
+              columnIndex < values.length;
+              columnIndex++
+            )
+              _tableCell(
+                index: columnIndex,
+                height: 32,
+                child: Text(
+                  values[columnIndex],
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: StyleConstants.textDark14w500Style,
+                ),
+              ),
+          ],
+        ),
+      ],
     );
   }
 
@@ -276,30 +357,89 @@ class _WindowsSystemConfigDiffPaneState
     );
   }
 
-  Widget _actionButton({
+  Widget _outlinedActionButton({
     required String label,
-    required bool filled,
     required VoidCallback onPressed,
   }) {
-    return ElevatedButton(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: filled ? ColorConstants.primary : ColorConstants.white,
-        foregroundColor: filled ? ColorConstants.white : ColorConstants.primary,
-        elevation: 0,
-        minimumSize: const Size(88, 36),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+    return SizedBox(
+      height: 48,
+      child: OutlinedButton(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: ColorConstants.primary,
           side: const BorderSide(color: ColorConstants.primary),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         ),
-      ),
-      onPressed: onPressed,
-      child: Text(
-        label,
-        style:
-            filled
-                ? StyleConstants.white14w600Style
-                : StyleConstants.primary14w600Style,
+        onPressed: onPressed,
+        child: Text(label, style: StyleConstants.primary16w600Style),
       ),
     );
   }
+
+  Widget _filledActionButton({
+    required String label,
+    required VoidCallback onPressed,
+  }) {
+    return SizedBox(
+      height: 48,
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: ColorConstants.primary,
+          disabledBackgroundColor: Colors.grey.shade400,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+        ),
+        onPressed: onPressed,
+        child: Text(label, style: StyleConstants.white16w600Style),
+      ),
+    );
+  }
+}
+
+class _DiffCategoryGroup {
+  _DiffCategoryGroup(this.title);
+
+  final String title;
+  final List<SystemConfigDiffRow> rows = <SystemConfigDiffRow>[];
+}
+
+class _DiffCategoryHeaderDelegate extends SliverPersistentHeaderDelegate {
+  _DiffCategoryHeaderDelegate(this.title);
+
+  final String title;
+
+  @override
+  double get minExtent => 40;
+
+  @override
+  double get maxExtent => 40;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return ColoredBox(
+      color: ColorConstants.white,
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Padding(
+          padding: const EdgeInsets.only(left: 8),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: ColorConstants.primary,
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+              child: Text(title, style: StyleConstants.white14w500Style),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(_DiffCategoryHeaderDelegate oldDelegate) =>
+      oldDelegate.title != title;
 }

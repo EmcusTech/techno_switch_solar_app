@@ -3,9 +3,10 @@ import 'package:Technoswitch/utils/storage/commissioning_test_results_cache.dart
 
 /// Resolves peripheral / commissioning cache across BLE MAC and logical panel ids.
 abstract final class PeripheralSetupCacheResolver {
-  /// Ordered, de-duplicated cache keys to try (most specific first).
+  /// Ordered, de-duplicated cache keys to try (canonical panel ID first).
   static List<String> cacheDeviceIdCandidates({
     required String primaryDeviceId,
+    String? canonicalPanelId,
     String? bleName,
     String? panelVersionNo,
   }) {
@@ -16,6 +17,7 @@ abstract final class PeripheralSetupCacheResolver {
       ids.add(trimmed);
     }
 
+    add(canonicalPanelId);
     add(primaryDeviceId);
     add(BleNameUtils.parseTechnoswitchPanelId(bleName ?? ''));
     add(BleNameUtils.normalizeManualPanelId(bleName ?? ''));

@@ -15,7 +15,6 @@ import 'package:Technoswitch/config/ble/system_config_payload.dart';
 import 'package:Technoswitch/utils/panel_config/panel_config_bulk_sync.dart';
 import 'package:Technoswitch/utils/panel_config/panel_config_cache_sync.dart';
 import 'package:Technoswitch/utils/panel_config/system_config_diff.dart';
-import 'package:Technoswitch/utils/constants/ble/ble_name_utils.dart';
 import 'package:Technoswitch/utils/constants/ble/ble_msd_utils.dart';
 import 'package:Technoswitch/utils/constants/ble/bluetooth_service.dart';
 import 'package:Technoswitch/utils/constants/string_constants.dart';
@@ -57,6 +56,11 @@ class ProjectDashboardController extends GetxController {
 
   String get panelVersionNo => _panelVersionNo ?? args.panelVersionNo;
   String get panelName => _panelName ?? args.panelName;
+  String get configCacheDeviceId {
+    final panelId = bleController.bleProcess.receivedPanelId.value.trim();
+    return panelId.isNotEmpty ? panelId : selectedDevice.id;
+  }
+
   int? get siteId => _siteOverridden ? _siteId : args.siteId;
   String? get siteName => args.siteName;
 
@@ -479,6 +483,7 @@ class ProjectDashboardController extends GetxController {
     final bp = bleController.bleProcess;
     final cacheDeviceIds = PeripheralSetupCacheResolver.cacheDeviceIdCandidates(
       primaryDeviceId: selectedDevice.id,
+      canonicalPanelId: configCacheDeviceId,
       bleName: panelName,
       panelVersionNo: panelVersionNo,
     );
@@ -505,12 +510,14 @@ class ProjectDashboardController extends GetxController {
     }
   }
 
-  /// Uses the scan advertisement CRC. A missing local CRC downloads the
-  /// system config. A mismatch is shown beside Upload and Download.
+  /// Uses the module-ID CRC when available, falling back to the BLE
+  /// advertisement. Missing local data triggers a system-config download.
   Future<void> resolveSystemConfigCrcAfterAccess() async {
     final result = await SystemConfigCrcStore.check(
       manufacturerData: selectedDevice.manufacturerData,
+      moduleIdCrc: bleManager.bleProcess.receivedSystemConfigCrc.value,
       primaryDeviceId: selectedDevice.id,
+      canonicalPanelId: configCacheDeviceId,
       bleName: panelName,
       panelVersionNo: panelVersionNo,
     );
@@ -538,6 +545,7 @@ class ProjectDashboardController extends GetxController {
       final localImage =
           await SystemConfigCrcStore.loadImage(
             primaryDeviceId: selectedDevice.id,
+            canonicalPanelId: configCacheDeviceId,
             bleName: panelName,
             panelVersionNo: panelVersionNo,
           ) ??
@@ -607,9 +615,8 @@ class ProjectDashboardController extends GetxController {
   Future<void> saveAllPeripheralCachesFromBle() async {
     await PanelConfigCacheSync.saveAllFromBle(
       bleManager,
-      selectedDevice.id,
+      configCacheDeviceId,
       panelRefreshNotifiers,
-      mirrorCacheToDeviceId: BleNameUtils.parseTechnoswitchPanelId(panelName),
       advertisedPanelName: panelName,
     );
   }
@@ -634,7 +641,7 @@ class ProjectDashboardController extends GetxController {
           configLogCompareResult.value =
               await PanelConfigBulkSync.buildConfigCompareResultFromCache(
                 bleManager,
-                selectedDevice.id,
+                configCacheDeviceId,
               );
           await saveAllPeripheralCachesFromBle();
         } catch (e, _) {
@@ -673,7 +680,7 @@ class ProjectDashboardController extends GetxController {
 
   Future<void> saveRelayCacheAndNotifyRefresh() async {
     await PeripheralSetupCache.saveRelaySetup(
-      selectedDevice.id,
+      configCacheDeviceId,
       PeripheralConfigSnapshot.relayMap(bleManager),
     );
     relayRefreshTrigger.value++;
@@ -684,7 +691,7 @@ class ProjectDashboardController extends GetxController {
 
   Future<void> saveInputCacheAndNotifyRefresh() async {
     await PeripheralSetupCache.saveInputSetup(
-      selectedDevice.id,
+      configCacheDeviceId,
       PeripheralConfigSnapshot.inputMap(bleManager),
     );
     inputRefreshTrigger.value++;
@@ -692,7 +699,7 @@ class ProjectDashboardController extends GetxController {
 
   Future<void> saveZoneCacheAndNotifyRefresh() async {
     await PeripheralSetupCache.saveZoneSetup(
-      selectedDevice.id,
+      configCacheDeviceId,
       PeripheralConfigSnapshot.zoneMap(bleManager),
     );
     zoneRefreshTrigger.value++;
@@ -700,7 +707,7 @@ class ProjectDashboardController extends GetxController {
 
   Future<void> saveExtOutCacheAndNotifyRefresh() async {
     await PeripheralSetupCache.saveExtOutSetup(
-      selectedDevice.id,
+      configCacheDeviceId,
       PeripheralConfigSnapshot.extOutMap(bleManager),
     );
     extOutRefreshTrigger.value++;
@@ -708,7 +715,7 @@ class ProjectDashboardController extends GetxController {
 
   Future<void> saveSounderCacheAndNotifyRefresh() async {
     await PeripheralSetupCache.saveSounderSetup(
-      selectedDevice.id,
+      configCacheDeviceId,
       PeripheralConfigSnapshot.sounderMap(bleManager),
     );
     sounderRefreshTrigger.value++;
@@ -716,7 +723,7 @@ class ProjectDashboardController extends GetxController {
 
   Future<void> saveServiceDueCacheAndNotifyRefresh() async {
     await PeripheralSetupCache.saveServiceDueSetup(
-      selectedDevice.id,
+      configCacheDeviceId,
       PeripheralConfigSnapshot.serviceDueMap(bleManager),
     );
     serviceDueRefreshTrigger.value++;
@@ -724,7 +731,7 @@ class ProjectDashboardController extends GetxController {
 
   Future<void> saveRadioCacheAndNotifyRefresh() async {
     await PeripheralSetupCache.saveRadioSetup(
-      selectedDevice.id,
+      configCacheDeviceId,
       PeripheralConfigSnapshot.radioMap(bleManager),
     );
     zoneRefreshTrigger.value++;
@@ -732,14 +739,14 @@ class ProjectDashboardController extends GetxController {
 
   Future<void> saveModuleCacheAndNotifyRefresh() async {
     await PeripheralSetupCache.saveModuleSetup(
-      selectedDevice.id,
+      configCacheDeviceId,
       PeripheralConfigSnapshot.moduleMap(bleManager),
     );
   }
 
   Future<void> saveLBusCacheAndNotifyRefresh() async {
     await PeripheralSetupCache.saveLBusSetup(
-      selectedDevice.id,
+      configCacheDeviceId,
       PeripheralConfigSnapshot.lBusList(bleManager),
     );
     zoneRefreshTrigger.value++;
@@ -747,7 +754,7 @@ class ProjectDashboardController extends GetxController {
 
   Future<void> saveAccessCodeCacheAndNotifyRefresh() async {
     await PeripheralSetupCache.saveAccessCodeSetup(
-      selectedDevice.id,
+      configCacheDeviceId,
       PeripheralConfigSnapshot.accessCodeList(bleManager),
     );
     accessCodeRefreshTrigger.value++;
@@ -761,7 +768,7 @@ class ProjectDashboardController extends GetxController {
 
   Future<void> savePanelInfoCacheAndNotifyRefresh() async {
     await PeripheralSetupCache.savePanelInfoSetup(
-      selectedDevice.id,
+      configCacheDeviceId,
       PeripheralConfigSnapshot.panelInfoMap(bleManager),
     );
     panelInfoRefreshTrigger.value++;
@@ -769,7 +776,7 @@ class ProjectDashboardController extends GetxController {
 
   Future<void> saveGeneralModuleCacheAndNotifyRefresh() async {
     await PeripheralSetupCache.saveGeneralModuleSetup(
-      selectedDevice.id,
+      configCacheDeviceId,
       PeripheralConfigSnapshot.generalModuleMap(bleManager),
     );
     generalModuleRefreshTrigger.value++;

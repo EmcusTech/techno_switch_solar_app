@@ -967,8 +967,9 @@ class BleProcess {
   final ValueNotifier<bool> isNetworkPacketProcess = ValueNotifier<bool>(true);
   final ValueNotifier<String> receivedPanelName = ValueNotifier<String>("");
 
-  /// Firmware panel id from the USB module-id reply. Empty on a BLE session.
+  /// Firmware panel ID from the module-ID reply, shared by USB and BLE caches.
   final ValueNotifier<String> receivedPanelId = ValueNotifier<String>("");
+  final ValueNotifier<int?> receivedSystemConfigCrc = ValueNotifier<int?>(null);
   final ValueNotifier<String> receivedHardwareVersion = ValueNotifier<String>(
     "",
   );
@@ -1263,8 +1264,23 @@ class BleProcess {
       } else {
         networkPayload = rx.payload;
       }
+      ModuleIdDataDef? moduleIdData;
+      if (isSessionAccessCodeValidationOnly) {
+        try {
+          moduleIdData = ModuleIdPayload.readFromPacket(networkPayload);
+          final panelId = moduleIdData.panelId.trim();
+          if (panelId.isNotEmpty) {
+            receivedPanelId.value = panelId;
+          }
+          receivedSystemConfigCrc.value = moduleIdData.systemConfigCrc;
+        } catch (error) {
+          debugPrint('MODULE_ID response could not be parsed: $error');
+        }
+      }
       if (bleManager.isUsbLink && isSessionAccessCodeValidationOnly) {
-        _applyUsbModuleIdentity(networkPayload);
+        if (moduleIdData != null) {
+          _applyUsbModuleIdentity(moduleIdData);
+        }
       } else if (receivedPanelName.value.isEmpty) {
         receivedPanelName.value = extractStringFromPayload(
           networkPayload,
@@ -2767,13 +2783,7 @@ class BleProcess {
 
   /// USB sessions take the name and panel id from `st_module_id_data_def`.
   /// BLE keeps the advertised name and does not use this reply for identity.
-  void _applyUsbModuleIdentity(List<int> payload) {
-    final ModuleIdDataDef config;
-    try {
-      config = ModuleIdPayload.readFromPacket(payload);
-    } catch (_) {
-      return;
-    }
+  void _applyUsbModuleIdentity(ModuleIdDataDef config) {
     final name = config.moduleName.trim();
     final panelId = config.panelId.trim();
     if (name.isNotEmpty) {
@@ -3098,6 +3108,7 @@ class BleProcess {
     if (deviceId.trim().isEmpty) return null;
     return SystemConfigCrcStore.loadImage(
       primaryDeviceId: deviceId,
+      canonicalPanelId: receivedPanelId.value,
       bleName: device?.name,
     );
   }
@@ -3109,6 +3120,7 @@ class BleProcess {
     await SystemConfigCrcStore.save(
       crc: SystemConfigDef.readStoredCrc(bytes),
       primaryDeviceId: deviceId,
+      canonicalPanelId: receivedPanelId.value,
       bleName: device?.name,
       image: bytes,
     );
@@ -5674,6 +5686,7 @@ class BleProcess {
     newEventLogProgress.dispose();
     read1000LogsCount.dispose();
     isValidLogRecieved.dispose();
+    receivedSystemConfigCrc.dispose();
   }
 
   Future<void> _continueAfterNetworkPacket() async {
