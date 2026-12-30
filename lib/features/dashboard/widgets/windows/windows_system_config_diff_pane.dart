@@ -20,9 +20,10 @@ class _WindowsSystemConfigDiffPaneState
   static const double _minimumTableWidth = 720;
   static const Map<int, TableColumnWidth> _tableColumnWidths =
       <int, TableColumnWidth>{
-        0: FlexColumnWidth(1.5),
-        1: FlexColumnWidth(1.7),
-        2: FlexColumnWidth(1.7),
+        0: FlexColumnWidth(1.2),
+        1: FlexColumnWidth(1.5),
+        2: FlexColumnWidth(1.6),
+        3: FlexColumnWidth(1.6),
       };
 
   final ScrollController _horizontalTableScrollController = ScrollController();
@@ -44,20 +45,9 @@ class _WindowsSystemConfigDiffPaneState
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    'Configuration differences',
-                    style: StyleConstants.black16w700Style,
-                  ),
-                ),
-                IconButton(
-                  tooltip: 'Cancel',
-                  onPressed: widget.controller.closeSystemConfigDiff,
-                  icon: const Icon(Icons.close),
-                ),
-              ],
+            Text(
+              'Configuration differences',
+              style: StyleConstants.black16w700Style,
             ),
             const SizedBox(height: 8),
             Expanded(
@@ -169,10 +159,6 @@ class _WindowsSystemConfigDiffPaneState
   Widget _actionButtons() {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final cancelButton = _outlinedActionButton(
-          label: 'Cancel',
-          onPressed: widget.controller.closeSystemConfigDiff,
-        );
         final uploadButton = _filledActionButton(
           label: 'Upload to panel',
           onPressed: widget.controller.uploadLocalConfigFromDiff,
@@ -185,25 +171,17 @@ class _WindowsSystemConfigDiffPaneState
         if (constraints.maxWidth < 700) {
           return Column(
             children: [
-              Row(
-                children: [
-                  Expanded(child: cancelButton),
-                  const SizedBox(width: 12),
-                  Expanded(child: uploadButton),
-                ],
-              ),
-              const SizedBox(height: 8),
               SizedBox(width: double.infinity, child: downloadButton),
+              const SizedBox(height: 8),
+              SizedBox(width: double.infinity, child: uploadButton),
             ],
           );
         }
         return Row(
           children: [
-            Expanded(child: cancelButton),
+            Expanded(child: downloadButton),
             const SizedBox(width: 12),
             Expanded(child: uploadButton),
-            const SizedBox(width: 12),
-            Expanded(child: downloadButton),
           ],
         );
       },
@@ -212,6 +190,7 @@ class _WindowsSystemConfigDiffPaneState
 
   Widget _tableHeader() {
     const List<String> headings = <String>[
+      'Section',
       'Option',
       'Local config',
       'Panel config',
@@ -240,31 +219,6 @@ class _WindowsSystemConfigDiffPaneState
   }
 
   Widget _tableBody(List<SystemConfigDiffRow> rows) {
-    final groups = _groupRows(rows);
-    var rowOffset = 0;
-    final slivers = <Widget>[];
-    for (final group in groups) {
-      final groupOffset = rowOffset;
-      rowOffset += group.rows.length;
-      slivers.add(
-        SliverMainAxisGroup(
-          slivers: [
-            SliverPersistentHeader(
-              pinned: true,
-              delegate: _DiffCategoryHeaderDelegate(group.title),
-            ),
-            SliverList(
-              delegate: SliverChildBuilderDelegate(
-                (context, index) =>
-                    _tableRow(group.rows[index], rowIndex: groupOffset + index),
-                childCount: group.rows.length,
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
     return ScrollConfiguration(
       behavior: ScrollConfiguration.of(context).copyWith(
         dragDevices: const <PointerDeviceKind>{
@@ -279,35 +233,26 @@ class _WindowsSystemConfigDiffPaneState
         thumbVisibility: true,
         child: CustomScrollView(
           controller: _verticalTableScrollController,
-          slivers: slivers,
+          slivers: [
+            SliverList(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) => _tableRow(rows[index], rowIndex: index),
+                childCount: rows.length,
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  List<_DiffCategoryGroup> _groupRows(List<SystemConfigDiffRow> rows) {
-    final groups = <_DiffCategoryGroup>[];
-    for (final row in rows) {
-      final category = _categoryForSection(row.section);
-      if (groups.isEmpty || groups.last.title != category) {
-        groups.add(_DiffCategoryGroup(category));
-      }
-      groups.last.rows.add(row);
-    }
-    return groups;
-  }
-
-  String _categoryForSection(String section) {
-    if (section.startsWith('Zone ')) return section;
-    if (section == 'Input') return 'Inputs';
-    if (section.startsWith('Relay ')) return section;
-    if (section.startsWith('Sounder ')) return section;
-    if (section.startsWith('Access level ')) return section;
-    return section;
-  }
-
   Widget _tableRow(SystemConfigDiffRow row, {required int rowIndex}) {
-    final values = <String>[row.option, row.localValue, row.panelValue];
+    final values = <String>[
+      _emptyToDash(row.section),
+      _emptyToDash(row.option),
+      _emptyToDash(row.localValue),
+      _emptyToDash(row.panelValue),
+    ];
     return Table(
       columnWidths: _tableColumnWidths,
       children: [
@@ -339,6 +284,9 @@ class _WindowsSystemConfigDiffPaneState
       ],
     );
   }
+
+  static String _emptyToDash(String value) =>
+      value.trim().isEmpty ? '-' : value;
 
   Widget _tableCell({
     required int index,
@@ -392,54 +340,4 @@ class _WindowsSystemConfigDiffPaneState
       ),
     );
   }
-}
-
-class _DiffCategoryGroup {
-  _DiffCategoryGroup(this.title);
-
-  final String title;
-  final List<SystemConfigDiffRow> rows = <SystemConfigDiffRow>[];
-}
-
-class _DiffCategoryHeaderDelegate extends SliverPersistentHeaderDelegate {
-  _DiffCategoryHeaderDelegate(this.title);
-
-  final String title;
-
-  @override
-  double get minExtent => 40;
-
-  @override
-  double get maxExtent => 40;
-
-  @override
-  Widget build(
-    BuildContext context,
-    double shrinkOffset,
-    bool overlapsContent,
-  ) {
-    return ColoredBox(
-      color: ColorConstants.white,
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: Padding(
-          padding: const EdgeInsets.only(left: 8),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: ColorConstants.primary,
-              borderRadius: BorderRadius.circular(4),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-              child: Text(title, style: StyleConstants.white14w500Style),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  @override
-  bool shouldRebuild(_DiffCategoryHeaderDelegate oldDelegate) =>
-      oldDelegate.title != title;
 }
