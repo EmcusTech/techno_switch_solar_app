@@ -1,117 +1,83 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:Technoswitch/ble/ble_process.dart';
-import 'package:Technoswitch/models/adc_domain_values_model.dart';
 import 'package:Technoswitch/features/peripherals/diagnostics/controllers/diagnostic_info_controller.dart';
-import 'package:Technoswitch/widgets/common/diagnostic_voltage_tile.dart';
 import 'package:Technoswitch/utils/constants/asset_constants.dart';
 import 'package:Technoswitch/utils/constants/color_constants.dart';
 import 'package:Technoswitch/utils/constants/string_constants.dart';
+import 'package:Technoswitch/utils/constants/style_constants.dart';
 import 'package:Technoswitch/widgets/common/peripheral_sheet_chrome.dart';
 
-import 'package:Technoswitch/utils/constants/style_constants.dart';
+/// One displayed diagnostic row. [index] is the payload slot in [AdcValues.labels].
+class _DiagnosticRow {
+  const _DiagnosticRow(this.label, this.index);
 
-enum DiagnosticSectionType { sounder, power, input, zone, other }
-
-DiagnosticVoltageBand aggregateDiagnosticSectionBand(
-  Iterable<double> voltages,
-) {
-  final bands = voltages.map(diagnosticVoltageBandFor);
-  if (bands.any((b) => b == DiagnosticVoltageBand.critical)) {
-    return DiagnosticVoltageBand.critical;
-  }
-  if (bands.any((b) => b == DiagnosticVoltageBand.high)) {
-    return DiagnosticVoltageBand.high;
-  }
-  return DiagnosticVoltageBand.nominal;
+  final String label;
+  final int index;
 }
 
-String diagnosticSectionIconAsset(
-  DiagnosticSectionType type,
-  DiagnosticVoltageBand band,
-) {
-  if (type == DiagnosticSectionType.other &&
-      band == DiagnosticVoltageBand.critical) {
-    return AssetConstants.diagnosticsOtherCritical;
-  }
+class _DiagnosticGroup {
+  const _DiagnosticGroup(
+    this.title,
+    this.countLabel,
+    this.iconAsset,
+    this.rows,
+  );
 
-  final prefix = switch (type) {
-    DiagnosticSectionType.sounder => StringConstants.generalEnabled,
-    DiagnosticSectionType.power => 'power',
-    DiagnosticSectionType.input => 'input',
-    DiagnosticSectionType.zone => StringConstants.detectionmode,
-    DiagnosticSectionType.other => 'other',
-  };
-  final suffix = switch (band) {
-    DiagnosticVoltageBand.nominal => 'normal',
-    DiagnosticVoltageBand.high => 'high',
-    DiagnosticVoltageBand.critical => 'critical',
-  };
-  return AssetConstants.diagnosticSectionIcon(prefix, suffix);
+  final String title;
+  final String countLabel;
+  final String iconAsset;
+  final List<_DiagnosticRow> rows;
 }
 
-String diagnosticSectionSubtitle(Iterable<double> voltages) {
-  final voltageList = voltages.toList();
-  final channelCount = voltageList.length;
-  final channels =
-      channelCount == 1 ? StringConstants.s1Channel : '$channelCount channels';
-
-  final band = aggregateDiagnosticSectionBand(voltageList);
-  var bandCount = 0;
-  for (final voltage in voltageList) {
-    if (diagnosticVoltageBandFor(voltage) == band) {
-      bandCount++;
-    }
-  }
-  final status = switch (band) {
-    DiagnosticVoltageBand.nominal => 'All Nominal',
-    DiagnosticVoltageBand.high => StringConstants.high,
-    DiagnosticVoltageBand.critical => StringConstants.critical,
-  };
-  final bandLabel = bandCount == 1 ? '1 $status' : '$bandCount $status';
-  return '$channels · $bandLabel';
-}
-
-class DiagnosticBandCounts {
-  const DiagnosticBandCounts({
-    required this.nominal,
-    required this.high,
-    required this.critical,
-  });
-
-  final int nominal;
-  final int high;
-  final int critical;
-}
-
-DiagnosticBandCounts countDiagnosticBands(Iterable<double> voltages) {
-  var nominal = 0;
-  var high = 0;
-  var critical = 0;
-  for (final voltage in voltages) {
-    switch (diagnosticVoltageBandFor(voltage)) {
-      case DiagnosticVoltageBand.nominal:
-        nominal++;
-      case DiagnosticVoltageBand.high:
-        high++;
-      case DiagnosticVoltageBand.critical:
-        critical++;
-    }
-  }
-  return DiagnosticBandCounts(nominal: nominal, high: high, critical: critical);
-}
-
-List<ValueNotifier<double>> allDiagnosticAdcNotifiers(BleProcess process) {
-  return process.adcSenseValues;
-}
-
-List<double> allDiagnosticAdcValues(BleProcess process) {
-  return allDiagnosticAdcNotifiers(
-    process,
-  ).map((notifier) => notifier.value).toList();
-}
+/// Sense channels shown in the diagnostics table, in display order.
+/// `WD_RESET`, `INP1_SENSE`, and `INP2_SENSE` are omitted.
+const List<_DiagnosticGroup> _diagnosticGroups = [
+  _DiagnosticGroup(
+    StringConstants.zones,
+    StringConstants.threeReadings,
+    AssetConstants.diagnosticZonesIcon,
+    [
+      _DiagnosticRow(StringConstants.diagnosticZone1, 5),
+      _DiagnosticRow(StringConstants.diagnosticZone2, 6),
+      _DiagnosticRow(StringConstants.diagnosticZone3, 7),
+    ],
+  ),
+  _DiagnosticGroup(
+    StringConstants.sounders,
+    StringConstants.threeReadings,
+    AssetConstants.diagnosticSoundersIcon,
+    [
+      _DiagnosticRow(StringConstants.sounders1, 2),
+      _DiagnosticRow(StringConstants.sounders2, 3),
+      _DiagnosticRow(StringConstants.sounders3, 4),
+    ],
+  ),
+  _DiagnosticGroup(
+    StringConstants.extinguishOut,
+    StringConstants.oneReadings,
+    AssetConstants.diagnosticExtOutIcon,
+    [_DiagnosticRow(StringConstants.diagnosticExtOut, 8)],
+  ),
+  _DiagnosticGroup(
+    StringConstants.power,
+    StringConstants.fourReadings,
+    AssetConstants.diagnosticPowerIcon,
+    [
+      _DiagnosticRow(StringConstants.diagnosticVaux, 1),
+      _DiagnosticRow(StringConstants.diagnosticVin, 0),
+      _DiagnosticRow(StringConstants.batteryVoltage, 11),
+      _DiagnosticRow(StringConstants.mainsVoltage, 12),
+    ],
+  ),
+  _DiagnosticGroup(
+    StringConstants.others,
+    StringConstants.oneReadings,
+    AssetConstants.diagnosticOthersIcon,
+    [_DiagnosticRow(StringConstants.earthDetection, 9)],
+  ),
+];
 
 class DiagnosticInfoBottomSheet extends StatefulWidget {
   final String deviceId;
@@ -131,9 +97,7 @@ class DiagnosticInfoBottomSheet extends StatefulWidget {
 }
 
 class _DiagnosticInfoBottomSheetState extends State<DiagnosticInfoBottomSheet> {
-  static const Color _textPrimary = ColorConstants.textDark;
-  static const Color _brandRed = ColorConstants.primary;
-  static const Color _border = ColorConstants.borderMuted;
+  static const Color _headerRed = ColorConstants.primary;
   final ScrollController scrollController = ScrollController();
   late final DiagnosticInfoController controller;
 
@@ -167,376 +131,250 @@ class _DiagnosticInfoBottomSheetState extends State<DiagnosticInfoBottomSheet> {
       return const SizedBox.shrink();
     }
 
-    final p = manager.bleProcess;
+    final BleProcess process = manager.bleProcess;
+    final List<ValueNotifier<double>> readings = process.adcSenseValues;
 
     return SafeArea(
-      child: AnimatedSize(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeInOut,
-        child: ConstrainedBox(
-          constraints: peripheralSheetConstraints(context),
-          child: Container(
-            decoration: BoxDecoration(
-              color: PeripheralSheetChrome.lipColor,
-              borderRadius: PeripheralSheetChrome.topRadius(),
-            ),
-            child: Padding(
-              padding: EdgeInsets.only(top: PeripheralSheetChrome.lipPadding),
-              child: Container(
-                clipBehavior: Clip.hardEdge,
-                decoration: BoxDecoration(
-                  color: ColorConstants.white,
-                  borderRadius: PeripheralSheetChrome.topRadius(),
-                ),
-                child: Stack(
-                  children: [
-                    const PeripheralSheetHeaderRow(),
-                    Padding(
-                      padding: EdgeInsets.only(
-                        left: 24,
-                        right: 24,
-                        top: 16,
-                        bottom: MediaQuery.of(context).viewInsets.bottom + 16,
-                      ),
-                      child: Column(
-                        children: [
-                          _dragHandle(),
-                          _title(
-                            StringConstants
-                                .liveDataIsBeingStreamedFromTheDeviceInRealTime,
-                          ),
-                          const SizedBox(height: 16),
-                          Expanded(
-                            child: ListView(
-                              controller: scrollController,
-                              padding: peripheralSheetScrollPadding(),
-                              physics: const BouncingScrollPhysics(
-                                parent: AlwaysScrollableScrollPhysics(),
-                              ),
-                              children: [
-                                _diagnosticSummaryRow(p),
-                                const SizedBox(height: 16),
-                                _section(
-                                  title: StringConstants.diagnostics,
-                                  isLive: p.isAdcSetupFetchCommandActive,
-                                  diagnosticSectionType:
-                                      DiagnosticSectionType.other,
-                                  items: [
-                                    for (
-                                      var index = 0;
-                                      index < AdcValues.labels.length;
-                                      index++
-                                    )
-                                      _VoltRef(
-                                        AdcValues.labels[index],
-                                        p.adcSenseValues[index],
+      child: ConstrainedBox(
+        constraints: peripheralSheetConstraints(context),
+        child: Container(
+          decoration: BoxDecoration(
+            color: PeripheralSheetChrome.lipColor,
+            borderRadius: PeripheralSheetChrome.topRadius(),
+          ),
+          child: Padding(
+            padding: EdgeInsets.only(top: PeripheralSheetChrome.lipPadding),
+            child: Container(
+              clipBehavior: Clip.hardEdge,
+              decoration: BoxDecoration(
+                color: ColorConstants.white,
+                borderRadius: PeripheralSheetChrome.topRadius(),
+              ),
+              child: Stack(
+                children: [
+                  const PeripheralSheetHeaderRow(),
+                  Padding(
+                    padding: EdgeInsets.only(
+                      left: 24,
+                      right: 24,
+                      top: 16,
+                      bottom: MediaQuery.of(context).viewInsets.bottom + 16,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const PeripheralSheetDragHandle(),
+                        Text(
+                          StringConstants.diagnostics,
+                          style: StyleConstants.textDark14w700Style,
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          StringConstants.diagnosticsSubtitle,
+                          style: StyleConstants.textGray14w400Style,
+                        ),
+                        const SizedBox(height: 16),
+                        Expanded(
+                          child: Padding(
+                            padding: peripheralSheetScrollPadding(),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  border: Border.all(
+                                    color: const Color(0xFF696969),
+                                  ),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Column(
+                                  children: [
+                                    const _TableHeader(),
+                                    Expanded(
+                                      child: AnimatedBuilder(
+                                        animation: Listenable.merge(readings),
+                                        builder: (context, _) {
+                                          return ListView(
+                                            controller: scrollController,
+                                            physics: const BouncingScrollPhysics(
+                                              parent:
+                                                  AlwaysScrollableScrollPhysics(),
+                                            ),
+                                            children: [
+                                              for (final group
+                                                  in _diagnosticGroups) ...[
+                                                _GroupHeader(group: group),
+                                                for (
+                                                  var i = 0;
+                                                  i < group.rows.length;
+                                                  i++
+                                                )
+                                                  _ReadingRow(
+                                                    label: group.rows[i].label,
+                                                    value: _reading(
+                                                      readings,
+                                                      group.rows[i].index,
+                                                    ),
+                                                    showDivider:
+                                                        i <
+                                                        group.rows.length - 1,
+                                                  ),
+                                              ],
+                                            ],
+                                          );
+                                        },
                                       ),
+                                    ),
+                                    const Padding(
+                                      padding: EdgeInsets.fromLTRB(4, 12, 4, 4),
+                                      child: Text(
+                                        StringConstants
+                                            .diagnosticsReadingsShown,
+                                        style: TextStyle(
+                                          fontSize: 12,
+                                          color: Color(0xFF8A8A8E),
+                                        ),
+                                      ),
+                                    ),
                                   ],
                                 ),
-                              ],
+                              ),
                             ),
                           ),
-                          ValueListenableBuilder<bool>(
-                            valueListenable: p.isAdcSetupFetchCommandActive,
-                            builder: (context, isFetchActive, _) {
-                              return SizedBox(
-                                height: 44,
-                                width: double.infinity,
-                                child: OutlinedButton(
-                                  style: OutlinedButton.styleFrom(
-                                    foregroundColor: ColorConstants.white,
-                                    backgroundColor: _brandRed,
-                                    side: const BorderSide(color: _brandRed),
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(22),
-                                    ),
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                    ),
+                        ),
+                        const SizedBox(height: 12),
+                        ValueListenableBuilder<bool>(
+                          valueListenable: process.isAdcSetupFetchCommandActive,
+                          builder: (context, isFetchActive, _) {
+                            return SizedBox(
+                              height: 44,
+                              width: double.infinity,
+                              child: OutlinedButton(
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: ColorConstants.white,
+                                  backgroundColor: _headerRed,
+                                  side: const BorderSide(color: _headerRed),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(22),
                                   ),
-                                  onPressed:
-                                      isFetchActive
-                                          ? widget.onStop
-                                          : widget.onDownload,
-                                  child: Text(
-                                    isFetchActive
-                                        ? StringConstants.stop
-                                        : StringConstants.start,
-                                    style: StyleConstants.white16w600Style,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 16,
                                   ),
                                 ),
-                              );
-                            },
-                          ),
-                        ],
-                      ),
+                                onPressed:
+                                    isFetchActive
+                                        ? widget.onStop
+                                        : widget.onDownload,
+                                child: Text(
+                                  isFetchActive
+                                      ? StringConstants.stop
+                                      : StringConstants.start,
+                                  style: StyleConstants.white16w600Style,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _title(String text) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 12),
-        child: Text(text, style: StyleConstants.textDark14w700Style),
-      ),
-    );
-  }
-
-  Widget _dragHandle() {
-    return const PeripheralSheetDragHandle();
-  }
-
-  Widget _diagnosticSummaryRow(BleProcess process) {
-    final notifiers = allDiagnosticAdcNotifiers(process);
-    return AnimatedBuilder(
-      animation: Listenable.merge(notifiers),
-      builder: (context, _) {
-        final counts = countDiagnosticBands(allDiagnosticAdcValues(process));
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 4),
-          child: Row(
-            children: [
-              Expanded(
-                child: _summaryChip(
-                  label: StringConstants.none,
-                  count: counts.nominal,
-                  band: DiagnosticVoltageBand.nominal,
-                  iconAsset: AssetConstants.diagnosticsNormal,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _summaryChip(
-                  label: StringConstants.high,
-                  count: counts.high,
-                  band: DiagnosticVoltageBand.high,
-                  iconAsset: AssetConstants.diagnosticsHigh,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _summaryChip(
-                  label: StringConstants.critical,
-                  count: counts.critical,
-                  band: DiagnosticVoltageBand.critical,
-                  iconAsset: AssetConstants.diagnosticsCritical,
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _summaryChip({
-    required String label,
-    required int count,
-    required DiagnosticVoltageBand band,
-    required String iconAsset,
-  }) {
-    final accent = _valueColor(band);
-    return Container(
-      decoration: BoxDecoration(
-        color: ColorConstants.white,
-        borderRadius: BorderRadius.circular(8),
-        boxShadow: [
-          BoxShadow(
-            color: ColorConstants.blackMaterial.withValues(alpha: 0.01),
-            offset: const Offset(3, 6),
-            blurRadius: 3,
-          ),
-          BoxShadow(
-            color: ColorConstants.blackMaterial.withValues(alpha: 0.05),
-            offset: const Offset(2, 3),
-            blurRadius: 2,
-          ),
-          BoxShadow(
-            color: ColorConstants.blackMaterial.withValues(alpha: 0.09),
-            offset: const Offset(1, 1),
-            blurRadius: 2,
-          ),
-          BoxShadow(
-            color: ColorConstants.blackMaterial.withValues(alpha: 0.10),
-            blurRadius: 1,
-          ),
-        ],
-      ),
-      child: Container(
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(8)),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: Container(height: 5, color: accent),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      SvgPicture.asset(iconAsset),
-                      Text('$count', style: StyleConstants.black20w700Style),
-                    ],
                   ),
-                  const SizedBox(height: 8),
-
-                  // const SizedBox(height: 2),
-                  Text(label, style: StyleConstants.blueGray16w500Style),
                 ],
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 
-  Widget _section({
-    required String title,
-    required ValueListenable<bool> isLive,
-    required List<_VoltRef> items,
-    required DiagnosticSectionType diagnosticSectionType,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: _border),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(
-                left: 12,
-                right: 12,
-                top: 8,
-                bottom: 2,
-              ),
-              child: AnimatedBuilder(
-                animation: Listenable.merge(
-                  items.map((item) => item.notifier).toList(),
-                ),
-                builder: (context, _) {
-                  final sectionBand = aggregateDiagnosticSectionBand(
-                    items.map((item) => item.notifier.value),
-                  );
-
-                  return Row(
-                    children: [
-                      SvgPicture.asset(
-                        diagnosticSectionIconAsset(
-                          diagnosticSectionType,
-                          sectionBand,
-                        ),
-                      ),
-                      const SizedBox(width: 16),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            style: StyleConstants.primary13w600Style.copyWith(
-                              color: _textPrimary,
-                            ),
-                          ),
-                          Text(
-                            diagnosticSectionSubtitle(
-                              items.map((item) => item.notifier.value),
-                            ),
-                            style: StyleConstants.blueGray11w500Style,
-                          ),
-                        ],
-                      ),
-                      Spacer(),
-                      // Container(
-                      //   height: 14,
-                      //   width: 14,
-                      //   decoration: BoxDecoration(
-                      //     shape: BoxShape.circle,
-                      //     color: _valueColor(sectionBand),
-                      //   ),
-                      // ),
-                      // const SizedBox(width: 10),
-                      SvgPicture.asset(AssetConstants.diagnosticsDropdown),
-                    ],
-                  );
-                },
-              ),
-            ),
-            // const SizedBox(height: 6),
-            Divider(color: _border),
-            Padding(
-              padding: const EdgeInsets.only(
-                left: 12,
-                right: 12,
-                top: 2,
-                bottom: 8,
-              ),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final maxW = constraints.maxWidth;
-                  final columns = 3;
-                  final spacing = 8.0;
-                  final tileW = (maxW - spacing * (columns - 1)) / columns;
-
-                  return Wrap(
-                    spacing: spacing,
-                    runSpacing: spacing,
-                    children: [
-                      for (final item in items)
-                        SizedBox(
-                          width: tileW,
-                          child: DiagnosticVoltageTile(
-                            label: item.label,
-                            notifier: item.notifier,
-                            isLive: isLive,
-                            unit: 'V',
-                          ),
-                        ),
-                    ],
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Color _valueColor(DiagnosticVoltageBand band) {
-    if (band == DiagnosticVoltageBand.nominal) {
-      return ColorConstants.teal;
-    }
-    if (band == DiagnosticVoltageBand.high) {
-      return ColorConstants.warningAmber;
-    }
-    return ColorConstants.errorPink;
+  String _reading(List<ValueNotifier<double>> readings, int index) {
+    return '${readings[index].value.toStringAsFixed(2)}V';
   }
 }
 
-class _VoltRef {
-  const _VoltRef(this.label, this.notifier);
+class _TableHeader extends StatelessWidget {
+  const _TableHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: ColorConstants.primary,
+        borderRadius: BorderRadius.only(
+          topLeft: Radius.circular(8),
+          topRight: Radius.circular(8),
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              StringConstants.diagnosticsChannel,
+              style: StyleConstants.white14w600Style,
+            ),
+          ),
+          Text(
+            StringConstants.diagnosticsReading,
+            style: StyleConstants.white14w600Style,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GroupHeader extends StatelessWidget {
+  const _GroupHeader({required this.group});
+
+  final _DiagnosticGroup group;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: const Color(0xFFF3F4F6),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        children: [
+          SvgPicture.asset(group.iconAsset, width: 18, height: 18),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(group.title, style: StyleConstants.black16w600Style),
+          ),
+          Text(group.countLabel, style: StyleConstants.textGray14w400Style),
+        ],
+      ),
+    );
+  }
+}
+
+class _ReadingRow extends StatelessWidget {
+  const _ReadingRow({
+    required this.label,
+    required this.value,
+    required this.showDivider,
+  });
 
   final String label;
-  final ValueNotifier<double> notifier;
+  final String value;
+  final bool showDivider;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: showDivider ? const Color(0xFFE6E6E8) : Colors.transparent,
+          ),
+        ),
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: StyleConstants.black14w500Style)),
+          Text(value, style: StyleConstants.black14w500Style),
+        ],
+      ),
+    );
+  }
 }

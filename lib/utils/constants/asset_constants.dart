@@ -68,6 +68,16 @@ class AssetConstants {
       '$_svgDir/eng_mode_relay_test_icon.svg';
   static const String engModeSounderTestIcon =
       '$_svgDir/eng_mode_sounder_test_icon.svg';
+  static const String diagnosticZonesIcon =
+      '$_svgDir/diagnostic_zones_icon.svg';
+  static const String diagnosticSoundersIcon =
+      '$_svgDir/diagnostic_sounders_icon.svg';
+  static const String diagnosticExtOutIcon =
+      '$_svgDir/diagnostic_ext_out_icon.svg';
+  static const String diagnosticPowerIcon =
+      '$_svgDir/diagnostic_power_icon.svg';
+  static const String diagnosticOthersIcon =
+      '$_svgDir/diagnostic_others_icon.svg';
   static const String engModeLedTestPanelIcon =
       '$_svgDir/eng_mode_led_test_panel_icon.svg';
   static const String engModeTestStartIcon =
