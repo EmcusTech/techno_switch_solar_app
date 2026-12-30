@@ -181,7 +181,7 @@ class _DiagnosticInfoBottomSheetState extends State<DiagnosticInfoBottomSheet> {
                               child: Container(
                                 decoration: BoxDecoration(
                                   border: Border.all(
-                                    color: const Color(0xFF696969),
+                                    color: ColorConstants.surfaceBorder,
                                   ),
                                   borderRadius: BorderRadius.circular(8),
                                 ),

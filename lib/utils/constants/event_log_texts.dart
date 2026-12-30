@@ -135,6 +135,7 @@ class EventLogTexts {
     0x402D: 'AUX 24V FAULT',
     0x402E: 'EXTERNAL FAULT',
     0x402F: 'EXTERNAL SUPPLY FAULT',
+    0x4030: 'SOUNDER SHORT CIRCUIT',
 
     //Extout/Gas Events
     0x5000: 'ZONE IN EVACUATION',
