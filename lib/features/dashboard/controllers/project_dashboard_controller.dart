@@ -56,6 +56,8 @@ class ProjectDashboardController extends GetxController {
 
   String get panelVersionNo => _panelVersionNo ?? args.panelVersionNo;
   String get panelName => _panelName ?? args.panelName;
+  String? get adoptedUsbPanelId => usbPortName == null ? null : _panelVersionNo;
+
   String get configCacheDeviceId {
     final panelId = bleController.bleProcess.receivedPanelId.value.trim();
     return panelId.isNotEmpty ? panelId : selectedDevice.id;
@@ -149,7 +151,8 @@ class ProjectDashboardController extends GetxController {
   /// Returns false when the reply had no panel id or the user left the site dialog.
   Future<bool> adoptUsbPanelIdentity(BuildContext context) async {
     final panelId = bleController.bleProcess.receivedPanelId.value.trim();
-    final reportedName = bleController.bleProcess.receivedPanelName.value.trim();
+    final reportedName =
+        bleController.bleProcess.receivedPanelName.value.trim();
     if (panelId.isEmpty) {
       _ui?.showSnackBar('The panel did not send a panel id.');
       return false;

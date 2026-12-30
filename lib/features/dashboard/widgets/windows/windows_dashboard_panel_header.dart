@@ -41,6 +41,7 @@ class WindowsDashboardPanelHeader extends StatelessWidget {
                       final usbIdentity =
                           controller.usbPortName != null &&
                           panelId.trim().isNotEmpty;
+                      final retainedUsbPanelId = controller.adoptedUsbPanelId;
                       final title =
                           selectedName == 'Panel 1'
                               ? (usbIdentity && reportedName.isNotEmpty
@@ -52,9 +53,10 @@ class WindowsDashboardPanelHeader extends StatelessWidget {
                       final idLine =
                           usbIdentity
                               ? panelId.trim()
-                              : BleNameUtils.getDisplayIdFromBleName(
-                                controller.panelName,
-                              );
+                              : retainedUsbPanelId ??
+                                  BleNameUtils.getDisplayIdFromBleName(
+                                    controller.panelName,
+                                  );
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
